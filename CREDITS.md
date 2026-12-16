@@ -9,7 +9,7 @@ O HueCord Plugins é baseado no trabalho destes projetos, todos sob a GPL-3.0:
 
 Os dois foram modificados pelo HueCord em 2026: troca de nomes, CLI e tipos como workspaces, build no Windows, remoção de comentários e formatação.
 
-Os autores de cada plugin e tema continuam no campo `author` (e `contributors`, quando existe) do `manifest.json` da pasta dele. Alguns plugins têm avisos de licença próprios, que foram mantidos:
+Os autores de cada plugin e tema continuam no campo `author` (e `contributors`, quando existe) do `manifest.json` da pasta dele. Os plugins `api.themes`, `developer-kit`, `settings.themes` e `themes.legacy` foram escritos pela equipe do Valenced; no HueCord, o campo `author` deles diz "HueCord", e os `contributors` originais foram mantidos. Alguns plugins têm avisos de licença próprios, que foram mantidos:
 
 - `plugins/clear-urls` (`LICENSE` e `NOTICE`)
 - `plugins/favorite-anything` (`LICENSE`)

@@ -90,6 +90,15 @@ O índice dos plugins fica em `https://huecord.github.io/huecord-plugins/index.j
 
 Requisitos: [Bun](https://bun.sh/), JDK 25 e Android SDK.
 
+Os plugins com código Kotlin compilam contra a API do HueCord (`app.huecord:api`). Enquanto ela não estiver publicada no GitHub Packages, publique-a localmente a partir do [HueCord](https://github.com/HueCord/huecord):
+
+```sh
+cd ../huecord
+./gradlew :core:publishToMavenLocal :android:api:publishToMavenLocal
+```
+
+Depois, neste repositório:
+
 ```sh
 bun install
 ./gradlew packageAllPlugins

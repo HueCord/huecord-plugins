@@ -84,10 +84,6 @@
     },
     "plugins/api.themes": {
       "name": "@huecord/themes-api",
-      "devDependencies": {
-        "@types/node": "^26.6.5",
-        "rolldown": "^1.2.15",
-      },
     },
     "plugins/painter": {
       "name": "@huecord/painter-lib",
