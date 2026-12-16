@@ -7,14 +7,15 @@ on:
     paths:
       - 'plugins/**'
       - 'themes/**'
-      - 'cli/**'
+      - 'packages/**'
+      - 'scripts/**'
       - '.github/**'
       - 'repo.config.json'
       - '*.gradle.kts'
       - 'gradle/**'
       - 'package.json'
       - 'bun.lock'
-      - 'tsconfig.json'
+      - 'tsconfig.base.json'
 
 jobs:
   validate:
