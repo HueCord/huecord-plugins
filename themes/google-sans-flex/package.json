@@ -1,0 +1,6 @@
+{
+	"name": "@palmdevs/valenced-google-sans-flex-font",
+	"devDependencies": {
+		"@valenced/themes-api": "workspace:*"
+	}
+}

@@ -1,0 +1,31 @@
+{
+	"format": 1,
+	"id": "valenced.developer-kit",
+	"name": "Developer Kit",
+	"description": "Tools assisting Valenced developers.",
+	"author": "Valenced",
+	"contributors": [
+		"Palm <629368283354628116> (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
+	],
+	"icon": "WrenchIcon",
+	"version": "1.0.0",
+	"dependencies": {
+		"valenced.api": {
+			"version": ">=1 <2"
+		},
+		"discord": {
+			"version": ">=350.4"
+		},
+		"valenced.settings": {
+			"version": "*",
+			"optional": true
+		},
+		"valenced.api.hidden": {
+			"version": "*",
+			"optional": true
+		}
+	},
+	"dist": {
+		"script": "build/js/index.js"
+	}
+}
