@@ -1,33 +1,14 @@
 <p align="center">
-    <img
-        width="128px"
-        src="assets/logo.svg"
-    >
+    <img width="128px" src="assets/logo.svg">
     <h1 align="center">HueCord Plugins</h1>
-    <p align="center"><strong>Supercharge your Discord experience.</strong></p>
-    <p align="center">This repository contains plugins for HueCord, maintained by the HueCord community.</p>
-    <br>
-    <div align="center">
-        <a href="https://discord.com/invite/dtBTQHYSx4">
-            <picture>
-                <source height="32px" media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/13122796/178032563-d4e084b7-244e-4358-af50-26bde6dd4996.png" />
-                <img height="32px" src="https://user-images.githubusercontent.com/13122796/178032563-d4e084b7-244e-4358-af50-26bde6dd4996.png" />
-            </picture>
-        </a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-        <a href="https://github.com/HueCord">
-            <picture>
-                <source height="32px" media="(prefers-color-scheme: dark)" srcset="https://i.ibb.co/dMMmCrW/Git-Hub-Mark.png" />
-                <img height="32px" src="https://i.ibb.co/9wV3HGF/Git-Hub-Mark-Light.png" />
-            </picture>
-        </a>
-    </div>
+    <p align="center"><strong>Plugins e temas oficiais do HueCord.</strong></p>
 </p>
 
-## ❓ About
+## ❓ Sobre
 
-HueCord is a client modification for Discord mobile, allowing you to customize your Discord experience with plugins that can extend Discord's functionality, customize its appearance, and enable experimental features.
+Este é o repositório padrão de plugins e temas do [HueCord](https://github.com/HueCord/huecord), um cliente modificado do Discord para Android. Ele **já vem instalado no HueCord**: para usar um plugin, abra **Configurações** > **HueCord** > **Plugins** > **[+]**.
 
-This repository comes **pre-installed with HueCord**. If you want to use these plugins now, you can install them from **Settings** > **HueCord** > **Plugins** > **[+]**
+O índice dos plugins fica em `https://huecord.github.io/huecord-plugins/index.json`.
 
 ## 🔌 Plugins
 
@@ -88,7 +69,7 @@ This repository comes **pre-installed with HueCord**. If you want to use these p
 
 <!-- PLUGINS_TABLE_END -->
 
-## 🎨 Themes
+## 🎨 Temas
 
 <!-- THEMES_TABLE_BEGIN -->
 
@@ -98,3 +79,24 @@ This repository comes **pre-installed with HueCord**. If you want to use these p
 | [ShapeCord](themes/shapecord) | Customizes Discord's UI with circles or squares | cocobo1 <767650984175992833> (https://cocobo1.dev "Website") (https://github.com/c0c0b01 "GitHub") (https://github.com/sponsors/c0c0b01 "Donate") | 1.0.0 |
 
 <!-- THEMES_TABLE_END -->
+
+## 👷 Código
+
+- **[plugins](plugins)** e **[themes](themes)**: um plugin por pasta, com `manifest.json`, código TypeScript e, quando precisa, código Kotlin em `src/main`.
+- **[packages/plugin-cli](packages/plugin-cli)**: CLI `huecord-plugin`, que compila os plugins, gera o índice e serve o repositório localmente.
+- **[packages/types](packages/types)**: tipos do HueCord, gerados a partir do mod com `scripts/sync-types.sh <pasta-do-huecord>`.
+
+### Compilar
+
+Requisitos: [Bun](https://bun.sh/), JDK 25 e Android SDK.
+
+```sh
+bun install
+./gradlew packageAllPlugins
+```
+
+Os pacotes ficam em `build/dist/<id>@<versão>.zip`. Para testar no celular, rode `bun run serve` e adicione no HueCord o endereço que ele mostrar.
+
+## 📄 Licença
+
+Licenciado sob a GPL-3.0, veja [LICENSE](LICENSE). Alguns plugins têm avisos próprios em `NOTICE` na pasta deles. Os autores de cada plugin estão no `manifest.json` dele. Veja também [CREDITS.md](CREDITS.md).
