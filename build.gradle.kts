@@ -29,6 +29,11 @@ interface ExecOpsProvider {
 
 val rootExecOps = objects.newInstance<ExecOpsProvider>().execOps
 
+val isWindows = System.getProperty("os.name").orEmpty().startsWith("Windows")
+
+fun executableNames(name: String): List<String> =
+    if (isWindows) listOf("$name.exe", "$name.cmd", "$name.bat") else listOf(name)
+
 tasks.register<Delete>("clean") {
     group = "build"
     description = "Deletes the root build directory."
@@ -132,16 +137,17 @@ fun findJsTool(): JsTool? {
     val pathDirs = System.getenv("PATH").orEmpty().split(File.pathSeparator).filter(String::isNotEmpty)
 
     fun candidatesFor(kind: String): List<File> = buildList {
-        pathDirs.forEach { add(File(it, kind)) }
+        val names = executableNames(kind)
+        pathDirs.forEach { dir -> names.forEach { add(File(dir, it)) } }
         when (kind) {
-            "bun" -> homes.forEach { add(File(it, ".bun/bin/bun")) }
+            "bun" -> homes.forEach { home -> names.forEach { add(File(home, ".bun/bin/$it")) } }
             // nvm keeps npm next to node, under versions/node/<ver>/bin.
             "npm" -> homes.forEach { home ->
                 File(home, ".nvm/versions/node").listFiles()
                     ?.sortedDescending()
                     ?.forEach { add(File(it, "bin/npm")) }
             }
-            "deno" -> homes.forEach { add(File(it, ".deno/bin/deno")) }
+            "deno" -> homes.forEach { home -> names.forEach { add(File(home, ".deno/bin/$it")) } }
         }
         add(File("/usr/local/bin/$kind"))
         add(File("/opt/homebrew/bin/$kind"))
@@ -216,9 +222,11 @@ configure(subprojects.filter { project -> pluginRoots.any { project.path.startsW
         inputs.files(resources).withPropertyName("resources").optional()
 
         val outJar = layout.buildDirectory.file("outputs/plugin/plugin.jar")
+        val argFile = layout.buildDirectory.file("tmp/dexJar/inputs.txt")
         outputs.file(outJar).withPropertyName("dexJar")
 
         val buildToolsVersion = androidExt.buildToolsVersion
+        val d8Name = if (isWindows) "d8.bat" else "d8"
 
         doLast {
             val classFiles = classDirs.asFileTree.matching { include("**/*.class") }.files
@@ -228,22 +236,25 @@ configure(subprojects.filter { project -> pluginRoots.any { project.path.startsW
             // Use newest d8 as the AGP-default build-tools could ship one too old for class files from a newer toolchain
             val d8 = File(sdkDir, "build-tools").listFiles()
                 ?.sortedByDescending(File::getName)
-                ?.map { File(it, "d8") }
+                ?.map { File(it, d8Name) }
                 ?.firstOrNull(File::isFile)
-                ?: file("$sdkDir/build-tools/$buildToolsVersion/d8")
+                ?: file("$sdkDir/build-tools/$buildToolsVersion/$d8Name")
             val androidJar = file("$sdkDir/platforms/android-$compileSdkVer/android.jar")
             require(d8.exists()) { "d8 not found at $d8" }
             require(androidJar.exists()) { "android.jar not found at $androidJar" }
 
             val out = outJar.get().asFile
             out.parentFile.mkdirs()
+            val inputs = argFile.get().asFile
+            inputs.parentFile.mkdirs()
+            inputs.writeText(classFiles.joinToString("\n", postfix = "\n") { it.absolutePath })
             execOps.exec {
                 commandLine(
                     d8.absolutePath,
                     "--min-api", minSdkVer,
                     "--lib", androidJar.absolutePath,
                     "--output", out.absolutePath,
-                    *classFiles.map { it.absolutePath }.toTypedArray(),
+                    "@${inputs.absolutePath}",
                 )
             }
 
