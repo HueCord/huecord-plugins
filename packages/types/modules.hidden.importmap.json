@@ -1,0 +1,6 @@
+{
+    "@huecord/components/_": "huecord.hidden.components",
+    "@huecord/discord/_/modules/settings": "huecord.hidden.discord.settings",
+    "@huecord/plugins/_": "huecord.hidden.plugins.internal",
+    "@huecord/plugins/_/repositories": "huecord.hidden.plugins.repositories"
+}

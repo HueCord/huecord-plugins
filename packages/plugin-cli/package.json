@@ -33,6 +33,6 @@
 		"@types/node": "^22.20.1"
 	},
 	"peerDependencies": {
-		"@huecord/types": "git+https://github.com/HueCord/huecord-types.git"
+		"@huecord/types": "workspace:*"
 	}
 }

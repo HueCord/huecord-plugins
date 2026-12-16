@@ -5,10 +5,10 @@
     "": {
       "name": "@huecord/community-plugins",
       "dependencies": {
+        "@huecord/plugin-cli": "workspace:*",
+        "@huecord/types": "workspace:*",
         "@revenge-mod/devtools-client": "^1.4.0",
         "@revenge-mod/devtools-shared": "^1.3.0",
-        "@huecord/plugin-cli": "git+https://github.com/HueCord/huecord-plugin-cli.git",
-        "@huecord/types": "git+https://github.com/HueCord/huecord-types.git",
         "@vencord/discord-types": "^1.15.15",
       },
       "devDependencies": {
@@ -24,6 +24,62 @@
         "typescript": "^7.0.2",
         "zustand": "^5.0.15",
       },
+    },
+    "packages/plugin-cli": {
+      "name": "@huecord/plugin-cli",
+      "version": "0.1.0",
+      "bin": {
+        "huecord-plugin": "bin/huecord-plugin.js",
+      },
+      "dependencies": {
+        "@swc/core": "^1.16.2",
+        "fflate": "^0.8.3",
+        "rolldown": "^1.2.7",
+        "typescript": "^7.0.2",
+      },
+      "devDependencies": {
+        "@biomejs/biome": "^2.5.12",
+        "@types/bun": "^1.4.1",
+        "@types/node": "^22.20.1",
+      },
+      "peerDependencies": {
+        "@huecord/types": "workspace:*",
+      },
+    },
+    "packages/types": {
+      "name": "@huecord/types",
+      "version": "1.3.0",
+      "dependencies": {
+        "buffer": "^6.0.3",
+      },
+      "peerDependencies": {
+        "@gorhom/bottom-sheet": "^5.2.14",
+        "@react-native-clipboard/clipboard": "^1.16.3",
+        "@react-native-community/netinfo": "^12.0.1",
+        "@react-navigation/core": "^7.22.1",
+        "@react-navigation/native": "^7.4.1",
+        "@react-navigation/stack": "^7.11.2",
+        "@shopify/flash-list": "2.3.2",
+        "@types/node": "^26.6.3",
+        "react": "19.2.3",
+        "react-native": "0.86.0",
+        "react-native-gesture-handler": "2.29.0",
+        "react-native-reanimated": "4.6.0",
+        "react-native-safe-area-context": "^5.10.0",
+        "zustand": "^5.0.15",
+      },
+      "optionalPeers": [
+        "@gorhom/bottom-sheet",
+        "@react-native-clipboard/clipboard",
+        "@react-native-community/netinfo",
+        "@react-navigation/core",
+        "@react-navigation/native",
+        "@react-navigation/stack",
+        "@shopify/flash-list",
+        "@types/node",
+        "react-native-safe-area-context",
+        "zustand",
+      ],
     },
     "plugins/api.themes": {
       "name": "@huecord/themes-api",
@@ -68,7 +124,6 @@
     },
   },
   "trustedDependencies": [
-    "@huecord/plugin-cli",
     "@swc/core",
   ],
   "overrides": {
@@ -232,6 +287,20 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.3", "", { "os": "win32", "cpu": "x64" }, "sha512-GhtOPphBWlnCepqpNk/w5eGN5oGRCzL20EbAkL1XCIpyboeVC9R642noyT43l8LSenGS4qz9IL8sKPfwY37V/Q=="],
 
+    "@huecord/legacy-themes": ["@huecord/legacy-themes@workspace:plugins/themes.legacy"],
+
+    "@huecord/painter-lib": ["@huecord/painter-lib@workspace:plugins/painter"],
+
+    "@huecord/plugin-cli": ["@huecord/plugin-cli@workspace:packages/plugin-cli"],
+
+    "@huecord/shiki-codeblocks": ["@huecord/shiki-codeblocks@workspace:plugins/shiki-codeblocks"],
+
+    "@huecord/themes-api": ["@huecord/themes-api@workspace:plugins/api.themes"],
+
+    "@huecord/themes-settings": ["@huecord/themes-settings@workspace:plugins/settings.themes"],
+
+    "@huecord/types": ["@huecord/types@workspace:packages/types"],
+
     "@jest/create-cache-key-function": ["@jest/create-cache-key-function@29.7.0", "", { "dependencies": { "@jest/types": "^29.6.3" } }, "sha512-4QqS3LY5PBmTRHj9sAg1HLoPzqAI0uOX6wI/TRqHIcOxlFidy6YEmCQJk6FSZjNLGCeubDMfmkWL+qaLKhSGQA=="],
 
     "@jest/environment": ["@jest/environment@29.7.0", "", { "dependencies": { "@jest/fake-timers": "^29.7.0", "@jest/types": "^29.6.3", "@types/node": "*", "jest-mock": "^29.7.0" } }, "sha512-aQIfHDq33ExsN4jP1NWGXhxgQ/wixs60gDiKO+XVMd8Mn0NWPWgc34ZQDTb2jKaUWQ7MuwoitXAsN2XVXNMpAw=="],
@@ -382,6 +451,8 @@
 
     "@swc/types": ["@swc/types@0.1.28", "", { "dependencies": { "@swc/counter": "^0.1.3" } }, "sha512-V6Mnml8v09QALx6K0elJ7o9K/MkVDtW3t6L+7Ou/JcWtb3xwId2AH4FeOceySd2JaO87IMw4+6vSZxLm34LPbw=="],
 
+    "@types/bun": ["@types/bun@1.4.5", "", { "dependencies": { "bun-types": "1.4.5" } }, "sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q=="],
+
     "@types/chroma-js": ["@types/chroma-js@3.1.3", "", {}, "sha512-r4kI3HTbLdayBkY1f2Xv7/1TJaHTS//8f6Etv036NQMIj2jVPngUV11NczKiLFKyy01o6hGYVDypP7tJVoFPew=="],
 
     "@types/hast": ["@types/hast@3.0.5", "", { "dependencies": { "@types/unist": "*" } }, "sha512-rp/ezSWaD1m44dPKICGhiskI13nVr7qTloFwDa/IYkhhf5nzwP+zIQcIJh3WIFSBOy/H1PzB40jPjMDksN4F+g=="],
@@ -450,20 +521,6 @@
 
     "@ungap/structured-clone": ["@ungap/structured-clone@1.4.0", "", {}, "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="],
 
-    "@huecord/legacy-themes": ["@huecord/legacy-themes@workspace:plugins/themes.legacy"],
-
-    "@huecord/painter-lib": ["@huecord/painter-lib@workspace:plugins/painter"],
-
-    "@huecord/plugin-cli": ["@huecord/plugin-cli@github:HueCord/huecord-plugin-cli#c885400", { "dependencies": { "@swc/core": "^1.16.2", "fflate": "^0.8.3", "rolldown": "^1.2.7", "typescript": "^7.0.2" }, "peerDependencies": { "@huecord/types": "git+https://github.com/HueCord/huecord-types.git" }, "hasInstallScript": true, "bin": { "huecord-plugin": "bin/huecord-plugin.js" } }, "HueCord-huecord-plugin-cli-c885400", "sha512-TJr8f3XSmpoUALd2RT9Gz5sQQAMFHYoA+C6kS131Q8BxVzrFG60kNYmoHli+v0aU0m5a59GsKQIjj+/UC3qT0A=="],
-
-    "@huecord/shiki-codeblocks": ["@huecord/shiki-codeblocks@workspace:plugins/shiki-codeblocks"],
-
-    "@huecord/themes-api": ["@huecord/themes-api@workspace:plugins/api.themes"],
-
-    "@huecord/themes-settings": ["@huecord/themes-settings@workspace:plugins/settings.themes"],
-
-    "@huecord/types": ["@huecord/types@github:HueCord/huecord-types#e0af3ea", { "dependencies": { "buffer": "^6.0.3" }, "peerDependencies": { "@gorhom/bottom-sheet": "^5.2.14", "@react-native-clipboard/clipboard": "^1.16.3", "@react-native-community/netinfo": "^12.0.1", "@react-navigation/core": "^7.22.1", "@react-navigation/native": "^7.4.1", "@react-navigation/stack": "^7.11.2", "@shopify/flash-list": "2.3.2", "@types/node": "^26.6.3", "react": "19.2.3", "react-native": "0.86.0", "react-native-gesture-handler": "2.29.0", "react-native-reanimated": "4.6.0", "react-native-safe-area-context": "^5.10.0", "zustand": "^5.0.15" }, "optionalPeers": ["@gorhom/bottom-sheet", "@react-native-clipboard/clipboard", "@react-native-community/netinfo", "@react-navigation/core", "@react-navigation/native", "@react-navigation/stack", "@shopify/flash-list", "@types/node", "react-native-safe-area-context", "zustand"] }, "HueCord-huecord-types-e0af3ea", "sha512-epAP/ATnnuFwvkX9OmVJiku+kavZIodIr2A9SjFiigOMjp1HXPal20tuGeOxpnLC0cJeP8fobW+cFJyy4T/9sw=="],
-
     "@vencord/discord-types": ["@vencord/discord-types@1.15.15", "", { "dependencies": { "moment": "2.30.1", "type-fest": "^5.10.0" }, "peerDependencies": { "@types/react": "19.2.3" } }, "sha512-u882psVDagiU3Bor3QGq2+xbqOprGoGBNix7kpE+VzLkz1ICu2bIlxWQrfKn+h4bI3iG1Mv+Bxl8ep5MlYZU1A=="],
 
     "abort-controller": ["abort-controller@3.0.0", "", { "dependencies": { "event-target-shim": "^5.0.0" } }, "sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg=="],
@@ -515,6 +572,8 @@
     "buffer": ["buffer@6.0.3", "", { "dependencies": { "base64-js": "^1.3.1", "ieee754": "^1.2.1" } }, "sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA=="],
 
     "buffer-from": ["buffer-from@1.1.2", "", {}, "sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ=="],
+
+    "bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
 
     "camelcase": ["camelcase@6.3.0", "", {}, "sha512-Gmy6FhYlCY7uOElZUSbxo2UCDH8owEk996gkbrpsgGtrJLM3J7jGxl9Ic7Qwwj4ivOE5AWZWRMecDdF7hqGjFA=="],
 
@@ -934,6 +993,8 @@
 
     "@babel/plugin-transform-runtime/semver": ["semver@6.3.1", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA=="],
 
+    "@huecord/plugin-cli/@types/node": ["@types/node@22.20.8", "", { "dependencies": { "undici-types": "~6.21.0" } }, "sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA=="],
+
     "@jest/types/chalk": ["chalk@4.1.2", "", { "dependencies": { "ansi-styles": "^4.1.0", "supports-color": "^7.1.0" } }, "sha512-oKnbhFyRIXpUuez8iBMmyEa4nbj4IOQyuhc/wy9kY7/WVPcwIO9VA668Pu8RkO7+0G76SLROeyw9CpQ061i4mA=="],
 
     "@react-native/metro-config/@react-native/js-polyfills": ["@react-native/js-polyfills@0.88.0", "", {}, "sha512-Iq6v4+EWdOLv0M1+BpADQJBVfInl6FkABXCIBSi0FbvHahEYT+Y4UJ7Cm96p18gbEN1VKzqz3nbBbwLA6bx0rQ=="],
@@ -981,6 +1042,8 @@
     "terser/commander": ["commander@2.20.3", "", {}, "sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ=="],
 
     "wrap-ansi/ansi-styles": ["ansi-styles@4.3.0", "", { "dependencies": { "color-convert": "^2.0.1" } }, "sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg=="],
+
+    "@huecord/plugin-cli/@types/node/undici-types": ["undici-types@6.21.0", "", {}, "sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ=="],
 
     "@jest/types/chalk/ansi-styles": ["ansi-styles@4.3.0", "", { "dependencies": { "color-convert": "^2.0.1" } }, "sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg=="],
 

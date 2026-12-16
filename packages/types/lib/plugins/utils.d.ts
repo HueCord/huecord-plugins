@@ -1,0 +1,2 @@
+import { C as PluginContributorLink, D as parsePluginContributor, E as getPluginContributorName, S as PluginContributorInput, T as formatVersion, w as formatPluginContributor, x as PluginContributor } from "../../types-CUCbrD_9.js";
+export { PluginContributor, PluginContributorInput, PluginContributorLink, formatPluginContributor, formatVersion, getPluginContributorName, parsePluginContributor };
