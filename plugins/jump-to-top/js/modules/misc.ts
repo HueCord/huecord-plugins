@@ -1,8 +1,8 @@
-import { getAssetIdByName } from '@valenced/assets'
-import { ConstantsModuleId } from '@valenced/discord/common/constants'
-import { lookupModule } from '@valenced/modules/finders'
-import { withDependencies, withProps } from '@valenced/modules/finders/filters'
-import { proxify } from '@valenced/utils/proxy'
+import { getAssetIdByName } from '@huecord/assets'
+import { ConstantsModuleId } from '@huecord/discord/common/constants'
+import { lookupModule } from '@huecord/modules/finders'
+import { withDependencies, withProps } from '@huecord/modules/finders/filters'
+import { proxify } from '@huecord/utils/proxy'
 
 const { relative, ordered } = withDependencies
 

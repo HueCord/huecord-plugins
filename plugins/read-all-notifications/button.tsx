@@ -1,5 +1,5 @@
-import { getAssetIdByName } from '@valenced/assets'
-import { Design } from '@valenced/discord/design'
+import { getAssetIdByName } from '@huecord/assets'
+import { Design } from '@huecord/discord/design'
 import { useEffect, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { getComponentName, isComponent } from './guards'

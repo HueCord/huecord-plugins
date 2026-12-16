@@ -31,7 +31,7 @@ await writeFile(
 	join(out, 'package.json'),
 	`${JSON.stringify(
 		{
-			name: '@valenced/themes-api',
+			name: '@huecord/themes-api',
 			version: manifest.version,
 			description: manifest.description,
 			license: 'GPL-3.0',
@@ -41,7 +41,7 @@ await writeFile(
 				'./types': { types: './types.d.ts' },
 			},
 			peerDependencies: {
-				'@valenced/types': 'git+https://github.com/Valenced/valenced-types.git',
+				'@huecord/types': 'git+https://github.com/HueCord/huecord-types.git',
 			},
 		},
 		null,

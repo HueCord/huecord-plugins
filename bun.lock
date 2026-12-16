@@ -3,12 +3,12 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@valenced/community-plugins",
+      "name": "@huecord/community-plugins",
       "dependencies": {
         "@revenge-mod/devtools-client": "^1.4.0",
         "@revenge-mod/devtools-shared": "^1.3.0",
-        "@valenced/plugin-cli": "git+https://github.com/Valenced/valenced-plugin-cli.git",
-        "@valenced/types": "git+https://github.com/Valenced/valenced-types.git",
+        "@huecord/plugin-cli": "git+https://github.com/HueCord/huecord-plugin-cli.git",
+        "@huecord/types": "git+https://github.com/HueCord/huecord-types.git",
         "@vencord/discord-types": "^1.15.15",
       },
       "devDependencies": {
@@ -26,14 +26,14 @@
       },
     },
     "plugins/api.themes": {
-      "name": "@valenced/themes-api",
+      "name": "@huecord/themes-api",
       "devDependencies": {
         "@types/node": "^26.6.5",
         "rolldown": "^1.2.15",
       },
     },
     "plugins/painter": {
-      "name": "@valenced/painter-lib",
+      "name": "@huecord/painter-lib",
       "dependencies": {
         "chroma-js": "^3.3.0",
       },
@@ -42,33 +42,33 @@
       },
     },
     "plugins/settings.themes": {
-      "name": "@valenced/themes-settings",
+      "name": "@huecord/themes-settings",
       "devDependencies": {
-        "@valenced/themes-api": "workspace:*",
+        "@huecord/themes-api": "workspace:*",
       },
     },
     "plugins/shiki-codeblocks": {
-      "name": "@valenced/shiki-codeblocks",
+      "name": "@huecord/shiki-codeblocks",
       "dependencies": {
         "oniguruma-to-es": "^4.3.6",
         "shiki": "^4",
       },
     },
     "plugins/themes.legacy": {
-      "name": "@valenced/legacy-themes",
+      "name": "@huecord/legacy-themes",
       "devDependencies": {
-        "@valenced/themes-api": "workspace:*",
+        "@huecord/themes-api": "workspace:*",
       },
     },
     "themes/google-sans-flex": {
-      "name": "@palmdevs/valenced-google-sans-flex-font",
+      "name": "@palmdevs/huecord-google-sans-flex-font",
       "devDependencies": {
-        "@valenced/themes-api": "workspace:*",
+        "@huecord/themes-api": "workspace:*",
       },
     },
   },
   "trustedDependencies": [
-    "@valenced/plugin-cli",
+    "@huecord/plugin-cli",
     "@swc/core",
   ],
   "overrides": {
@@ -256,7 +256,7 @@
 
     "@oxc-project/types": ["@oxc-project/types@0.155.0", "", {}, "sha512-SeE8JPwW1xs1tHeNycjUtUBdhorRa8o4jlvjwk49R7/Z291i+4DQa7JJIgOm/TaYQZx+QrPQbVJ/9c8dMIZN8Q=="],
 
-    "@palmdevs/valenced-google-sans-flex-font": ["@palmdevs/valenced-google-sans-flex-font@workspace:themes/google-sans-flex"],
+    "@palmdevs/huecord-google-sans-flex-font": ["@palmdevs/huecord-google-sans-flex-font@workspace:themes/google-sans-flex"],
 
     "@react-native-community/netinfo": ["@react-native-community/netinfo@12.0.1", "", { "peerDependencies": { "react": "*", "react-native": ">=0.59" } }, "sha512-P/3caXIvfYSJG8AWJVefukg+ZGRPs+M4Lp3pNJtgcTYoJxCjWrKQGNnCkj/Cz//zWa/avGed0i/wzm0T8vV2IQ=="],
 
@@ -450,19 +450,19 @@
 
     "@ungap/structured-clone": ["@ungap/structured-clone@1.4.0", "", {}, "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="],
 
-    "@valenced/legacy-themes": ["@valenced/legacy-themes@workspace:plugins/themes.legacy"],
+    "@huecord/legacy-themes": ["@huecord/legacy-themes@workspace:plugins/themes.legacy"],
 
-    "@valenced/painter-lib": ["@valenced/painter-lib@workspace:plugins/painter"],
+    "@huecord/painter-lib": ["@huecord/painter-lib@workspace:plugins/painter"],
 
-    "@valenced/plugin-cli": ["@valenced/plugin-cli@github:Valenced/valenced-plugin-cli#c885400", { "dependencies": { "@swc/core": "^1.16.2", "fflate": "^0.8.3", "rolldown": "^1.2.7", "typescript": "^7.0.2" }, "peerDependencies": { "@valenced/types": "git+https://github.com/Valenced/valenced-types.git" }, "hasInstallScript": true, "bin": { "valenced-plugin": "bin/valenced-plugin.js" } }, "Valenced-valenced-plugin-cli-c885400", "sha512-TJr8f3XSmpoUALd2RT9Gz5sQQAMFHYoA+C6kS131Q8BxVzrFG60kNYmoHli+v0aU0m5a59GsKQIjj+/UC3qT0A=="],
+    "@huecord/plugin-cli": ["@huecord/plugin-cli@github:HueCord/huecord-plugin-cli#c885400", { "dependencies": { "@swc/core": "^1.16.2", "fflate": "^0.8.3", "rolldown": "^1.2.7", "typescript": "^7.0.2" }, "peerDependencies": { "@huecord/types": "git+https://github.com/HueCord/huecord-types.git" }, "hasInstallScript": true, "bin": { "huecord-plugin": "bin/huecord-plugin.js" } }, "HueCord-huecord-plugin-cli-c885400", "sha512-TJr8f3XSmpoUALd2RT9Gz5sQQAMFHYoA+C6kS131Q8BxVzrFG60kNYmoHli+v0aU0m5a59GsKQIjj+/UC3qT0A=="],
 
-    "@valenced/shiki-codeblocks": ["@valenced/shiki-codeblocks@workspace:plugins/shiki-codeblocks"],
+    "@huecord/shiki-codeblocks": ["@huecord/shiki-codeblocks@workspace:plugins/shiki-codeblocks"],
 
-    "@valenced/themes-api": ["@valenced/themes-api@workspace:plugins/api.themes"],
+    "@huecord/themes-api": ["@huecord/themes-api@workspace:plugins/api.themes"],
 
-    "@valenced/themes-settings": ["@valenced/themes-settings@workspace:plugins/settings.themes"],
+    "@huecord/themes-settings": ["@huecord/themes-settings@workspace:plugins/settings.themes"],
 
-    "@valenced/types": ["@valenced/types@github:Valenced/valenced-types#e0af3ea", { "dependencies": { "buffer": "^6.0.3" }, "peerDependencies": { "@gorhom/bottom-sheet": "^5.2.14", "@react-native-clipboard/clipboard": "^1.16.3", "@react-native-community/netinfo": "^12.0.1", "@react-navigation/core": "^7.22.1", "@react-navigation/native": "^7.4.1", "@react-navigation/stack": "^7.11.2", "@shopify/flash-list": "2.3.2", "@types/node": "^26.6.3", "react": "19.2.3", "react-native": "0.86.0", "react-native-gesture-handler": "2.29.0", "react-native-reanimated": "4.6.0", "react-native-safe-area-context": "^5.10.0", "zustand": "^5.0.15" }, "optionalPeers": ["@gorhom/bottom-sheet", "@react-native-clipboard/clipboard", "@react-native-community/netinfo", "@react-navigation/core", "@react-navigation/native", "@react-navigation/stack", "@shopify/flash-list", "@types/node", "react-native-safe-area-context", "zustand"] }, "Valenced-valenced-types-e0af3ea", "sha512-epAP/ATnnuFwvkX9OmVJiku+kavZIodIr2A9SjFiigOMjp1HXPal20tuGeOxpnLC0cJeP8fobW+cFJyy4T/9sw=="],
+    "@huecord/types": ["@huecord/types@github:HueCord/huecord-types#e0af3ea", { "dependencies": { "buffer": "^6.0.3" }, "peerDependencies": { "@gorhom/bottom-sheet": "^5.2.14", "@react-native-clipboard/clipboard": "^1.16.3", "@react-native-community/netinfo": "^12.0.1", "@react-navigation/core": "^7.22.1", "@react-navigation/native": "^7.4.1", "@react-navigation/stack": "^7.11.2", "@shopify/flash-list": "2.3.2", "@types/node": "^26.6.3", "react": "19.2.3", "react-native": "0.86.0", "react-native-gesture-handler": "2.29.0", "react-native-reanimated": "4.6.0", "react-native-safe-area-context": "^5.10.0", "zustand": "^5.0.15" }, "optionalPeers": ["@gorhom/bottom-sheet", "@react-native-clipboard/clipboard", "@react-native-community/netinfo", "@react-navigation/core", "@react-navigation/native", "@react-navigation/stack", "@shopify/flash-list", "@types/node", "react-native-safe-area-context", "zustand"] }, "HueCord-huecord-types-e0af3ea", "sha512-epAP/ATnnuFwvkX9OmVJiku+kavZIodIr2A9SjFiigOMjp1HXPal20tuGeOxpnLC0cJeP8fobW+cFJyy4T/9sw=="],
 
     "@vencord/discord-types": ["@vencord/discord-types@1.15.15", "", { "dependencies": { "moment": "2.30.1", "type-fest": "^5.10.0" }, "peerDependencies": { "@types/react": "19.2.3" } }, "sha512-u882psVDagiU3Bor3QGq2+xbqOprGoGBNix7kpE+VzLkz1ICu2bIlxWQrfKn+h4bI3iG1Mv+Bxl8ep5MlYZU1A=="],
 

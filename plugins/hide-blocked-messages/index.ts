@@ -1,10 +1,10 @@
-import { onFluxEventDispatched, Stores } from '@valenced/discord/flux'
-import { JsonStorageUpdateMode } from '@valenced/json-storage'
-import { getModules } from '@valenced/modules/finders'
-import { withName } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { onFluxEventDispatched, Stores } from '@huecord/discord/flux'
+import { JsonStorageUpdateMode } from '@huecord/json-storage'
+import { getModules } from '@huecord/modules/finders'
+import { withName } from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
 import SettingsComponent from './settings'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 
 export interface Settings {
 	blocked: boolean

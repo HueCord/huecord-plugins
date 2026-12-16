@@ -1,6 +1,6 @@
-import { getModules } from '@valenced/modules/finders'
-import { createFilterGenerator } from '@valenced/modules/finders/filters'
-import { after, instead } from '@valenced/patcher'
+import { getModules } from '@huecord/modules/finders'
+import { createFilterGenerator } from '@huecord/modules/finders/filters'
+import { after, instead } from '@huecord/patcher'
 import { useEffect } from 'react'
 import { Pressable } from 'react-native'
 import { SizeTagWrapper } from './components'
@@ -8,8 +8,8 @@ import type {
 	Filter,
 	FilterGenerator,
 	FilterScopes,
-} from '@valenced/modules/finders/filters'
-import type { InsteadHook } from '@valenced/patcher/types'
+} from '@huecord/modules/finders/filters'
+import type { InsteadHook } from '@huecord/patcher/types'
 import type { FC, MemoExoticComponent, ReactElement, ReactNode } from 'react'
 import type { PressableProps } from 'react-native'
 

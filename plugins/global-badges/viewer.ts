@@ -1,9 +1,9 @@
-import { getStore } from '@valenced/discord/flux'
-import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { getStore } from '@huecord/discord/flux'
+import { getModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
 import { isCustomBadgeId, isRecord, orderBadges } from './badges'
-import type { PluginApi } from '@valenced/plugins/types'
+import type { PluginApi } from '@huecord/plugins/types'
 import type { createBadgeStore, Settings } from './badges'
 
 type BadgeDirectory = {

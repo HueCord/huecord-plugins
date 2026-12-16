@@ -1,8 +1,8 @@
-import { ToastActionCreators } from '@valenced/discord/actions'
-import { getStore } from '@valenced/discord/flux'
-import { FileModule } from '@valenced/discord/native'
-import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
+import { ToastActionCreators } from '@huecord/discord/actions'
+import { getStore } from '@huecord/discord/flux'
+import { FileModule } from '@huecord/discord/native'
+import { getModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
 
 // todo: type this
 let token: any

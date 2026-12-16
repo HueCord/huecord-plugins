@@ -1,6 +1,6 @@
-import { ToastActionCreators } from '@valenced/discord/actions'
-import { Dispatcher } from '@valenced/discord/common/flux'
-import { Stores } from '@valenced/discord/flux'
+import { ToastActionCreators } from '@huecord/discord/actions'
+import { Dispatcher } from '@huecord/discord/common/flux'
+import { Stores } from '@huecord/discord/flux'
 
 interface ChannelRef {
 	id: string

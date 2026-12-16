@@ -1,10 +1,10 @@
-import { Tokens } from '@valenced/discord/common/tokens'
-import { Design } from '@valenced/discord/design'
+import { Tokens } from '@huecord/discord/common/tokens'
+import { Design } from '@huecord/discord/design'
 import { useEffect, useMemo, useState } from 'react'
 import { Image, Text as RNText, StyleSheet, View } from 'react-native'
 import { themesInternal } from '..'
-import type { EntryKind } from '@valenced/themes-api/store'
-import type { ThemeBase } from '@valenced/themes-api/types'
+import type { EntryKind } from '@huecord/themes-api/store'
+import type { ThemeBase } from '@huecord/themes-api/types'
 import type { ReactNode } from 'react'
 import type { OptionEntry } from '../utils/kinds'
 
@@ -24,7 +24,7 @@ interface ThemeContext {
 	theme: string
 }
 
-// Untyped in @valenced/types
+// Untyped in @huecord/types
 const { getSemanticColorContextFromThemeContext, useThemeContext } =
 	Design as unknown as {
 		useThemeContext(): ThemeContext

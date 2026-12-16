@@ -1,4 +1,4 @@
-import { onFluxEventDispatched } from '@valenced/discord/flux'
+import { onFluxEventDispatched } from '@huecord/discord/flux'
 
 export default plugin({
 	start({ cleanup }) {

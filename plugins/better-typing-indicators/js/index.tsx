@@ -1,7 +1,7 @@
-import { Design } from '@valenced/discord/design'
-import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
-import { after, instead } from '@valenced/patcher'
+import { Design } from '@huecord/discord/design'
+import { getModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
+import { after, instead } from '@huecord/patcher'
 import { cloneElement, isValidElement } from 'react'
 import {
 	ChannelTypingIndicator,

@@ -1,7 +1,7 @@
-import { getStore } from '@valenced/discord/flux'
-import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
-import { after } from '@valenced/patcher'
+import { getStore } from '@huecord/discord/flux'
+import { getModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
+import { after } from '@huecord/patcher'
 
 const patches: (() => void)[] = []
 let multiAccountStore: object | undefined

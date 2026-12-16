@@ -1,8 +1,8 @@
-import { Page } from '@valenced/components'
-import { Design } from '@valenced/discord/design'
-import { nodeUtil } from '@valenced/externals/browserify'
-import { getErrorStack } from '@valenced/utils/error'
-import { sleep } from '@valenced/utils/promise'
+import { Page } from '@huecord/components'
+import { Design } from '@huecord/discord/design'
+import { nodeUtil } from '@huecord/externals/browserify'
+import { getErrorStack } from '@huecord/utils/error'
+import { sleep } from '@huecord/utils/promise'
 import { useRef, useState } from 'react'
 import { ScrollView } from 'react-native'
 import { api } from '..'
@@ -36,7 +36,7 @@ export default function EvalJSSettingScreen() {
 					onChange={v => {
 						code.current = v
 					}}
-					placeholder="valenced.discord.native.BundleUpdaterManager.reload()"
+					placeholder="huecord.discord.native.BundleUpdaterManager.reload()"
 					size="md"
 				/>
 				<TableRowGroup title="Inspection Options">
@@ -97,7 +97,7 @@ export default function EvalJSSettingScreen() {
 						try {
 							if (!api) {
 								setResult(
-									'<Valenced API not available, snippet will be run without it...>',
+									'<HueCord API not available, snippet will be run without it...>',
 								)
 
 								await sleep(1000)
@@ -107,7 +107,7 @@ export default function EvalJSSettingScreen() {
 
 							// biome-ignore lint/security/noGlobalEval: Intentional
 							const res = (0, eval)(
-								`var api=${key},{unscoped:valenced}=api;undefined;${code.current}//# sourceURL=Valenced:EvalJS`,
+								`var api=${key},{unscoped:huecord}=api;undefined;${code.current}//# sourceURL=HueCord:EvalJS`,
 							)
 
 							setResult(

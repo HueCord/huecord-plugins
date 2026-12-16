@@ -1,11 +1,11 @@
 {
-	"name": "@valenced/plugin-cli",
+	"name": "@huecord/plugin-cli",
 	"version": "0.1.0",
-	"description": "Build, index and serve Valenced plugin repositories.",
+	"description": "Build, index and serve HueCord plugin repositories.",
 	"license": "GPL-3.0-or-later",
 	"type": "module",
 	"bin": {
-		"valenced-plugin": "bin/valenced-plugin.js"
+		"huecord-plugin": "bin/huecord-plugin.js"
 	},
 	"files": [
 		"bin",
@@ -33,6 +33,6 @@
 		"@types/node": "^22.20.1"
 	},
 	"peerDependencies": {
-		"@valenced/types": "git+https://github.com/Valenced/valenced-types.git"
+		"@huecord/types": "git+https://github.com/HueCord/huecord-types.git"
 	}
 }

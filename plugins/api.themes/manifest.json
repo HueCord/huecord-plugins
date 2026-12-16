@@ -1,9 +1,9 @@
 {
 	"format": 1,
-	"id": "valenced.api.themes",
+	"id": "huecord.api.themes",
 	"name": "Themes API",
 	"description": "Lets theme plugins provide color themes, font packs, icon packs, and emoji packs.",
-	"author": "Valenced",
+	"author": "HueCord",
 	"contributors": [
 		"Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
 		"Ushie <399862294143696897> (https://github.com/Ushie \"GitHub\")",
@@ -12,7 +12,7 @@
 	"icon": "PaintPaletteIcon",
 	"version": "1.0.1",
 	"dependencies": {
-		"valenced.api": {
+		"huecord.api": {
 			"version": ">=1 <2"
 		},
 		"discord": {
@@ -23,7 +23,7 @@
 		"script": "index.js",
 		"android": {
 			"path": "plugin.jar",
-			"class": "app.valenced.themes.ThemesPlugin"
+			"class": "app.huecord.themes.ThemesPlugin"
 		}
 	}
 }

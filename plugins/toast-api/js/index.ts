@@ -46,7 +46,7 @@ export default plugin<{ jsonStorage: ToastApiSettings }>({
 	},
 })
 
-declare module '@valenced/plugins/types' {
+declare module '@huecord/plugins/types' {
 	interface PluginApi {
 		toasts: ToastApi
 	}

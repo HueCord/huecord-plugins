@@ -1,7 +1,7 @@
 export const Setting = {
 	// MAIN SETTINGS
 
-	ValencedDeveloper: 'ValencedDeveloper',
+	HueCordDeveloper: 'HueCordDeveloper',
 
 	// SUBSETTINGS
 
@@ -19,7 +19,7 @@ export const Setting = {
 } as const
 
 export const RouteNames = {
-	[Setting.ValencedDeveloper]: 'Valenced Developer',
+	[Setting.HueCordDeveloper]: 'HueCord Developer',
 	[Setting.AssetBrowser]: 'Asset Browser',
 	[Setting.EvalJS]: 'Evaluate JavaScript',
 	[Setting.TestErrorBoundary]: 'Test ErrorBoundary',

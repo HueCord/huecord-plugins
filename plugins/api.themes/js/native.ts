@@ -1,7 +1,7 @@
 import {
 	callNativeMethod,
 	callNativeMethodSync,
-} from '@valenced/modules/native'
+} from '@huecord/modules/native'
 import type {
 	BackgroundSettings,
 	ColorsSelection,
@@ -13,42 +13,42 @@ import type {
 } from './types'
 
 export function readThemesState(): ThemesState {
-	return JSON.parse(callNativeMethodSync('valenced.themes.getState', []))
+	return JSON.parse(callNativeMethodSync('huecord.themes.getState', []))
 }
 
 export function writeColorsSelection(selection: ColorsSelection | null) {
-	return callNativeMethod('valenced.themes.setColors', [
+	return callNativeMethod('huecord.themes.setColors', [
 		selection && JSON.stringify(selection),
 	])
 }
 
 export function writeFontsSelection(selection: FontsSelection | null) {
-	return callNativeMethod('valenced.themes.setFonts', [
+	return callNativeMethod('huecord.themes.setFonts', [
 		selection && JSON.stringify(selection),
 	])
 }
 
 export function writeIconsSelection(selection: IconsSelection | null) {
-	return callNativeMethod('valenced.themes.setIcons', [
+	return callNativeMethod('huecord.themes.setIcons', [
 		selection && JSON.stringify(selection),
 	])
 }
 
 export function writeEmojiSelection(selection: EmojiSelection | null) {
-	return callNativeMethod('valenced.themes.setEmoji', [
+	return callNativeMethod('huecord.themes.setEmoji', [
 		selection && JSON.stringify(selection),
 	])
 }
 
 export function writeBackgroundSettings(settings: BackgroundSettings | null) {
-	return callNativeMethod('valenced.themes.setBackground', [
+	return callNativeMethod('huecord.themes.setBackground', [
 		settings && JSON.stringify(settings),
 	])
 }
 
 /** Copies a picked image (`file://` or `content://`) into storage. Resolves to its absolute path. */
 export function importBackgroundImage(uri: string) {
-	return callNativeMethod('valenced.themes.importBackground', [uri])
+	return callNativeMethod('huecord.themes.importBackground', [uri])
 }
 
 /** Registers {@link name} as a font family React Native can render previews with. */
@@ -56,7 +56,7 @@ export function registerPreviewFont(
 	name: string,
 	variants: Required<FontVariant>[],
 ) {
-	callNativeMethodSync('valenced.themes.previewFont', [
+	callNativeMethodSync('huecord.themes.previewFont', [
 		JSON.stringify({ name, variants }),
 	])
 }
@@ -71,22 +71,22 @@ export async function readPreviewEmoji(
 	codepoints: string[],
 ): Promise<(string | null)[]> {
 	return JSON.parse(
-		await callNativeMethod('valenced.themes.previewEmoji', [
+		await callNativeMethod('huecord.themes.previewEmoji', [
 			JSON.stringify({ pack, codepoints }),
 		]),
 	)
 }
 
-declare module '@valenced/modules/native' {
+declare module '@huecord/modules/native' {
 	interface NativeMethods {
-		'valenced.themes.getState': [[], string]
-		'valenced.themes.setColors': [[json: string | null], null]
-		'valenced.themes.setFonts': [[json: string | null], null]
-		'valenced.themes.setIcons': [[json: string | null], null]
-		'valenced.themes.setEmoji': [[json: string | null], null]
-		'valenced.themes.setBackground': [[json: string | null], null]
-		'valenced.themes.importBackground': [[uri: string], string]
-		'valenced.themes.previewFont': [[json: string], null]
-		'valenced.themes.previewEmoji': [[json: string], string]
+		'huecord.themes.getState': [[], string]
+		'huecord.themes.setColors': [[json: string | null], null]
+		'huecord.themes.setFonts': [[json: string | null], null]
+		'huecord.themes.setIcons': [[json: string | null], null]
+		'huecord.themes.setEmoji': [[json: string | null], null]
+		'huecord.themes.setBackground': [[json: string | null], null]
+		'huecord.themes.importBackground': [[uri: string], string]
+		'huecord.themes.previewFont': [[json: string], null]
+		'huecord.themes.previewEmoji': [[json: string], string]
 	}
 }

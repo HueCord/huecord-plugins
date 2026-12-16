@@ -1,26 +1,26 @@
 {
 	"format": 1,
-	"id": "valenced.settings.themes",
+	"id": "huecord.settings.themes",
 	"name": "Themes",
 	"description": "Color themes, font packs, icon packs, and emoji packs.",
-	"author": "Valenced",
+	"author": "HueCord",
 	"contributors": [
 		"Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
 	],
 	"icon": "PaintPaletteIcon",
 	"version": "1.0.0",
 	"dependencies": {
-		"valenced.api": {
+		"huecord.api": {
 			"version": ">=1 <2"
 		},
 		"discord": {
 			"version": "*"
 		},
-		"valenced.settings": {},
-		"valenced.api.themes": {
+		"huecord.settings": {},
+		"huecord.api.themes": {
 			"version": ">=1 <2"
 		},
-		"valenced.settings.plugins": {}
+		"huecord.settings.plugins": {}
 	},
 	"dist": {
 		"script": "index.js"

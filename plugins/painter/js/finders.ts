@@ -13,11 +13,11 @@
  * )
  * ```
  */
-import { getModules } from '@valenced/modules/finders'
-import { after, before } from '@valenced/patcher'
-import { React, ReactJSXRuntime } from '@valenced/react'
+import { getModules } from '@huecord/modules/finders'
+import { after, before } from '@huecord/patcher'
+import { React, ReactJSXRuntime } from '@huecord/react'
 import { withExportColor } from './filters'
-import type { GetModulesOptions } from '@valenced/modules/finders'
+import type { GetModulesOptions } from '@huecord/modules/finders'
 import type { ReactElement } from 'react'
 import type { ColorInput, ElementFilter, ElementInfo } from './filters'
 

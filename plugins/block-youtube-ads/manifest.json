@@ -7,7 +7,7 @@
 	"icon": "YoutubeNeutralIcon",
 	"version": "1.0.0",
 	"dependencies": {
-		"valenced.api": {
+		"huecord.api": {
 			"version": ">=1 <2"
 		},
 		"discord": {
@@ -17,7 +17,7 @@
 	"dist": {
 		"android": {
 			"path": "plugin.jar",
-			"class": "me.palmdevs.valenced.blockyoutubeads.BlockYouTubeAds"
+			"class": "me.palmdevs.huecord.blockyoutubeads.BlockYouTubeAds"
 		}
 	}
 }

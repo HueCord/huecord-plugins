@@ -1,5 +1,5 @@
 {
-	"name": "@valenced/painter-lib",
+	"name": "@huecord/painter-lib",
 	"private": true,
 	"devDependencies": {
 		"@types/chroma-js": "^3.1.3"

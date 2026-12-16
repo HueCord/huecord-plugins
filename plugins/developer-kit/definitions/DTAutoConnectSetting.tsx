@@ -1,10 +1,10 @@
-import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
+import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { api } from '..'
 import { Setting } from '../constants'
-import type { SettingsItem } from '@valenced/discord/modules/settings'
+import type { SettingsItem } from '@huecord/discord/modules/settings'
 
 const DTAutoConnectSetting: SettingsItem = {
-	parent: Setting.ValencedDeveloper,
+	parent: Setting.HueCordDeveloper,
 	IconComponent: () => <TableRowAssetIcon name="LinkIcon" />,
 	useTitle: () => 'Auto-connect to DevTools',
 	useDescription: () => 'Automatically connect to DevTools during startup.',

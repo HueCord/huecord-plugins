@@ -1,7 +1,7 @@
-import { Dispatcher } from '@valenced/discord/common/flux'
-import { onFluxEventDispatched, Stores } from '@valenced/discord/flux'
+import { Dispatcher } from '@huecord/discord/common/flux'
+import { onFluxEventDispatched, Stores } from '@huecord/discord/flux'
 import { setDimmed } from './native'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 import type { Settings } from './shared'
 
 export interface Attachment {

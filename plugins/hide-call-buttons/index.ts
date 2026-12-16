@@ -1,11 +1,11 @@
-import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
-import { getModules } from '@valenced/modules/finders'
+import { getModuleWithImportedPath } from '@huecord/discord/utils/modules/finders'
+import { getModules } from '@huecord/modules/finders'
 import {
 	createFilterGenerator,
 	withName,
-} from '@valenced/modules/finders/filters'
-import { after } from '@valenced/patcher'
-import { getErrorStack } from '@valenced/utils/error'
+} from '@huecord/modules/finders/filters'
+import { after } from '@huecord/patcher'
+import { getErrorStack } from '@huecord/utils/error'
 import { cloneElement } from 'react'
 import SettingsComponent from './settings'
 import { DefaultSettings } from './shared'
@@ -13,7 +13,7 @@ import type {
 	Filter,
 	FilterGenerator,
 	FilterScopes,
-} from '@valenced/modules/finders/filters'
+} from '@huecord/modules/finders/filters'
 import type { FC, MemoExoticComponent, ReactElement, ReactNode } from 'react'
 import type { Settings } from './shared'
 

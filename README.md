@@ -3,9 +3,9 @@
         width="128px"
         src="assets/logo.svg"
     >
-    <h1 align="center">Valenced Plugins</h1>
+    <h1 align="center">HueCord Plugins</h1>
     <p align="center"><strong>Supercharge your Discord experience.</strong></p>
-    <p align="center">This repository contains plugins for Valenced, maintained by the Valenced community.</p>
+    <p align="center">This repository contains plugins for HueCord, maintained by the HueCord community.</p>
     <br>
     <div align="center">
         <a href="https://discord.com/invite/dtBTQHYSx4">
@@ -14,7 +14,7 @@
                 <img height="32px" src="https://user-images.githubusercontent.com/13122796/178032563-d4e084b7-244e-4358-af50-26bde6dd4996.png" />
             </picture>
         </a>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-        <a href="https://github.com/Valenced">
+        <a href="https://github.com/HueCord">
             <picture>
                 <source height="32px" media="(prefers-color-scheme: dark)" srcset="https://i.ibb.co/dMMmCrW/Git-Hub-Mark.png" />
                 <img height="32px" src="https://i.ibb.co/9wV3HGF/Git-Hub-Mark-Light.png" />
@@ -25,9 +25,9 @@
 
 ## ❓ About
 
-Valenced is a client modification for Discord mobile, allowing you to customize your Discord experience with plugins that can extend Discord's functionality, customize its appearance, and enable experimental features.
+HueCord is a client modification for Discord mobile, allowing you to customize your Discord experience with plugins that can extend Discord's functionality, customize its appearance, and enable experimental features.
 
-This repository comes **pre-installed with Valenced**. If you want to use these plugins now, you can install them from **Settings** > **Valenced** > **Plugins** > **[+]**
+This repository comes **pre-installed with HueCord**. If you want to use these plugins now, you can install them from **Settings** > **HueCord** > **Plugins** > **[+]**
 
 ## 🔌 Plugins
 
@@ -45,7 +45,7 @@ This repository comes **pre-installed with Valenced**. If you want to use these 
 | [Clear URLs](plugins/clear-urls) | Strips tracking parameters from URLs you view, send, or edit. | hakuxyz (https://github.com/hakuxyz "GitHub"), nexpid <853550207039832084> (https://github.com/nexpid "GitHub") | 1.0.0 |
 | [Coco's Command Lib](plugins/cocos-command-lib) | Provides a library to make making commands easier | cocobo1 <767650984175992833> (https://cocobo1.dev "Website") (https://github.com/c0c0b01 "GitHub") (https://github.com/sponsors/c0c0b01 "Donate"), kmmiio99o <879393496627306587> (https://github.com/kmmiio99o "GitHub") | 2.0.0 |
 | [Dashless](plugins/dashless) | Changes dashes in text channel names to spaces. | k1ng_op <641266820187160576> | 1.0.0 |
-| [Developer Kit](plugins/developer-kit) | Tools assisting Valenced developers. | Valenced, Palm <629368283354628116> (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub") | 1.0.0 |
+| [Developer Kit](plugins/developer-kit) | Tools assisting HueCord developers. | HueCord, Palm <629368283354628116> (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub") | 1.0.0 |
 | [Disable Call Idle](plugins/disable-call-idle) | Stop getting kicked from empty voice calls after 3 minutes. | k1ng_op <641266820187160576> | 1.0.0 |
 | [Easy Experiments](plugins/easy-experiments) | Easily use hidden discord features such as the account-switcher! | cocobo1 <767650984175992833> (https://cocobo1.dev "Website") (https://github.com/c0c0b01 "GitHub") (https://github.com/sponsors/c0c0b01 "Donate") | 1.1.0 |
 | [Fake Nitro](plugins/fake-nitro) | Use some Nitro features without Nitro. | Palm <629368283354628116> (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub"), contrabags <780075200950566933> (https://github.com/contrabag "GitHub"), nexpid <853550207039832084> (https://github.com/nexpid "GitHub"), aeongdesu (https://github.com/aeongdesu "GitHub"), Dziurwa <1001086404203389018> | 1.0.0 |
@@ -57,7 +57,7 @@ This repository comes **pre-installed with Valenced**. If you want to use these 
 | [Hide Call Buttons](plugins/hide-call-buttons) | Hide call and video buttons on profiles, at the top of DMs, in the friends list and in voice channels. | bleelblep <119043674385547264>, John <780819226839220265> (https://github.com/janisslsm "GitHub") | 1.0.0 |
 | [Join as Lurker](plugins/join-as-lurker) | Joins discoverable servers in lurker mode (server preview) instead of as a member. | Palm <629368283354628116> (https://github.com/sponsors/PalmDevs "Donations") (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub") | 1.0.0 |
 | [Jump To Top](plugins/jump-to-top) | Adds a button to jump to the first message in a chat. | tralwdwdd <1278723517436788897> (https://github.com/tralwdwd "GitHub") | 1.0.0 |
-| [Legacy Themes](plugins/themes.legacy) | Import and use legacy themes and font packs by URL. | Valenced | 1.0.0 |
+| [Legacy Themes](plugins/themes.legacy) | Import and use legacy themes and font packs by URL. | HueCord | 1.0.0 |
 | [Link Alert Copy](plugins/link-alert-copy) | Shows a Copy Link button in the "Leaving Discord" alert. | Palm <629368283354628116> (https://github.com/sponsors/PalmDevs "Donations") (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub") | 1.0.0 |
 | [Mention Avatars](plugins/mention-avatars) | Avatars in user mentions, role icons in role mentions, and group icons in group DM links. | Palm <629368283354628116> (https://github.com/sponsors/PalmDevs "Donations") (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub") | 1.0.0 |
 | [Message Link Preview](plugins/message-link-preview) | Preview and interact with messages that you've got linked to. | Palm <629368283354628116> (https://github.com/sponsors/PalmDevs "Donations") (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub") | 1.0.0 |
@@ -78,8 +78,8 @@ This repository comes **pre-installed with Valenced**. If you want to use these 
 | [Sound Controls](plugins/sound-controls) | Mute individual call effects, ringtones, and in-app notification sounds. | Wolfie <347096063569559553> (https://wolfies.org/ "Website") (https://github.com/Wolfkid200444 "GitHub") | 1.0.0 |
 | [Tenor GIF Fix](plugins/tenor-gif-fix) | Download and share Tenor links as GIFs instead of MP4s. | thororen <848339671629299742> (https://www.thororen.com "Website") (https://github.com/thororen1234 "GitHub"), nexpid <853550207039832084> (https://github.com/nexpid "GitHub") | 1.0.0 |
 | [Tenor GIF Search](plugins/tenor-gif-search) | Brings back Tenor GIF search to Discord. | Palm <629368283354628116> (https://github.com/sponsors/PalmDevs "Donations") (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub"), Livie <755950362342457384> | 1.0.0 |
-| [Themes](plugins/settings.themes) | Color themes, font packs, icon packs, and emoji packs. | Valenced, Palm <629368283354628116> (https://github.com/sponsors/PalmDevs "Donations") (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub") | 1.0.0 |
-| [Themes API](plugins/api.themes) | Lets theme plugins provide color themes, font packs, icon packs, and emoji packs. | Valenced, Palm <629368283354628116> (https://github.com/sponsors/PalmDevs "Donations") (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub"), Ushie <399862294143696897> (https://github.com/Ushie "GitHub"), cocobo1 <767650984175992833> (https://github.com/C0C0B01 "GitHub") | 1.0.1 |
+| [Themes](plugins/settings.themes) | Color themes, font packs, icon packs, and emoji packs. | HueCord, Palm <629368283354628116> (https://github.com/sponsors/PalmDevs "Donations") (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub") | 1.0.0 |
+| [Themes API](plugins/api.themes) | Lets theme plugins provide color themes, font packs, icon packs, and emoji packs. | HueCord, Palm <629368283354628116> (https://github.com/sponsors/PalmDevs "Donations") (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub"), Ushie <399862294143696897> (https://github.com/Ushie "GitHub"), cocobo1 <767650984175992833> (https://github.com/C0C0B01 "GitHub") | 1.0.1 |
 | [Toast API](plugins/toast-api) | Provides API for custom toast notifications used by other plugins. | kmmiio99o <879393496627306587> (https://github.com/sponsors/kmmiio99o "Donations") (https://kmmiio99o.dev "Website") (https://github.com/kmmiio99o "GitHub") | 1.0.0 |
 | [tralwdwd's action sheet patcher library](plugins/action-sheet-patcher) | Provides a library to easily patch action sheets. | tralwdwdd <1278723517436788897> (https://github.com/tralwdwd "GitHub") | 1.0.0 |
 | [ValidUser](plugins/valid-user) | Resolves @unknown-user mentions to a normal clickable mention. | k1ng_op <641266820187160576> (https://github.com/k1ng0p "GitHub") | 1.0.0 |

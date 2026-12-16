@@ -1,8 +1,8 @@
-import { getAssetIdByName } from '@valenced/assets'
-import Page from '@valenced/components/Page'
-import { Design } from '@valenced/discord/design'
+import { getAssetIdByName } from '@huecord/assets'
+import Page from '@huecord/components/Page'
+import { Design } from '@huecord/discord/design'
 import { ScrollView } from 'react-native'
-import type { PluginSettingsComponent } from '@valenced/plugins/types'
+import type { PluginSettingsComponent } from '@huecord/plugins/types'
 import type { ComponentProps } from 'react'
 import type { Settings } from '.'
 

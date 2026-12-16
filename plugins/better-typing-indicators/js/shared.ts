@@ -1,9 +1,9 @@
-import { Stores } from '@valenced/discord/flux'
-import { lookupModule } from '@valenced/modules/finders'
-import { withDependencies, withName } from '@valenced/modules/finders/filters'
-import type { AssetId } from '@valenced/assets/types'
-import type { DiscordModules } from '@valenced/discord/types'
-import type { JsonStorage } from '@valenced/json-storage'
+import { Stores } from '@huecord/discord/flux'
+import { lookupModule } from '@huecord/modules/finders'
+import { withDependencies, withName } from '@huecord/modules/finders/filters'
+import type { AssetId } from '@huecord/assets/types'
+import type { DiscordModules } from '@huecord/discord/types'
+import type { JsonStorage } from '@huecord/json-storage'
 import type { ImageSourcePropType } from 'react-native'
 
 export enum DataSource {

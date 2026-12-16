@@ -1,10 +1,10 @@
-import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
+import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { Setting } from '../constants'
 import { disconnect, useIsConnected } from '../react-devtools'
-import type { SettingsItem } from '@valenced/discord/modules/settings'
+import type { SettingsItem } from '@huecord/discord/modules/settings'
 
 const RDTDisconnectSetting: SettingsItem = {
-	parent: Setting.ValencedDeveloper,
+	parent: Setting.HueCordDeveloper,
 	IconComponent: () => <TableRowAssetIcon name="DenyIcon" variant="danger" />,
 	variant: 'danger',
 	useTitle: () => 'Disconnect from React DevTools',

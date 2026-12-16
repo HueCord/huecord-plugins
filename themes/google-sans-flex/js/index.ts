@@ -1,6 +1,6 @@
-/// <reference types="@valenced/themes-api" />
+/// <reference types="@huecord/themes-api" />
 
-import type { FontVariant } from '@valenced/themes-api/types'
+import type { FontVariant } from '@huecord/themes-api/types'
 
 const Font = 'assets/fonts/GoogleSansFlex.ttf'
 

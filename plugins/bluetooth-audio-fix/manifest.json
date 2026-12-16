@@ -7,7 +7,7 @@
 	"icon": "voice_bar_bluetooth",
 	"version": "1.0.0.1",
 	"dependencies": {
-		"valenced.api": {
+		"huecord.api": {
 			"version": ">=1 <2"
 		},
 		"discord": {

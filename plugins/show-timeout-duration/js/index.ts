@@ -1,12 +1,12 @@
-import { Tokens } from '@valenced/discord/common/tokens'
-import { Stores } from '@valenced/discord/flux'
-import { getModules } from '@valenced/modules/finders'
-import { withName } from '@valenced/modules/finders/filters'
-import { after } from '@valenced/patcher'
-import { getErrorStack } from '@valenced/utils/error'
+import { Tokens } from '@huecord/discord/common/tokens'
+import { Stores } from '@huecord/discord/flux'
+import { getModules } from '@huecord/modules/finders'
+import { withName } from '@huecord/modules/finders/filters'
+import { after } from '@huecord/patcher'
+import { getErrorStack } from '@huecord/utils/error'
 import { processColor } from 'react-native'
 import { clearTimeoutEnds, putTimeoutEnds, setTimeoutColors } from './native'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 
 interface RowManager {
 	prototype: {

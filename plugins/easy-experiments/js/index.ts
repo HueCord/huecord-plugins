@@ -1,5 +1,5 @@
-import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
+import { getModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
 import { Platform } from 'react-native'
 import { patchAccounts, unpatchAccounts } from './experiments/account-switcher'
 import SettingsComponent from './settings'
@@ -68,7 +68,7 @@ export function overrideExperiment(
 	})
 }
 
-declare module '@valenced/plugins/types' {
+declare module '@huecord/plugins/types' {
 	interface UnscopedPluginApi {
 		experiments: typeof experimentLib
 	}

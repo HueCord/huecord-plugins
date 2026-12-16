@@ -1,26 +1,26 @@
 {
 	"format": 1,
-	"id": "valenced.developer-kit",
+	"id": "huecord.developer-kit",
 	"name": "Developer Kit",
-	"description": "Tools assisting Valenced developers.",
-	"author": "Valenced",
+	"description": "Tools assisting HueCord developers.",
+	"author": "HueCord",
 	"contributors": [
 		"Palm <629368283354628116> (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
 	],
 	"icon": "WrenchIcon",
 	"version": "1.0.0",
 	"dependencies": {
-		"valenced.api": {
+		"huecord.api": {
 			"version": ">=1 <2"
 		},
 		"discord": {
 			"version": ">=350.4"
 		},
-		"valenced.settings": {
+		"huecord.settings": {
 			"version": "*",
 			"optional": true
 		},
-		"valenced.api.hidden": {
+		"huecord.api.hidden": {
 			"version": "*",
 			"optional": true
 		}

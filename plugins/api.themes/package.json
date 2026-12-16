@@ -1,5 +1,5 @@
 {
-	"name": "@valenced/themes-api",
+	"name": "@huecord/themes-api",
 	"scripts": {
 		"build:types": "bun scripts/build-types.ts"
 	},

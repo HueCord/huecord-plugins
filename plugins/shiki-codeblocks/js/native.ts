@@ -1,4 +1,4 @@
-import { callNativeMethodSync } from '@valenced/modules/native'
+import { callNativeMethodSync } from '@huecord/modules/native'
 import type { Highlight } from './highlighter'
 
 /** Synchronous so the highlights are stored before the rows reach native. */
@@ -15,7 +15,7 @@ export function clearHighlights() {
 	callNativeMethodSync('palmdevs.shiki.clear', [])
 }
 
-declare module '@valenced/modules/native' {
+declare module '@huecord/modules/native' {
 	interface NativeMethods {
 		'palmdevs.shiki.put': [[json: string], null]
 		'palmdevs.shiki.setOpenOnTap': [[enabled: boolean], null]

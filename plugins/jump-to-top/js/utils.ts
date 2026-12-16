@@ -1,7 +1,7 @@
-import { Stores as DiscordStores } from '@valenced/discord/flux'
+import { Stores as DiscordStores } from '@huecord/discord/flux'
 import { MessageActionCreators } from './modules/actions'
 import { ChannelRouter } from './modules/misc'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 import type { FluxStore } from '@vencord/discord-types'
 
 export function jumpToTop(details: {
@@ -21,14 +21,14 @@ export function jumpToTop(details: {
 	})
 }
 
-export type ToValencedStore<T extends FluxStore> = DiscordModules.Flux.Store<
+export type ToHueCordStore<T extends FluxStore> = DiscordModules.Flux.Store<
 	Omit<T, keyof FluxStore>
 >
 
 type VencordTypes = typeof import('@vencord/discord-types/src/stores')
 
 type Stores = {
-	[K in keyof VencordTypes]: ToValencedStore<InstanceType<VencordTypes[K]>>
+	[K in keyof VencordTypes]: ToHueCordStore<InstanceType<VencordTypes[K]>>
 }
 
 export const Stores: Stores = DiscordStores as Stores

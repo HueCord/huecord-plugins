@@ -2,9 +2,9 @@ import type {
 	FontVariant,
 	ThemeBackground,
 	ThemeColors,
-} from '@valenced/themes-api/types'
+} from '@huecord/themes-api/types'
 
-/** Vendetta and Bunny theme format (spec 2). */
+/** Legacy theme format (spec 2). */
 export interface LegacyTheme {
 	spec: 2
 	name: string

@@ -7,7 +7,7 @@
 	"icon": "KeyboardIcon",
 	"version": "1.0.0",
 	"dependencies": {
-		"valenced.api": {
+		"huecord.api": {
 			"version": ">=1 <2"
 		},
 		"discord": {

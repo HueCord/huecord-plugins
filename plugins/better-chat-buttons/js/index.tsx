@@ -1,13 +1,13 @@
-import { getModules } from '@valenced/modules/finders'
-import { createFilterGenerator } from '@valenced/modules/finders/filters'
-import { after, before } from '@valenced/patcher'
-import { findInReactFiber, useReRender } from '@valenced/utils/react'
+import { getModules } from '@huecord/modules/finders'
+import { createFilterGenerator } from '@huecord/modules/finders/filters'
+import { after, before } from '@huecord/patcher'
+import { findInReactFiber, useReRender } from '@huecord/utils/react'
 import { SettingsComponent } from './settings'
 import type {
 	Filter,
 	FilterGenerator,
 	FilterScopes,
-} from '@valenced/modules/finders/filters'
+} from '@huecord/modules/finders/filters'
 import type { FC, MemoExoticComponent, ReactElement, RefObject } from 'react'
 
 export interface Settings {

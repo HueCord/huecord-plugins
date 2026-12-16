@@ -1,6 +1,6 @@
 import { DEFAULTS } from '../defaults'
 import { reportError } from './errors'
-import type { JsonStorage } from '@valenced/json-storage'
+import type { JsonStorage } from '@huecord/json-storage'
 import type { ToastApiSettings } from '../types'
 
 let storage: JsonStorage<ToastApiSettings> | undefined

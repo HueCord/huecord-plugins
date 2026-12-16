@@ -1,10 +1,10 @@
-import { Stores } from '@valenced/discord/flux'
+import { Stores } from '@huecord/discord/flux'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, View } from 'react-native'
 import { close } from '../../api/engine'
 import { reportError } from '../../lib/errors'
 import { ToastCard } from './ToastCard'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 import type { ToastApiSettings, ToastEntry } from '../../types'
 
 const AnimatedView = Animated.createAnimatedComponent(View)

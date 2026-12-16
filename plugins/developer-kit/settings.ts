@@ -1,7 +1,7 @@
 import {
 	addSettingsItemToSection,
 	registerSettingsItems,
-} from '@valenced/discord/modules/settings'
+} from '@huecord/discord/modules/settings'
 import { api } from '.'
 import { Setting } from './constants'
 import AssetBrowserSetting from './definitions/AssetBrowserSetting'
@@ -13,12 +13,12 @@ import RDTAutoConnectSetting from './definitions/RDTAutoConnectSetting'
 import RDTConnectSetting from './definitions/RDTConnectSetting'
 import RDTDisconnectSetting from './definitions/RDTDisconnectSetting'
 import TestErrorBoundarySetting from './definitions/TestErrorBoundarySetting'
-import ValencedDeveloperSetting from './definitions/ValencedDeveloperSetting'
+import HueCordDeveloperSetting from './definitions/HueCordDeveloperSetting'
 
 export function register() {
 	api.cleanup(
 		registerSettingsItems({
-			[Setting.ValencedDeveloper]: ValencedDeveloperSetting,
+			[Setting.HueCordDeveloper]: HueCordDeveloperSetting,
 			[Setting.DTAutoConnect]: DTAutoConnectSetting,
 			[Setting.DTConnect]: DTConnectSetting,
 			[Setting.DTDisconnect]: DTDisconnectSetting,
@@ -29,6 +29,6 @@ export function register() {
 			[Setting.AssetBrowser]: AssetBrowserSetting,
 			[Setting.TestErrorBoundary]: TestErrorBoundarySetting,
 		}),
-		addSettingsItemToSection('VALENCED', Setting.ValencedDeveloper, -1),
+		addSettingsItemToSection('HUECORD', Setting.HueCordDeveloper, -1),
 	)
 }

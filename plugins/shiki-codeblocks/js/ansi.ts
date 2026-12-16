@@ -1,5 +1,5 @@
-import { Stores } from '@valenced/discord/flux'
-import type { DiscordModules } from '@valenced/discord/types'
+import { Stores } from '@huecord/discord/flux'
+import type { DiscordModules } from '@huecord/discord/types'
 
 interface StoredMessage {
 	content?: string

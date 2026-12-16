@@ -1,19 +1,19 @@
-/// <reference types="@valenced/types/hidden" />
+/// <reference types="@huecord/types/hidden" />
 
 import { DevToolsClient } from '@revenge-mod/devtools-client'
 import { LogLevel } from '@revenge-mod/devtools-shared/constants'
-import { ToastActionCreators } from '@valenced/discord/actions'
-import { TypedEventEmitter } from '@valenced/discord/common/utils'
-import { ClientInfoModule } from '@valenced/discord/native'
-import { getBridgeInfo } from '@valenced/modules/native'
-import { instead } from '@valenced/patcher'
-import { asap, noop } from '@valenced/utils/callback'
-import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
-import { proxify } from '@valenced/utils/proxy'
-import { useReRender } from '@valenced/utils/react'
+import { ToastActionCreators } from '@huecord/discord/actions'
+import { TypedEventEmitter } from '@huecord/discord/common/utils'
+import { ClientInfoModule } from '@huecord/discord/native'
+import { getBridgeInfo } from '@huecord/modules/native'
+import { instead } from '@huecord/patcher'
+import { asap, noop } from '@huecord/utils/callback'
+import { lookupGeneratedIconComponent } from '@huecord/utils/discord'
+import { proxify } from '@huecord/utils/proxy'
+import { useReRender } from '@huecord/utils/react'
 import { useEffect } from 'react'
 import { api } from '.'
-import type { UnpatchFunction } from '@valenced/patcher/types'
+import type { UnpatchFunction } from '@huecord/patcher/types'
 
 export const DTContext: {
 	client: DevToolsClient | null
@@ -78,7 +78,7 @@ export function connect() {
 	client.expose('api', api)
 	client.expose('cleanup', api.cleanup)
 	client.expose('logger', api.logger)
-	client.expose('valenced', api.unscoped)
+	client.expose('huecord', api.unscoped)
 	// devtools-client still reads `scope.revenge`
 	client.expose('revenge', api.unscoped)
 	client.expose('hidden', api.unscoped.hidden)
@@ -114,7 +114,7 @@ export function connect() {
 			api.logger.error('DevTools error:', e.reason)
 
 			asap(() => {
-				ToastActionCreators.open('VALENCED_DEVTOOLS_ERROR', {
+				ToastActionCreators.open('HUECORD_DEVTOOLS_ERROR', {
 					icon: CircleErrorIcon,
 					text: e.reason,
 				})

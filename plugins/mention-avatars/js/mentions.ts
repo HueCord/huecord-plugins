@@ -1,10 +1,10 @@
-import { getAssetIdByName } from '@valenced/assets'
-import { Constants } from '@valenced/discord/common/constants'
-import { Stores } from '@valenced/discord/flux'
-import { lookupModule } from '@valenced/modules/finders'
-import { withDependencies, withProps } from '@valenced/modules/finders/filters'
+import { getAssetIdByName } from '@huecord/assets'
+import { Constants } from '@huecord/discord/common/constants'
+import { Stores } from '@huecord/discord/flux'
+import { lookupModule } from '@huecord/modules/finders'
+import { withDependencies, withProps } from '@huecord/modules/finders/filters'
 import { Image } from 'react-native'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 import type {
 	Channel,
 	ChannelIconUtils,

@@ -1,7 +1,7 @@
-import { ActionSheetActionCreators } from '@valenced/discord/actions'
-import { after, before } from '@valenced/patcher'
+import { ActionSheetActionCreators } from '@huecord/discord/actions'
+import { after, before } from '@huecord/patcher'
 import { findActionGroups } from './utils'
-import type { PluginCleanupApi } from '@valenced/plugins/types'
+import type { PluginCleanupApi } from '@huecord/plugins/types'
 
 type ActionSheetCallback<P extends {} = any> = (
 	tree: React.ReactElement[],

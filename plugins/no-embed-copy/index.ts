@@ -1,7 +1,7 @@
-import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
-import { after, instead } from '@valenced/patcher'
-import { noop } from '@valenced/utils/callback'
+import { getModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
+import { after, instead } from '@huecord/patcher'
+import { noop } from '@huecord/utils/callback'
 
 interface MessagesHandlers {
 	handleCopyText?(...args: unknown[]): unknown

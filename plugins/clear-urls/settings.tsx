@@ -1,7 +1,7 @@
-import Page from '@valenced/components/Page'
-import { Design } from '@valenced/discord/design'
+import Page from '@huecord/components/Page'
+import { Design } from '@huecord/discord/design'
 import { DefaultSettings } from './shared'
-import type { PluginSettingsComponent } from '@valenced/plugins/types'
+import type { PluginSettingsComponent } from '@huecord/plugins/types'
 import type { ComponentProps } from 'react'
 import type { Settings } from './shared'
 

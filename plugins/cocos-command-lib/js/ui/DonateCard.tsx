@@ -1,6 +1,6 @@
-import { getAssetIdByName } from '@valenced/assets'
-import { Design } from '@valenced/discord/design'
-import { ReactNative } from '@valenced/react'
+import { getAssetIdByName } from '@huecord/assets'
+import { Design } from '@huecord/discord/design'
+import { ReactNative } from '@huecord/react'
 import { AVATAR_URL, GITHUB_URL, SPONSORS_URL, WEBSITE_URL } from './constants'
 
 const { Dimensions } = ReactNative

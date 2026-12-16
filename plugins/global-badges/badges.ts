@@ -75,7 +75,7 @@ export function parseBadges(value: unknown): Map<string, Badge[]> {
 		if (!Array.isArray(badges)) continue
 		const valid = badges.filter(
 			(badge): badge is Badge =>
-				isBadge(badge) && badge.mod.toLowerCase() !== 'valenced',
+				isBadge(badge) && badge.mod.toLowerCase() !== 'huecord',
 		)
 		if (valid.length) users.set(userId, valid)
 	}

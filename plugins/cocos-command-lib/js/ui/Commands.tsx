@@ -1,5 +1,5 @@
-import { Design } from '@valenced/discord/design'
-import { ReactNative } from '@valenced/react'
+import { Design } from '@huecord/discord/design'
+import { ReactNative } from '@huecord/react'
 import { getCommands } from '../commands'
 import type { ApplicationCommand } from '../types'
 

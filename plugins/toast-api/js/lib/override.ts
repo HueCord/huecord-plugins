@@ -1,4 +1,4 @@
-import { getModuleWithImportedPath } from '@valenced/discord/utils/modules/finders'
+import { getModuleWithImportedPath } from '@huecord/discord/utils/modules/finders'
 import { toasts } from '../api/api'
 import { reportError } from './errors'
 import { getSettings } from './settings'

@@ -1,6 +1,6 @@
-import { TableRowAssetIcon } from '@valenced/components'
-import Page from '@valenced/components/Page'
-import { Design } from '@valenced/discord/design'
+import { TableRowAssetIcon } from '@huecord/components'
+import Page from '@huecord/components/Page'
+import { Design } from '@huecord/discord/design'
 import { ScrollView } from 'react-native'
 import type { FakeNitroSettingsComponentProps } from '.'
 

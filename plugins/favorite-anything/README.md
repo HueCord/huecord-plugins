@@ -1,6 +1,6 @@
 # Favorite Anything
 
-A [Valenced](https://github.com/Valenced) (Discord Mobile) plugin that lets you favorite **any** image or video, not just GIFs!
+A [HueCord](https://github.com/HueCord) (Discord Mobile) plugin that lets you favorite **any** image or video, not just GIFs!
 
 Ported from the [Equicord](https://github.com/Equicord/Equicord) desktop plugin by [nin0dev](https://github.com/nin0dev) & [davri](https://github.com/davri).
 
@@ -12,7 +12,7 @@ It also renews the expired signed Discord CDN links of your saved favorites, so 
 
 ## How to install?
 
-This plugin is part of the Valenced community plugins. Install it from **Settings** > **Valenced** > **Plugins** > **[+]**.
+This plugin is part of the HueCord community plugins. Install it from **Settings** > **HueCord** > **Plugins** > **[+]**.
 
 ## License
 

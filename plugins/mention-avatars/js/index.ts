@@ -1,7 +1,7 @@
-import { getModules } from '@valenced/modules/finders'
-import { withName } from '@valenced/modules/finders/filters'
-import { after } from '@valenced/patcher'
-import { getErrorStack } from '@valenced/utils/error'
+import { getModules } from '@huecord/modules/finders'
+import { withName } from '@huecord/modules/finders/filters'
+import { after } from '@huecord/patcher'
+import { getErrorStack } from '@huecord/utils/error'
 import { withIcons } from './mentions'
 import type { ContentNode } from './mentions'
 

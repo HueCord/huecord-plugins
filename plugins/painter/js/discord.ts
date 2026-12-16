@@ -1,5 +1,5 @@
-import { lookupModule } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
+import { lookupModule } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
 
 // Discord's theme manager
 export const AppearanceManager = lookupModule(withProps('updateTheme'))

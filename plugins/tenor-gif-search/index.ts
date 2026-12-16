@@ -1,9 +1,9 @@
-import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { getModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
 import SettingsComponent from './settings'
-import type { DiscordModules } from '@valenced/discord/types'
-import type { JsonStorage } from '@valenced/json-storage'
+import type { DiscordModules } from '@huecord/discord/types'
+import type { JsonStorage } from '@huecord/json-storage'
 
 /** Tenor API v1 key Discord used before it moved to its own GIF provider. */
 const TenorKey = '3Z0688EVWYKH'

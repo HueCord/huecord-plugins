@@ -7,13 +7,13 @@
 	"version": "1.0.0",
 	"icon": "GoogleNeutralIcon",
 	"dependencies": {
-		"valenced.api": {
+		"huecord.api": {
 			"version": ">=1 <2"
 		},
 		"discord": {
 			"version": "*"
 		},
-		"valenced.api.themes": {
+		"huecord.api.themes": {
 			"version": "*"
 		}
 	},

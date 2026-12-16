@@ -1,10 +1,10 @@
-import { lookupModule } from '@valenced/modules/finders'
+import { lookupModule } from '@huecord/modules/finders'
 import {
 	withDependencies,
 	withName,
 	withProps,
-} from '@valenced/modules/finders/filters'
-import { proxify } from '@valenced/utils/proxy'
+} from '@huecord/modules/finders/filters'
+import { proxify } from '@huecord/utils/proxy'
 
 const { relative, ordered } = withDependencies
 

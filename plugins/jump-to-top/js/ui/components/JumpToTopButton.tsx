@@ -1,7 +1,7 @@
-import { React } from '@valenced/react'
+import { React } from '@huecord/react'
 import { Icons } from '../../modules/misc'
 import { jumpToTop } from '../../utils'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 
 type JumpToTopButtonProps = {
 	JumpToPresentIconButton: React.ReactElement<DiscordModules.Components.IconButtonProps>

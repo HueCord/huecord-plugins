@@ -8,13 +8,13 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { getModules } from '@valenced/modules/finders'
+import { getModules } from '@huecord/modules/finders'
 import {
 	createFilterGenerator,
 	withProps,
-} from '@valenced/modules/finders/filters'
-import { after, before } from '@valenced/patcher'
-import { useReRender } from '@valenced/utils/react'
+} from '@huecord/modules/finders/filters'
+import { after, before } from '@huecord/patcher'
+import { useReRender } from '@huecord/utils/react'
 import { useEffect, useMemo } from 'react'
 import { asGifvSource, createFavoritesMapper, normalizeSave } from './items'
 import { createSignedUrls } from './renewal'
@@ -22,7 +22,7 @@ import type {
 	Filter,
 	FilterGenerator,
 	FilterScopes,
-} from '@valenced/modules/finders/filters'
+} from '@huecord/modules/finders/filters'
 import type { FC, MemoExoticComponent } from 'react'
 import type { ButtonSource, FavoriteGif } from './items'
 import type { RefreshResponse } from './renewal'

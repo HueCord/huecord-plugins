@@ -1,5 +1,5 @@
-import { before } from '@valenced/patcher'
-import { ReactJSXRuntime } from '@valenced/react'
+import { before } from '@huecord/patcher'
+import { ReactJSXRuntime } from '@huecord/react'
 import { createEntryPatcher } from './button'
 import {
 	augmentGuildsBarListProps,

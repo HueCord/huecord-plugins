@@ -1,8 +1,8 @@
-import { Dispatcher } from '@valenced/discord/common/flux'
-import { getStore } from '@valenced/discord/flux'
-import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { Dispatcher } from '@huecord/discord/common/flux'
+import { getStore } from '@huecord/discord/flux'
+import { getModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
 
 interface Emoji {
 	id?: string | null

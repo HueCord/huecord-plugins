@@ -1,7 +1,7 @@
-import { getModules } from '@valenced/modules/finders'
-import { withName } from '@valenced/modules/finders/filters'
-import { after } from '@valenced/patcher'
-import { ReactNative } from '@valenced/react'
+import { getModules } from '@huecord/modules/finders'
+import { withName } from '@huecord/modules/finders/filters'
+import { after } from '@huecord/patcher'
+import { ReactNative } from '@huecord/react'
 
 function textSelection(node: any): void {
 	if (!node || typeof node !== 'object') return

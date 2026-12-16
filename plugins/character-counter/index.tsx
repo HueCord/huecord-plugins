@@ -1,20 +1,20 @@
-import { Design } from '@valenced/discord/design'
-import { getModules } from '@valenced/modules/finders'
+import { Design } from '@huecord/discord/design'
+import { getModules } from '@huecord/modules/finders'
 import {
 	createFilterGenerator,
 	withProps,
-} from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+} from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
 import { useImperativeHandle, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import SettingsComponent from './settings'
 import { DefaultSettings } from './shared'
-import type { JsonStorage } from '@valenced/json-storage'
+import type { JsonStorage } from '@huecord/json-storage'
 import type {
 	Filter,
 	FilterGenerator,
 	FilterScopes,
-} from '@valenced/modules/finders/filters'
+} from '@huecord/modules/finders/filters'
 import type { FC, MemoExoticComponent, Ref } from 'react'
 import type { StyleProp, ViewStyle } from 'react-native'
 import type { Settings } from './shared'

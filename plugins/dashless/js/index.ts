@@ -1,6 +1,6 @@
-import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
-import { after, instead } from '@valenced/patcher'
+import { getModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
+import { after, instead } from '@huecord/patcher'
 import { cloneElement, createElement, isValidElement } from 'react'
 import type { FC, MemoExoticComponent, ReactElement, ReactNode } from 'react'
 

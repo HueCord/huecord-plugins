@@ -15,7 +15,7 @@ const {
 	unregisterAll,
 } = store
 
-const SettingsPluginId = 'valenced.settings.themes'
+const SettingsPluginId = 'huecord.settings.themes'
 
 export default plugin({
 	preInit({ cleanup, decorate, plugin: self }) {

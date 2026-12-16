@@ -1,8 +1,8 @@
-/// <reference types="@valenced/themes-api" />
+/// <reference types="@huecord/themes-api" />
 
-import { FileModule } from '@valenced/discord/native'
-import { rm } from '@valenced/modules/native/fs'
-import { pluginStorageDirFor } from '@valenced/plugins/constants'
+import { FileModule } from '@huecord/discord/native'
+import { rm } from '@huecord/modules/native/fs'
+import { pluginStorageDirFor } from '@huecord/plugins/constants'
 import {
 	fontFileExtensionOf,
 	legacyFontFamilies,
@@ -12,9 +12,9 @@ import {
 	parseLegacyTheme,
 } from './parsers'
 import * as Settings from './settings'
-import type { JsonStorage } from '@valenced/json-storage'
-import type { PluginManifest } from '@valenced/plugins/types'
-import type { ThemesApi } from '@valenced/themes-api/types'
+import type { JsonStorage } from '@huecord/json-storage'
+import type { PluginManifest } from '@huecord/plugins/types'
+import type { ThemesApi } from '@huecord/themes-api/types'
 import type { LegacyFontPack, LegacyTheme } from './parsers'
 
 const GroupId = 'legacy'
@@ -42,7 +42,7 @@ export default plugin<{ jsonStorage: Storage }>({
 
 		themes.registerGroup(GroupId, {
 			name: 'Imported',
-			description: 'Vendetta and Bunny themes and font packs',
+			description: 'Legacy themes and font packs',
 		})
 
 		const { themes: savedThemes, fonts } = await storage.get()

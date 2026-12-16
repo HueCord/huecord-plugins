@@ -1,20 +1,20 @@
-import { ToastActionCreators } from '@valenced/discord/actions'
-import { Constants } from '@valenced/discord/common/constants'
-import { Dispatcher } from '@valenced/discord/common/flux'
+import { ToastActionCreators } from '@huecord/discord/actions'
+import { Constants } from '@huecord/discord/common/constants'
+import { Dispatcher } from '@huecord/discord/common/flux'
 import {
 	getStore,
 	onFluxEventDispatched,
 	withStoreName,
-} from '@valenced/discord/flux'
-import { getModules, lookupModule } from '@valenced/modules/finders'
-import { withName, withProps } from '@valenced/modules/finders/filters'
-import { after, instead } from '@valenced/patcher'
+} from '@huecord/discord/flux'
+import { getModules, lookupModule } from '@huecord/modules/finders'
+import { withName, withProps } from '@huecord/modules/finders/filters'
+import { after, instead } from '@huecord/patcher'
 import {
 	resolveCreateUploaderAttachments,
 	resolveExistingUploadModule,
 	uploadAttachments,
 } from './upload'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 import type {
 	AttachmentPayload,
 	CreateUploaderAttachmentsFn,

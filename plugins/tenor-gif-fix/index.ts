@@ -1,6 +1,6 @@
-import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
-import { before } from '@valenced/patcher'
+import { getModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
+import { before } from '@huecord/patcher'
 
 interface MediaManager {
 	downloadMediaAsset(url: unknown, type?: unknown, ...rest: unknown[]): unknown

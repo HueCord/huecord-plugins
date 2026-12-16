@@ -1,5 +1,5 @@
-import { readFileSync } from '@valenced/modules/native/fs'
-import { pluginDistDirFor } from '@valenced/plugins/constants'
+import { readFileSync } from '@huecord/modules/native/fs'
+import { pluginDistDirFor } from '@huecord/plugins/constants'
 import type { ShikiIndex } from './types'
 
 const PluginId = 'palmdevs.shiki-codeblocks'

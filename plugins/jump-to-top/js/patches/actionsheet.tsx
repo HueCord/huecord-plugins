@@ -1,9 +1,9 @@
-import { ActionSheetActionCreators } from '@valenced/discord/actions'
-import { Design } from '@valenced/discord/design'
+import { ActionSheetActionCreators } from '@huecord/discord/actions'
+import { Design } from '@huecord/discord/design'
 import { ChannelType } from '@vencord/discord-types/enums'
 import { Icons } from '../modules/misc'
 import { jumpToTop, Stores } from '../utils'
-import type { PluginApi } from '@valenced/plugins/types'
+import type { PluginApi } from '@huecord/plugins/types'
 import type { Channel } from '@vencord/discord-types'
 
 type ChannelLongPressProps = {

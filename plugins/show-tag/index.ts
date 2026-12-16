@@ -1,11 +1,11 @@
-import { Stores } from '@valenced/discord/flux'
-import { getModules } from '@valenced/modules/finders'
-import { withName } from '@valenced/modules/finders/filters'
-import { after } from '@valenced/patcher'
-import { getErrorStack } from '@valenced/utils/error'
+import { Stores } from '@huecord/discord/flux'
+import { getModules } from '@huecord/modules/finders'
+import { withName } from '@huecord/modules/finders/filters'
+import { after } from '@huecord/patcher'
+import { getErrorStack } from '@huecord/utils/error'
 import SettingsComponent from './settings'
 import { DefaultSettings } from './shared'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 import type { Settings } from './shared'
 
 interface RowManager {

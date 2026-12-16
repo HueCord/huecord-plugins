@@ -1,10 +1,10 @@
-import { NetInfo } from '@valenced/externals/react-native-community'
-import { getJsonStorage } from '@valenced/json-storage'
-import { getModules } from '@valenced/modules/finders'
-import { withName } from '@valenced/modules/finders/filters'
-import { before, instead } from '@valenced/patcher'
-import { pluginStorageDirFor } from '@valenced/plugins/constants'
-import { React, ReactJSXRuntime } from '@valenced/react'
+import { NetInfo } from '@huecord/externals/react-native-community'
+import { getJsonStorage } from '@huecord/json-storage'
+import { getModules } from '@huecord/modules/finders'
+import { withName } from '@huecord/modules/finders/filters'
+import { before, instead } from '@huecord/patcher'
+import { pluginStorageDirFor } from '@huecord/plugins/constants'
+import { React, ReactJSXRuntime } from '@huecord/react'
 import { useSyncExternalStore } from 'react'
 import {
 	createBadgeStore,
@@ -14,9 +14,9 @@ import {
 } from './badges'
 import SettingsComponent from './settings'
 import { setupBadgeViewer } from './viewer'
-import type { JsonStorage } from '@valenced/json-storage'
-import type { PluginApi } from '@valenced/plugins/types'
-import type { AnyObject } from '@valenced/utils/types'
+import type { JsonStorage } from '@huecord/json-storage'
+import type { PluginApi } from '@huecord/plugins/types'
+import type { AnyObject } from '@huecord/utils/types'
 import type { Settings } from './badges'
 
 const RefreshInterval = 30 * 60 * 1000

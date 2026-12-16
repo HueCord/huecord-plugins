@@ -2,31 +2,31 @@ import {
 	addSettingsItemToSection,
 	refreshSettings,
 	registerSettingsItems,
-} from '@valenced/discord/modules/settings'
+} from '@huecord/discord/modules/settings'
 import { Setting } from './constants'
-import ValencedThemesBackgroundSetting from './definitions/ValencedThemesBackgroundSetting'
-import ValencedThemesBrowseSetting from './definitions/ValencedThemesBrowseSetting'
-import ValencedThemesFontFamiliesSetting from './definitions/ValencedThemesFontFamiliesSetting'
-import ValencedThemesFontFamilySetting from './definitions/ValencedThemesFontFamilySetting'
-import ValencedThemesGroupSetting from './definitions/ValencedThemesGroupSetting'
-import ValencedThemesKindSetting from './definitions/ValencedThemesKindSetting'
-import ValencedThemesPluginsSetting from './definitions/ValencedThemesPluginsSetting'
-import ValencedThemesSetting from './definitions/ValencedThemesSetting'
+import HueCordThemesBackgroundSetting from './definitions/HueCordThemesBackgroundSetting'
+import HueCordThemesBrowseSetting from './definitions/HueCordThemesBrowseSetting'
+import HueCordThemesFontFamiliesSetting from './definitions/HueCordThemesFontFamiliesSetting'
+import HueCordThemesFontFamilySetting from './definitions/HueCordThemesFontFamilySetting'
+import HueCordThemesGroupSetting from './definitions/HueCordThemesGroupSetting'
+import HueCordThemesKindSetting from './definitions/HueCordThemesKindSetting'
+import HueCordThemesPluginsSetting from './definitions/HueCordThemesPluginsSetting'
+import HueCordThemesSetting from './definitions/HueCordThemesSetting'
 
 export default function register() {
 	const unregisterItems = registerSettingsItems({
-		[Setting.ValencedThemes]: ValencedThemesSetting,
-		[Setting.ValencedThemesKind]: ValencedThemesKindSetting,
-		[Setting.ValencedThemesGroup]: ValencedThemesGroupSetting,
-		[Setting.ValencedThemesFontFamilies]: ValencedThemesFontFamiliesSetting,
-		[Setting.ValencedThemesFontFamily]: ValencedThemesFontFamilySetting,
-		[Setting.ValencedThemesPlugins]: ValencedThemesPluginsSetting,
-		[Setting.ValencedThemesBrowse]: ValencedThemesBrowseSetting,
-		[Setting.ValencedThemesBackground]: ValencedThemesBackgroundSetting,
+		[Setting.HueCordThemes]: HueCordThemesSetting,
+		[Setting.HueCordThemesKind]: HueCordThemesKindSetting,
+		[Setting.HueCordThemesGroup]: HueCordThemesGroupSetting,
+		[Setting.HueCordThemesFontFamilies]: HueCordThemesFontFamiliesSetting,
+		[Setting.HueCordThemesFontFamily]: HueCordThemesFontFamilySetting,
+		[Setting.HueCordThemesPlugins]: HueCordThemesPluginsSetting,
+		[Setting.HueCordThemesBrowse]: HueCordThemesBrowseSetting,
+		[Setting.HueCordThemesBackground]: HueCordThemesBackgroundSetting,
 	})
 	const removeFromSection = addSettingsItemToSection(
-		'VALENCED',
-		Setting.ValencedThemes,
+		'HUECORD',
+		Setting.HueCordThemes,
 		2,
 	)
 

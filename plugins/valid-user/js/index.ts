@@ -1,17 +1,17 @@
-import { ToastActionCreators } from '@valenced/discord/actions'
-import { Dispatcher } from '@valenced/discord/common/flux'
-import { ImportTrackerModuleId } from '@valenced/discord/common/import-tracker'
-import { LoggerModuleId } from '@valenced/discord/common/logger'
-import { Stores, withStoreName } from '@valenced/discord/flux'
-import { Clipboard } from '@valenced/externals/react-native-clipboard'
-import { getModules, lookupModule } from '@valenced/modules/finders'
+import { ToastActionCreators } from '@huecord/discord/actions'
+import { Dispatcher } from '@huecord/discord/common/flux'
+import { ImportTrackerModuleId } from '@huecord/discord/common/import-tracker'
+import { LoggerModuleId } from '@huecord/discord/common/logger'
+import { Stores, withStoreName } from '@huecord/discord/flux'
+import { Clipboard } from '@huecord/externals/react-native-clipboard'
+import { getModules, lookupModule } from '@huecord/modules/finders'
 import {
 	withDependencies,
 	withName,
 	withProps,
-} from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
-import type { DiscordModules } from '@valenced/discord/types'
+} from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
+import type { DiscordModules } from '@huecord/discord/types'
 
 // Both are in intl/index.native.tsx
 const NoAccessTitleKey = 'r0DLNm'

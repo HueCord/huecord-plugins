@@ -12,12 +12,12 @@
  * )
  * ```
  */
-import { Tokens } from '@valenced/discord/common/tokens'
+import { Tokens } from '@huecord/discord/common/tokens'
 import {
 	createFilterGenerator,
 	FilterScopes,
-} from '@valenced/modules/finders/filters'
-import { ReactNative } from '@valenced/react'
+} from '@huecord/modules/finders/filters'
+import { ReactNative } from '@huecord/react'
 
 // #region Element filters
 

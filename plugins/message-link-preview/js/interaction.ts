@@ -1,5 +1,5 @@
-import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
+import { getModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
 import { getRecord, isLinked } from './cache'
 import type { MessageRecord } from './types'
 

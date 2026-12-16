@@ -5,8 +5,8 @@ import type {
 	EntryKind,
 	RegisteredGroup,
 	ThemesStoreState,
-} from '@valenced/themes-api/store'
-import type { FontRole, ThemesState } from '@valenced/themes-api/types'
+} from '@huecord/themes-api/store'
+import type { FontRole, ThemesState } from '@huecord/themes-api/types'
 
 const {
 	store: {

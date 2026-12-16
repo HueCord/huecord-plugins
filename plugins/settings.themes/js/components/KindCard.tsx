@@ -1,12 +1,12 @@
-import { getAssetIdByName } from '@valenced/assets'
-import { Tokens } from '@valenced/discord/common/tokens'
-import { Design } from '@valenced/discord/design'
+import { getAssetIdByName } from '@huecord/assets'
+import { Tokens } from '@huecord/discord/common/tokens'
+import { Design } from '@huecord/discord/design'
 import { Image, Pressable } from 'react-native'
 import { pluginSettings } from '..'
 import { Kinds, useActiveOption } from '../utils/kinds'
 import { HintCount, IconHints, useHintFontFamily } from './KindHints'
 import { ColorSwatches, EmojiPreview, PREVIEW_SPACING } from './Previews'
-import type { EntryKind } from '@valenced/themes-api/store'
+import type { EntryKind } from '@huecord/themes-api/store'
 
 const { Card, Stack, Text, createStyles } = Design
 

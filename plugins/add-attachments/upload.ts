@@ -1,11 +1,11 @@
-import { ImportTrackerModuleId } from '@valenced/discord/common/import-tracker'
-import { withStoreName } from '@valenced/discord/flux'
-import { lookupModule } from '@valenced/modules/finders'
+import { ImportTrackerModuleId } from '@huecord/discord/common/import-tracker'
+import { withStoreName } from '@huecord/discord/flux'
+import { lookupModule } from '@huecord/modules/finders'
 import {
 	withDependencies,
 	withName,
 	withProps,
-} from '@valenced/modules/finders/filters'
+} from '@huecord/modules/finders/filters'
 
 const { atMost, unordered } = withDependencies
 

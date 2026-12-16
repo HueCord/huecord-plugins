@@ -1,5 +1,5 @@
-import { AlertActionCreators } from '@valenced/discord/actions'
-import { Design } from '@valenced/discord/design'
+import { AlertActionCreators } from '@huecord/discord/actions'
+import { Design } from '@huecord/discord/design'
 import { useEffect } from 'react'
 
 const { AlertActionButton, AlertModal } = Design

@@ -1,9 +1,9 @@
-import { Design } from '@valenced/discord/design'
-import { Clipboard } from '@valenced/externals/react-native-clipboard'
-import { getModules } from '@valenced/modules/finders'
-import { withName } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
-import type { DiscordModules } from '@valenced/discord/types'
+import { Design } from '@huecord/discord/design'
+import { Clipboard } from '@huecord/externals/react-native-clipboard'
+import { getModules } from '@huecord/modules/finders'
+import { withName } from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
+import type { DiscordModules } from '@huecord/discord/types'
 import type { FC, ReactElement, ReactNode } from 'react'
 
 const { Button } = Design

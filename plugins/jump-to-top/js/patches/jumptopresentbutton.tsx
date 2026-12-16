@@ -1,13 +1,13 @@
-import { Design } from '@valenced/discord/design'
-import { getModules } from '@valenced/modules/finders'
-import { withName } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
+import { Design } from '@huecord/discord/design'
+import { getModules } from '@huecord/modules/finders'
+import { withName } from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
 import { ChannelType } from '@vencord/discord-types/enums'
 import { Icons } from '../modules/misc'
 import { JumpToTopButton } from '../ui/components/JumpToTopButton'
 import { Stores } from '../utils'
-import type { DiscordModules } from '@valenced/discord/types'
-import type { PluginApi, PluginCleanupApi } from '@valenced/plugins/types'
+import type { DiscordModules } from '@huecord/discord/types'
+import type { PluginApi, PluginCleanupApi } from '@huecord/plugins/types'
 
 export function patchJumpToPresent({ cleanup }: PluginApi) {
 	cleanup(

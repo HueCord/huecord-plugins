@@ -1,9 +1,9 @@
-import { ActionSheetActionCreators } from '@valenced/discord/actions'
-import { Design } from '@valenced/discord/design'
-import { getModules } from '@valenced/modules/finders'
-import { withName, withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
-import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
+import { ActionSheetActionCreators } from '@huecord/discord/actions'
+import { Design } from '@huecord/discord/design'
+import { getModules } from '@huecord/modules/finders'
+import { withName, withProps } from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
+import { lookupGeneratedIconComponent } from '@huecord/utils/discord'
 import { createElement } from 'react'
 import {
 	clearChannelLogs,

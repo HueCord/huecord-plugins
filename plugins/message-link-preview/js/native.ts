@@ -1,4 +1,4 @@
-import { callNativeMethodSync } from '@valenced/modules/native'
+import { callNativeMethodSync } from '@huecord/modules/native'
 
 // Must match Kind in native, normal messages have none
 export type PreviewView = 'system' | 'automod'
@@ -32,7 +32,7 @@ export function setInteractive(enabled: boolean) {
 	])
 }
 
-declare module '@valenced/modules/native' {
+declare module '@huecord/modules/native' {
 	interface NativeMethods {
 		'palmdevs.message-link-preview.put': [[json: string], null]
 		'palmdevs.message-link-preview.clear': [[], null]

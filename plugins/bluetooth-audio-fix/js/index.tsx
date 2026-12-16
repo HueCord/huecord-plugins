@@ -1,9 +1,9 @@
-import { AlertActionCreators } from '@valenced/discord/actions'
-import { Design } from '@valenced/discord/design'
-import { getNativeModule } from '@valenced/modules/native'
-import { instead } from '@valenced/patcher'
-import { ReactNative } from '@valenced/react'
-import { noop } from '@valenced/utils/callback'
+import { AlertActionCreators } from '@huecord/discord/actions'
+import { Design } from '@huecord/discord/design'
+import { getNativeModule } from '@huecord/modules/native'
+import { instead } from '@huecord/patcher'
+import { ReactNative } from '@huecord/react'
+import { noop } from '@huecord/utils/callback'
 
 const { AlertActionButton, AlertModal } = Design
 const { Platform } = ReactNative

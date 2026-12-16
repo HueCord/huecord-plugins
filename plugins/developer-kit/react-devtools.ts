@@ -1,9 +1,9 @@
-import { ToastActionCreators } from '@valenced/discord/actions'
-import { TypedEventEmitter } from '@valenced/discord/common/utils'
-import { asap } from '@valenced/utils/callback'
-import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
-import { proxify } from '@valenced/utils/proxy'
-import { useReRender } from '@valenced/utils/react'
+import { ToastActionCreators } from '@huecord/discord/actions'
+import { TypedEventEmitter } from '@huecord/discord/common/utils'
+import { asap } from '@huecord/utils/callback'
+import { lookupGeneratedIconComponent } from '@huecord/utils/discord'
+import { proxify } from '@huecord/utils/proxy'
+import { useReRender } from '@huecord/utils/react'
 import { useEffect } from 'react'
 import { api } from '.'
 
@@ -52,7 +52,7 @@ export function connect() {
 			api.logger.error('React DevTools error:', e.reason)
 
 			asap(() => {
-				ToastActionCreators.open('VALENCED_REACT_DEVTOOLS_ERROR', {
+				ToastActionCreators.open('HUECORD_REACT_DEVTOOLS_ERROR', {
 					icon: CircleErrorIcon,
 					text: e.reason,
 				})

@@ -1,6 +1,6 @@
-import Page from '@valenced/components/Page'
-import { Design } from '@valenced/discord/design'
-import { ReactNative } from '@valenced/react'
+import Page from '@huecord/components/Page'
+import { Design } from '@huecord/discord/design'
+import { ReactNative } from '@huecord/react'
 import Commands from './Commands'
 import DonateCard from './DonateCard'
 

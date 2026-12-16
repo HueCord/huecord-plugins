@@ -1,13 +1,13 @@
-import { Tokens } from '@valenced/discord/common/tokens'
-import { callNativeMethod } from '@valenced/modules/native'
-import { instead } from '@valenced/patcher'
-import { ReactNative } from '@valenced/react'
+import { Tokens } from '@huecord/discord/common/tokens'
+import { callNativeMethod } from '@huecord/modules/native'
+import { instead } from '@huecord/patcher'
+import { ReactNative } from '@huecord/react'
 import SettingsComponent from './settings'
 import { DefaultSettings } from './shared'
 import type { ElementInfo, ShapeTransform } from '../../../plugins/painter/js'
 import type { Settings, ShapePreset } from './shared'
 
-declare module '@valenced/modules/native' {
+declare module '@huecord/modules/native' {
 	interface NativeMethods {
 		'shapecord.setRoundedProfiles': [[enabled: string], null]
 	}

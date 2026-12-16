@@ -1,4 +1,4 @@
-import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
+import { lookupGeneratedIconComponent } from '@huecord/utils/discord'
 import type { ToastVariant } from '../types'
 
 export const VARIANT_ICON: Record<ToastVariant, string[] | undefined> = {

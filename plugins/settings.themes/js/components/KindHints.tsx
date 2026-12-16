@@ -1,8 +1,8 @@
 // Visual hints for bento tiles, previewing the active option of each kind.
 
-import { getAssetIdByName } from '@valenced/assets'
-import { Tokens } from '@valenced/discord/common/tokens'
-import { Design } from '@valenced/discord/design'
+import { getAssetIdByName } from '@huecord/assets'
+import { Tokens } from '@huecord/discord/common/tokens'
+import { Design } from '@huecord/discord/design'
 import { useMemo } from 'react'
 import { Image, StyleSheet } from 'react-native'
 import { themesInternal } from '..'

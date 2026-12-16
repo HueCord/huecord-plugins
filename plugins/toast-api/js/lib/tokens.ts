@@ -1,7 +1,7 @@
-import { Tokens } from '@valenced/discord/common/tokens'
-import { Stores } from '@valenced/discord/flux'
-import { ReactNative } from '@valenced/react'
-import type { DiscordModules } from '@valenced/discord/types'
+import { Tokens } from '@huecord/discord/common/tokens'
+import { Stores } from '@huecord/discord/flux'
+import { ReactNative } from '@huecord/react'
+import type { DiscordModules } from '@huecord/discord/types'
 
 type ThemeStore = DiscordModules.Flux.Store<{ theme: string }>
 

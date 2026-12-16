@@ -1,8 +1,8 @@
-import { Stores } from '@valenced/discord/flux'
-import { getModules, lookupModule } from '@valenced/modules/finders'
-import { withDependencies, withProps } from '@valenced/modules/finders/filters'
-import { before, instead } from '@valenced/patcher'
-import type { DiscordModules } from '@valenced/discord/types'
+import { Stores } from '@huecord/discord/flux'
+import { getModules, lookupModule } from '@huecord/modules/finders'
+import { withDependencies, withProps } from '@huecord/modules/finders/filters'
+import { before, instead } from '@huecord/patcher'
+import type { DiscordModules } from '@huecord/discord/types'
 
 interface JoinGuildOptions {
 	source?: string

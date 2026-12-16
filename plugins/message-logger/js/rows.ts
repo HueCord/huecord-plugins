@@ -1,9 +1,9 @@
-import { Tokens } from '@valenced/discord/common/tokens'
-import { Stores } from '@valenced/discord/flux'
+import { Tokens } from '@huecord/discord/common/tokens'
+import { Stores } from '@huecord/discord/flux'
 import { processColor } from 'react-native'
 import { getLog, takeChanged } from './logger'
 import { setDimmed } from './native'
-import type { DiscordModules } from '@valenced/discord/types'
+import type { DiscordModules } from '@huecord/discord/types'
 import type { MessageRecord } from './logger'
 
 export interface GenerateArgs {

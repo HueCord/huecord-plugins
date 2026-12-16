@@ -1,9 +1,9 @@
-import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
+import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { RouteNames, Setting } from '../constants'
-import type { SettingsItem } from '@valenced/discord/modules/settings'
+import type { SettingsItem } from '@huecord/discord/modules/settings'
 
 const AssetBrowserSetting: SettingsItem = {
-	parent: Setting.ValencedDeveloper,
+	parent: Setting.HueCordDeveloper,
 	type: 'route',
 	IconComponent: () => <TableRowAssetIcon name="ImageIcon" />,
 	useTitle: () => 'Asset Browser',

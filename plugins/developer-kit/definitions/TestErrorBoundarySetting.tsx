@@ -1,10 +1,10 @@
-import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
+import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { RouteNames, Setting } from '../constants'
 import TestErrorBoundarySettingScreen from '../screens/TestErrorBoundarySettingScreen'
-import type { SettingsItem } from '@valenced/discord/modules/settings'
+import type { SettingsItem } from '@huecord/discord/modules/settings'
 
 const TestErrorBoundarySetting: SettingsItem = {
-	parent: Setting.ValencedDeveloper,
+	parent: Setting.HueCordDeveloper,
 	type: 'route',
 	variant: 'danger',
 	IconComponent: () => (

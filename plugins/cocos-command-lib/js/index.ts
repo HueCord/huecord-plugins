@@ -26,7 +26,7 @@ export default plugin({
 
 export type CommandsLibApi = typeof commandsLib
 
-declare module '@valenced/plugins/types' {
+declare module '@huecord/plugins/types' {
 	interface PluginApi {
 		commands: CommandsLibApi
 	}

@@ -1,11 +1,11 @@
-import { getAssetIdByName } from '@valenced/assets'
-import Page from '@valenced/components/Page'
-import { ToastActionCreators } from '@valenced/discord/actions'
-import { Design } from '@valenced/discord/design'
+import { getAssetIdByName } from '@huecord/assets'
+import Page from '@huecord/components/Page'
+import { ToastActionCreators } from '@huecord/discord/actions'
+import { Design } from '@huecord/discord/design'
 import { useState } from 'react'
 import { ScrollView } from 'react-native'
 import { importLegacyFontPack, importLegacyTheme, removeLegacyImport } from '.'
-import type { PluginSettingsComponent } from '@valenced/plugins/types'
+import type { PluginSettingsComponent } from '@huecord/plugins/types'
 import type { ComponentProps } from 'react'
 import type { Storage } from '.'
 
@@ -14,7 +14,7 @@ const { Button, IconButton, Stack, TableRow, TableRowGroup, TextInput } = Design
 const TrashIcon = getAssetIdByName('TrashIcon')!
 
 function showErrorToast(e: unknown) {
-	ToastActionCreators.open('VALENCED_LEGACY_THEMES_ERROR', {
+	ToastActionCreators.open('HUECORD_LEGACY_THEMES_ERROR', {
 		text: e instanceof Error ? e.message : String(e),
 		variant: 'critical',
 	})
@@ -68,7 +68,7 @@ export default function LegacyThemesSettings({
 					{!themes.length && (
 						<TableRow
 							label="No themes imported"
-							subLabel="Import a Vendetta or Bunny theme by its URL above."
+							subLabel="Import a legacy theme by its URL above."
 							disabled
 						/>
 					)}
@@ -94,7 +94,7 @@ export default function LegacyThemesSettings({
 					{!fonts.length && (
 						<TableRow
 							label="No font packs imported"
-							subLabel="Import a Vendetta or Bunny font pack by its URL above."
+							subLabel="Import a legacy font pack by its URL above."
 							disabled
 						/>
 					)}

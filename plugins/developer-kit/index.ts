@@ -1,10 +1,10 @@
 import {
 	onSettingsModulesLoaded,
 	refreshSettings,
-} from '@valenced/discord/modules/settings'
+} from '@huecord/discord/modules/settings'
 import * as dt from './devtools'
 import * as rdt from './react-devtools'
-import type { PluginApi } from '@valenced/plugins/types'
+import type { PluginApi } from '@huecord/plugins/types'
 
 interface Storage {
 	devTools: DevToolsSettings & { alias?: string }

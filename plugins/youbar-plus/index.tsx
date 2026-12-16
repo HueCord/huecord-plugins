@@ -1,19 +1,19 @@
-import { getAssetIdByName } from '@valenced/assets'
-import { Design } from '@valenced/discord/design'
-import { RootNavigationRef } from '@valenced/discord/modules/main_tabs_v2'
-import { getModules, lookupModule } from '@valenced/modules/finders'
+import { getAssetIdByName } from '@huecord/assets'
+import { Design } from '@huecord/discord/design'
+import { RootNavigationRef } from '@huecord/discord/modules/main_tabs_v2'
+import { getModules, lookupModule } from '@huecord/modules/finders'
 import {
 	createFilterGenerator,
 	FilterScopes,
 	withProps,
-} from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
-import { useReRender } from '@valenced/utils/react'
+} from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
+import { useReRender } from '@huecord/utils/react'
 import { useEffect } from 'react'
 import SettingsComponent from './settings'
 import { DefaultSettings, listeners } from './shared'
-import type { JsonStorage } from '@valenced/json-storage'
-import type { Filter, FilterGenerator } from '@valenced/modules/finders/filters'
+import type { JsonStorage } from '@huecord/json-storage'
+import type { Filter, FilterGenerator } from '@huecord/modules/finders/filters'
 import type {
 	ComponentProps,
 	ComponentType,

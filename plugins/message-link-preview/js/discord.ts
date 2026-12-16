@@ -1,7 +1,7 @@
-import { Stores } from '@valenced/discord/flux'
-import { getModules } from '@valenced/modules/finders'
-import { withProps } from '@valenced/modules/finders/filters'
-import type { DiscordModules } from '@valenced/discord/types'
+import { Stores } from '@huecord/discord/flux'
+import { getModules } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
+import type { DiscordModules } from '@huecord/discord/types'
 import type {
 	Channel,
 	ContentNode,

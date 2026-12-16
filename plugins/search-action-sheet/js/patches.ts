@@ -1,10 +1,10 @@
-import { ActionSheetActionCreatorsModuleId } from '@valenced/discord/actions'
-import { ImportTrackerModuleId } from '@valenced/discord/common/import-tracker'
-import { getModules, lookupModule } from '@valenced/modules/finders'
-import { withDependencies, withProps } from '@valenced/modules/finders/filters'
-import { instead } from '@valenced/patcher'
-import { proxify } from '@valenced/utils/proxy'
-import type { PluginApi } from '@valenced/plugins/types'
+import { ActionSheetActionCreatorsModuleId } from '@huecord/discord/actions'
+import { ImportTrackerModuleId } from '@huecord/discord/common/import-tracker'
+import { getModules, lookupModule } from '@huecord/modules/finders'
+import { withDependencies, withProps } from '@huecord/modules/finders/filters'
+import { instead } from '@huecord/patcher'
+import { proxify } from '@huecord/utils/proxy'
+import type { PluginApi } from '@huecord/plugins/types'
 import type { Channel, Message, User } from '@vencord/discord-types'
 
 type MessageActionSheetProps = {

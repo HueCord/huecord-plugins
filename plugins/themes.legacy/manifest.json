@@ -1,22 +1,22 @@
 {
 	"format": 1,
-	"id": "valenced.themes.legacy",
+	"id": "huecord.themes.legacy",
 	"name": "Legacy Themes",
 	"description": "Import and use legacy themes and font packs by URL.",
-	"author": "Valenced",
+	"author": "HueCord",
 	"icon": "PaintPaletteIcon",
 	"version": "1.0.0",
 	"dependencies": {
-		"valenced.api": {
+		"huecord.api": {
 			"version": ">=1 <2"
 		},
 		"discord": {
 			"version": "*"
 		},
-		"valenced.api.themes": {
+		"huecord.api.themes": {
 			"version": ">=1 <2"
 		},
-		"valenced.settings.themes": {}
+		"huecord.settings.themes": {}
 	},
 	"dist": {
 		"script": "index.js"

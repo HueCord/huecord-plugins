@@ -43,7 +43,7 @@ export type {
 	ShapeTransform,
 } from './shapes'
 
-declare module '@valenced/plugins/types' {
+declare module '@huecord/plugins/types' {
 	interface UnscopedPluginApi {
 		color: ColorLibApi
 	}

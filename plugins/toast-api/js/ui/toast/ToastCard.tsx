@@ -1,4 +1,4 @@
-import { Design } from '@valenced/discord/design'
+import { Design } from '@huecord/discord/design'
 import { Image, Text as NativeText, Pressable, View } from 'react-native'
 import { getIconComponent, VARIANT_ICON } from '../../lib/icons'
 import { resolveColor, resolveShadowStyles } from '../../lib/tokens'

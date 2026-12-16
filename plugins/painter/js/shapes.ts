@@ -22,7 +22,7 @@
  * )
  * ```
  */
-import { ReactNative } from '@valenced/react'
+import { ReactNative } from '@huecord/react'
 import { createElementFilter } from './filters'
 import { patchElements } from './finders'
 import type { ElementFilter, ElementInfo } from './filters'

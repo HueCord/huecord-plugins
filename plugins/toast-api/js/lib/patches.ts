@@ -1,9 +1,9 @@
 import {
 	getModuleWithImportedPath,
 	lookupModuleWithImportedPath,
-} from '@valenced/discord/utils/modules/finders'
-import { instead } from '@valenced/patcher'
-import { React, ReactJSXRuntime } from '@valenced/react'
+} from '@huecord/discord/utils/modules/finders'
+import { instead } from '@huecord/patcher'
+import { React, ReactJSXRuntime } from '@huecord/react'
 import { ToastLayer } from '../ui/toast/ToastLayer'
 import { reportError } from './errors'
 

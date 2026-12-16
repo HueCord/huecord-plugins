@@ -1,20 +1,20 @@
-import { ToastActionCreators } from '@valenced/discord/actions'
-import { Tokens } from '@valenced/discord/common/tokens'
-import { Design } from '@valenced/discord/design'
-import { onFluxEventDispatched } from '@valenced/discord/flux'
+import { ToastActionCreators } from '@huecord/discord/actions'
+import { Tokens } from '@huecord/discord/common/tokens'
+import { Design } from '@huecord/discord/design'
+import { onFluxEventDispatched } from '@huecord/discord/flux'
 import {
 	getModuleWithImportedPath,
 	lookupModuleWithImportedPath,
-} from '@valenced/discord/utils/modules/finders'
-import { after } from '@valenced/patcher'
-import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
-import { proxify } from '@valenced/utils/proxy'
-import { findInReactFiber } from '@valenced/utils/react'
+} from '@huecord/discord/utils/modules/finders'
+import { after } from '@huecord/patcher'
+import { lookupGeneratedIconComponent } from '@huecord/utils/discord'
+import { proxify } from '@huecord/utils/proxy'
+import { findInReactFiber } from '@huecord/utils/react'
 import { useEffect, useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import SettingsComponent from './settings'
 import { DefaultSettings } from './shared'
-import type { JsonStorage } from '@valenced/json-storage'
+import type { JsonStorage } from '@huecord/json-storage'
 import type { FC, MemoExoticComponent, ReactElement, ReactNode } from 'react'
 import type { ImageStyle, StyleProp } from 'react-native'
 import type { Settings } from './shared'
@@ -119,7 +119,7 @@ function SilentTypingButton() {
 			IconComponent={enabled ? KeyboardOffIcon : KeyboardIcon}
 			onPress={() => {
 				storage.set({ enabled: !enabled })
-				ToastActionCreators.open(`VALENCED_SILENT_TYPING_${enabled}`, {
+				ToastActionCreators.open(`HUECORD_SILENT_TYPING_${enabled}`, {
 					icon: KeyboardIcon,
 					text: `Silent typing ${enabled ? 'disabled' : 'enabled'}`,
 				})

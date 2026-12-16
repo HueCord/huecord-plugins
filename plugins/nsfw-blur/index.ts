@@ -1,8 +1,8 @@
-import { Stores } from '@valenced/discord/flux'
-import { getModules } from '@valenced/modules/finders'
-import { withName } from '@valenced/modules/finders/filters'
-import { before } from '@valenced/patcher'
-import type { DiscordModules } from '@valenced/discord/types'
+import { Stores } from '@huecord/discord/flux'
+import { getModules } from '@huecord/modules/finders'
+import { withName } from '@huecord/modules/finders/filters'
+import { before } from '@huecord/patcher'
+import type { DiscordModules } from '@huecord/discord/types'
 
 interface MessageContent {
 	message?: {

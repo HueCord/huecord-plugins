@@ -1,6 +1,6 @@
-import type { ThemesApi } from '@valenced/themes-api/types'
+import type { ThemesApi } from '@huecord/themes-api/types'
 
-declare module '@valenced/plugins/types' {
+declare module '@huecord/plugins/types' {
 	interface PreInitPluginApi<
 		O extends PluginApiExtensionsOptions = PluginApiExtensionsOptions,
 	> {

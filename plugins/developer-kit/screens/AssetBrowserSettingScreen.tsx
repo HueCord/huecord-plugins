@@ -1,20 +1,20 @@
 import { FlashList } from '@shopify/flash-list'
-import { getAssets } from '@valenced/assets'
-import Page from '@valenced/components/Page'
-import SearchInput from '@valenced/components/SearchInput'
-import TableRowAssetIcon from '@valenced/components/TableRowAssetIcon'
+import { getAssets } from '@huecord/assets'
+import Page from '@huecord/components/Page'
+import SearchInput from '@huecord/components/SearchInput'
+import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import {
 	AlertActionCreators,
 	ToastActionCreators,
-} from '@valenced/discord/actions'
-import { Design } from '@valenced/discord/design'
-import { Clipboard } from '@valenced/externals/react-native-clipboard'
-import { debounce } from '@valenced/utils/callback'
-import { lookupGeneratedIconComponent } from '@valenced/utils/discord'
+} from '@huecord/discord/actions'
+import { Design } from '@huecord/discord/design'
+import { Clipboard } from '@huecord/externals/react-native-clipboard'
+import { debounce } from '@huecord/utils/callback'
+import { lookupGeneratedIconComponent } from '@huecord/utils/discord'
 import { useCallback, useMemo, useState } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
-import type { Asset, AssetId } from '@valenced/assets/types'
-import type { Metro } from '@valenced/modules/types'
+import type { Asset, AssetId } from '@huecord/assets/types'
+import type { Metro } from '@huecord/modules/types'
 
 const { AlertModal, AlertActionButton, TableRow, TableRowGroup, Text } = Design
 
@@ -178,7 +178,7 @@ function openAssetDisplayAlert(
 													Clipboard.setString(value)
 
 													ToastActionCreators.open(
-														'VALENCED_ASSET_BROWSER_COPIED',
+														'HUECORD_ASSET_BROWSER_COPIED',
 														{
 															icon: CopyIcon,
 															text: `Copied ${name} to clipboard`,
