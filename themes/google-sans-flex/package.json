@@ -1,6 +1,6 @@
 {
-	"name": "@palmdevs/huecord-google-sans-flex-font",
-	"devDependencies": {
-		"@huecord/themes-api": "workspace:*"
-	}
+  "name": "@palmdevs/huecord-google-sans-flex-font",
+  "devDependencies": {
+    "@huecord/themes-api": "workspace:*"
+  }
 }

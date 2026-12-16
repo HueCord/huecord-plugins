@@ -1,4 +1,3 @@
-//#region lib/discord/src/types/native.d.ts
 declare namespace DiscordNativeModules {
   interface CacheModule {
     getItem: (key: string) => Promise<string | null>;
@@ -63,5 +62,4 @@ declare namespace DiscordNativeModules {
     updateTheme(theme: 'dark' | 'light'): void;
   }
 }
-//#endregion
 export { DiscordNativeModules as t };

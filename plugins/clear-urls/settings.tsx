@@ -8,28 +8,28 @@ import type { Settings } from './shared'
 const { TableRowGroup, TableSwitchRow } = Design
 
 type SettingComponentProps = ComponentProps<
-	PluginSettingsComponent<{ jsonStorage: Settings }>
+    PluginSettingsComponent<{ jsonStorage: Settings }>
 >
 
 export default function SettingsComponent({
-	api: { jsonStorage: storage },
+    api: { jsonStorage: storage },
 }: SettingComponentProps) {
-	const { enabled, cleanOnCopy } = { ...DefaultSettings, ...storage.use() }
+    const { enabled, cleanOnCopy } = { ...DefaultSettings, ...storage.use() }
 
-	return (
-		<Page>
-			<TableRowGroup>
-				<TableSwitchRow
-					label="Enabled"
-					value={enabled}
-					onValueChange={enabled => storage.set({ enabled })}
-				/>
-				<TableSwitchRow
-					label="Clean copied links"
-					value={cleanOnCopy}
-					onValueChange={cleanOnCopy => storage.set({ cleanOnCopy })}
-				/>
-			</TableRowGroup>
-		</Page>
-	)
+    return (
+        <Page>
+            <TableRowGroup>
+                <TableSwitchRow
+                    label="Enabled"
+                    value={enabled}
+                    onValueChange={enabled => storage.set({ enabled })}
+                />
+                <TableSwitchRow
+                    label="Clean copied links"
+                    value={cleanOnCopy}
+                    onValueChange={cleanOnCopy => storage.set({ cleanOnCopy })}
+                />
+            </TableRowGroup>
+        </Page>
+    )
 }

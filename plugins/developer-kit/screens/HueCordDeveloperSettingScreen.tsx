@@ -7,169 +7,180 @@ import { api } from '..'
 import { Setting } from '../constants'
 import { DTContext, useIsConnected as useIsDTConnected } from '../devtools'
 import {
-	RDTContext,
-	useIsConnected as useIsRDTConnected,
+    RDTContext,
+    useIsConnected as useIsRDTConnected,
 } from '../react-devtools'
 
 const CircleCheckIcon = lookupGeneratedIconComponent(
-	'CircleCheckIcon',
-	'CircleCheckIcon-secondary',
-	'CircleCheckIcon-primary',
+    'CircleCheckIcon',
+    'CircleCheckIcon-secondary',
+    'CircleCheckIcon-primary',
 )
 
 const listStyles = StyleSheet.create({
-	container: {
-		flexGrow: 0,
-		flexShrink: 0,
-		height: 'auto',
-	},
+    container: {
+        flexGrow: 0,
+        flexShrink: 0,
+        height: 'auto',
+    },
 })
 
 export default function HueCordDeveloperSettingScreen() {
-	return (
-		<ScrollView style={{ flex: 1 }}>
-			<Design.Stack spacing={8}>
-				<View>
-					<SettingListRenderer.SettingsList
-						containerStyle={listStyles.container}
-						node={{
-							type: 'list',
-							ListHeaderComponent: DTConnectionSetting,
-							sections: [
-								{
-									settings: [
-										Setting.DTAutoConnect,
-										Setting.DTConnect,
-										Setting.DTDisconnect,
-									],
-								},
-							],
-						}}
-					/>
-				</View>
-				<View>
-					<SettingListRenderer.SettingsList
-						containerStyle={listStyles.container}
-						node={{
-							type: 'list',
-							ListHeaderComponent: RDTContext.active
-								? RDTAddrSetting
-								: undefined,
-							sections: [
-								{
-									settings: [
-										Setting.RDTAutoConnect,
-										Setting.RDTConnect,
-										Setting.RDTDisconnect,
-									],
-								},
-								{
-									label: 'Tools',
-									settings: [
-										Setting.EvalJS,
-										Setting.AssetBrowser,
-										Setting.TestErrorBoundary,
-									],
-								},
-							],
-						}}
-					/>
-				</View>
-			</Design.Stack>
-		</ScrollView>
-	)
+    return (
+        <ScrollView style={{ flex: 1 }}>
+            <Design.Stack spacing={8}>
+                <View>
+                    <SettingListRenderer.SettingsList
+                        containerStyle={listStyles.container}
+                        node={{
+                            type: 'list',
+                            ListHeaderComponent: DTConnectionSetting,
+                            sections: [
+                                {
+                                    settings: [
+                                        Setting.DTAutoConnect,
+                                        Setting.DTConnect,
+                                        Setting.DTDisconnect,
+                                    ],
+                                },
+                            ],
+                        }}
+                    />
+                </View>
+                <View>
+                    <SettingListRenderer.SettingsList
+                        containerStyle={listStyles.container}
+                        node={{
+                            type: 'list',
+                            ListHeaderComponent: RDTContext.active
+                                ? RDTAddrSetting
+                                : undefined,
+                            sections: [
+                                {
+                                    settings: [
+                                        Setting.RDTAutoConnect,
+                                        Setting.RDTConnect,
+                                        Setting.RDTDisconnect,
+                                    ],
+                                },
+                                {
+                                    label: 'Tools',
+                                    settings: [
+                                        Setting.EvalJS,
+                                        Setting.AssetBrowser,
+                                        Setting.TestErrorBoundary,
+                                    ],
+                                },
+                            ],
+                        }}
+                    />
+                </View>
+            </Design.Stack>
+        </ScrollView>
+    )
 }
 
 export function DTConnectionSetting() {
-	const open = useIsDTConnected()
-	const settings = api.jsonStorage.use(
-		s => s.devTools?.address !== undefined || s.devTools?.alias !== undefined,
-	)
+    const open = useIsDTConnected()
+    const settings = api.jsonStorage.use(
+        s =>
+            s.devTools?.address !== undefined ||
+            s.devTools?.alias !== undefined,
+    )
 
-	return (
-		<>
-			<Design.TextInput
-				defaultValue={settings?.devTools.address ?? DTContext.addr}
-				editable={!open}
-				isDisabled={open}
-				label="DevTools"
-				leadingText="ws://"
-				onBlur={() =>
-					api.jsonStorage
-						.set({
-							devTools: {
-								address: DTContext.addr,
-							},
-						})
-						.then(() =>
-							ToastActionCreators.open('HUECORD_DEVTOOLS_ADDRESS_SAVED', {
-								icon: CircleCheckIcon,
-								text: 'Address saved',
-							}),
-						)
-				}
-				onChange={text => {
-					DTContext.addr = text
-				}}
-				returnKeyType="done"
-			/>
-			<Design.TextInput
-				defaultValue={settings?.devTools.alias ?? DTContext.alias}
-				editable={!open}
-				isDisabled={open}
-				label="DevTools Alias"
-				onBlur={() =>
-					api.jsonStorage
-						.set({
-							devTools: {
-								alias: DTContext.alias,
-							},
-						})
-						.then(() =>
-							ToastActionCreators.open('HUECORD_DEVTOOLS_ALIAS_SAVED', {
-								icon: CircleCheckIcon,
-								text: 'Alias saved',
-							}),
-						)
-				}
-				onChange={text => {
-					DTContext.alias = text
-				}}
-				returnKeyType="done"
-			/>
-		</>
-	)
+    return (
+        <>
+            <Design.TextInput
+                defaultValue={settings?.devTools.address ?? DTContext.addr}
+                editable={!open}
+                isDisabled={open}
+                label="DevTools"
+                leadingText="ws://"
+                onBlur={() =>
+                    api.jsonStorage
+                        .set({
+                            devTools: {
+                                address: DTContext.addr,
+                            },
+                        })
+                        .then(() =>
+                            ToastActionCreators.open(
+                                'HUECORD_DEVTOOLS_ADDRESS_SAVED',
+                                {
+                                    icon: CircleCheckIcon,
+                                    text: 'Address saved',
+                                },
+                            ),
+                        )
+                }
+                onChange={text => {
+                    DTContext.addr = text
+                }}
+                returnKeyType="done"
+            />
+            <Design.TextInput
+                defaultValue={settings?.devTools.alias ?? DTContext.alias}
+                editable={!open}
+                isDisabled={open}
+                label="DevTools Alias"
+                onBlur={() =>
+                    api.jsonStorage
+                        .set({
+                            devTools: {
+                                alias: DTContext.alias,
+                            },
+                        })
+                        .then(() =>
+                            ToastActionCreators.open(
+                                'HUECORD_DEVTOOLS_ALIAS_SAVED',
+                                {
+                                    icon: CircleCheckIcon,
+                                    text: 'Alias saved',
+                                },
+                            ),
+                        )
+                }
+                onChange={text => {
+                    DTContext.alias = text
+                }}
+                returnKeyType="done"
+            />
+        </>
+    )
 }
 
 export function RDTAddrSetting() {
-	const open = useIsRDTConnected()
-	const settings = api.jsonStorage.use(s => s.reactDevTools?.address)
+    const open = useIsRDTConnected()
+    const settings = api.jsonStorage.use(s => s.reactDevTools?.address)
 
-	return (
-		<Design.TextInput
-			defaultValue={settings?.reactDevTools.address ?? RDTContext.addr}
-			editable={!open}
-			isDisabled={open}
-			label="React DevTools"
-			leadingText="ws://"
-			onBlur={() =>
-				api.jsonStorage
-					.set({
-						reactDevTools: {
-							address: RDTContext.addr,
-						},
-					})
-					.then(() =>
-						ToastActionCreators.open('HUECORD_REACT_DEVTOOLS_ADDRESS_SAVED', {
-							icon: CircleCheckIcon,
-							text: 'Address saved',
-						}),
-					)
-			}
-			onChange={text => {
-				RDTContext.addr = text
-			}}
-			returnKeyType="done"
-		/>
-	)
+    return (
+        <Design.TextInput
+            defaultValue={settings?.reactDevTools.address ?? RDTContext.addr}
+            editable={!open}
+            isDisabled={open}
+            label="React DevTools"
+            leadingText="ws://"
+            onBlur={() =>
+                api.jsonStorage
+                    .set({
+                        reactDevTools: {
+                            address: RDTContext.addr,
+                        },
+                    })
+                    .then(() =>
+                        ToastActionCreators.open(
+                            'HUECORD_REACT_DEVTOOLS_ADDRESS_SAVED',
+                            {
+                                icon: CircleCheckIcon,
+                                text: 'Address saved',
+                            },
+                        ),
+                    )
+            }
+            onChange={text => {
+                RDTContext.addr = text
+            }}
+            returnKeyType="done"
+        />
+    )
 }

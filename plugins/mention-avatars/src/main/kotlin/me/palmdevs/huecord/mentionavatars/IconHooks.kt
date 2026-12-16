@@ -12,9 +12,9 @@ import android.text.style.CharacterStyle
 import android.text.style.MetricAffectingSpan
 import android.text.style.ReplacementSpan
 import android.view.View
+import app.huecord.xposed.api.DexFinder
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
-import app.huecord.xposed.api.DexFinder
 import java.lang.reflect.Field
 import java.lang.reflect.Method
 import java.util.WeakHashMap
@@ -26,14 +26,8 @@ private const val SHAPE_MARKER = "#palmdevs.mention-avatars:"
 private const val ICON_EXTRA = "palmdevs.mention-avatars.icon"
 private const val LAYER_EXTRA = "palmdevs.mention-avatars.layer"
 
-// Relative to the icon size
 private const val ICON_GAP = 0.1f
 
-/**
- * Arguments of `TextUtils.appendImage(builder, context, rc, url, width, height, tint, cornerRadius, padding)`,
- * found by type. R8 merged it with its `$default` overload, so the last argument is the mask of arguments left out,
- * and Discord leaves out the corner radius.
- */
 private class AppendImageArgs(method: Method) {
     private val types = method.parameterTypes
 
@@ -44,7 +38,6 @@ private class AppendImageArgs(method: Method) {
 
     fun setCornerRadius(args: Array<Any?>, radius: Float) {
         args[cornerRadius] = radius
-        // Bits count from the first argument after the builder, the receiver
         args[mask] = (args[mask] as Int) and (1 shl (cornerRadius - 1)).inv()
     }
 }
@@ -53,20 +46,23 @@ private class GapSpan(private val width: Int) : ReplacementSpan() {
     override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?) = width
 
     override fun draw(
-        canvas: Canvas, text: CharSequence?, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: Paint,
+        canvas: Canvas,
+        text: CharSequence?,
+        start: Int,
+        end: Int,
+        x: Float,
+        top: Int,
+        y: Int,
+        bottom: Int,
+        paint: Paint,
     ) = Unit
 }
 
-/**
- * Mentions are rendered into their own builder, so images in them are never attached.
- * Handle spans to the shown builder for lifecycle attachment and detachment.
- */
 internal class IconHooks(dexFinder: DexFinder) {
     private val setBuilder = dexFinder.classLoader.loadClass(SPAN_TEXT_VIEW).declaredMethods
         .single { it.name == "setDraweeSpanStringBuilder" }
     private val builderClass = setBuilder.parameterTypes[0]
 
-    // Image spans added by the builder's `addImage`
     private val builderSpans = dexFinder.findField {
         matcher {
             declaredClass(builderClass.name)
@@ -79,22 +75,20 @@ internal class IconHooks(dexFinder: DexFinder) {
     } ?: error("DraweeSpanStringBuilder.draweeSpans not found")
 
     private val builderCallback = builderClass.declaredFields
-        .single { Drawable.Callback::class.java.isAssignableFrom(it.type) && !View::class.java.isAssignableFrom(it.type) }
+        .single {
+            Drawable.Callback::class.java.isAssignableFrom(it.type) && !View::class.java.isAssignableFrom(it.type)
+        }
         .apply { isAccessible = true }
     private val drawableFields = HashMap<Class<*>, Field?>()
 
-    // whether the icon is a glyph
-    // has to be thread safe
     private val icons = WeakHashMap<ReplacementSpan, Boolean>()
 
     private val unhooks: List<XC_MethodHook.Unhook>
     private var drawUnhook: XC_MethodHook.Unhook? = null
 
-    // Only used while drawing, on the main thread
     private val tintPaint = TextPaint()
     private val tintMode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
 
-    // Glyphs use the text's color or gradient
     private val glyphTint = object : XC_MethodHook() {
         override fun beforeHookedMethod(param: MethodHookParam) {
             val span = param.thisObject as ReplacementSpan
@@ -112,7 +106,6 @@ internal class IconHooks(dexFinder: DexFinder) {
             val layer = param.getObjectExtra(LAYER_EXTRA) as? Int? ?: return
             val canvas = param.args[0] as Canvas
 
-            // Android skips non-metric spans when drawing replacements, so we need to apply them manually.
             tintPaint.set(param.args[8] as Paint)
             val text = param.args[1] as? Spanned
             text?.getSpans(param.args[2] as Int, param.args[3] as Int, CharacterStyle::class.java)?.forEach {
@@ -132,55 +125,57 @@ internal class IconHooks(dexFinder: DexFinder) {
         val args = AppendImageArgs(appendImage)
 
         unhooks = listOf(
-            XposedBridge.hookMethod(appendImage, object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    val url = param.args[args.url] as String
-                    val index = url.indexOf(SHAPE_MARKER)
-                    if (index < 0) return
+            XposedBridge.hookMethod(
+                appendImage,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val url = param.args[args.url] as String
+                        val index = url.indexOf(SHAPE_MARKER)
+                        if (index < 0) return
 
-                    val shape = url.substring(index + SHAPE_MARKER.length)
-                    val size = param.args[args.size] as Int
-                    param.args[args.url] = url.substring(0, index)
-                    args.setCornerRadius(param.args, if (shape == "circle") size / 2f else 0f)
-                    param.setObjectExtra(ICON_EXTRA, shape)
-                }
-
-                override fun afterHookedMethod(param: MethodHookParam) {
-                    val shape = param.getObjectExtra(ICON_EXTRA) ?: return
-
-                    // The image is the last character appended
-                    val builder = param.args[0] as SpannableStringBuilder
-                    val end = builder.length
-                    for (span in builder.getSpans(end - 1, end, ReplacementSpan::class.java)) {
-                        synchronized(icons) { icons[span] = shape == "glyph" }
-                        hookDraw(span.javaClass)
+                        val shape = url.substring(index + SHAPE_MARKER.length)
+                        val size = param.args[args.size] as Int
+                        param.args[args.url] = url.substring(0, index)
+                        args.setCornerRadius(param.args, if (shape == "circle") size / 2f else 0f)
+                        param.setObjectExtra(ICON_EXTRA, shape)
                     }
 
-                    // Padding insets the image instead of adding space, so we add a [GapSpan] instead
-                    // Android allows line breaks around replacement spans, word joiners keep the icon with the name
-                    builder.append("⁠⁠⁠")
-                    val gap = GapSpan(((param.args[args.size] as Int) * ICON_GAP).roundToInt())
-                    builder.setSpan(gap, end + 1, end + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
-            }),
-            // Attaches builder spans if view is attached
-            XposedBridge.hookMethod(setBuilder, object : XC_MethodHook() {
-                override fun beforeHookedMethod(param: MethodHookParam) {
-                    val builder = param.args[0] as? Spanned ?: return
-                    val spans = synchronized(icons) {
-                        builder.getSpans(0, builder.length, ReplacementSpan::class.java).filter { it in icons }
-                    }
-                    if (spans.isEmpty()) return
+                    override fun afterHookedMethod(param: MethodHookParam) {
+                        val shape = param.getObjectExtra(ICON_EXTRA) ?: return
 
-                    @Suppress("UNCHECKED_CAST")
-                    val attached = builderSpans.get(builder) as MutableSet<Any>
-                    val callback = builderCallback.get(builder) as Drawable.Callback
-                    for (span in spans) {
-                        attached.add(span)
-                        drawableOf(span)?.callback = callback
+                        val builder = param.args[0] as SpannableStringBuilder
+                        val end = builder.length
+                        for (span in builder.getSpans(end - 1, end, ReplacementSpan::class.java)) {
+                            synchronized(icons) { icons[span] = shape == "glyph" }
+                            hookDraw(span.javaClass)
+                        }
+
+                        builder.append("⁠⁠⁠")
+                        val gap = GapSpan(((param.args[args.size] as Int) * ICON_GAP).roundToInt())
+                        builder.setSpan(gap, end + 1, end + 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     }
-                }
-            }),
+                },
+            ),
+            XposedBridge.hookMethod(
+                setBuilder,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val builder = param.args[0] as? Spanned ?: return
+                        val spans = synchronized(icons) {
+                            builder.getSpans(0, builder.length, ReplacementSpan::class.java).filter { it in icons }
+                        }
+                        if (spans.isEmpty()) return
+
+                        @Suppress("UNCHECKED_CAST")
+                        val attached = builderSpans.get(builder) as MutableSet<Any>
+                        val callback = builderCallback.get(builder) as Drawable.Callback
+                        for (span in spans) {
+                            attached.add(span)
+                            drawableOf(span)?.callback = callback
+                        }
+                    }
+                },
+            ),
         )
     }
 
@@ -190,7 +185,6 @@ internal class IconHooks(dexFinder: DexFinder) {
         synchronized(icons) { icons.clear() }
     }
 
-    // The image span class is only known once one is created
     private fun hookDraw(spanClass: Class<*>) {
         synchronized(this) {
             if (drawUnhook != null) return

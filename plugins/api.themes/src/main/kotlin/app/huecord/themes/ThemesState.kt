@@ -7,12 +7,12 @@ import java.io.File
 
 internal const val THEMES_STATE_FORMAT = 1
 
-/** Discord theme names, keyed the way JS `tokens.themes` names them. */
 internal enum class ThemeBase(val id: String) {
     DARK("dark"),
     DARKER("darker"),
     LIGHT("light"),
-    MIDNIGHT("midnight");
+    MIDNIGHT("midnight"),
+    ;
 
     companion object {
         fun of(id: String): ThemeBase? = entries.find { it.id == id }
@@ -20,9 +20,7 @@ internal enum class ThemeBase(val id: String) {
 }
 
 internal data class ThemeColors(
-    /** Base id to semantic color name to hex. */
     val semantic: Map<String, Map<String, String>> = emptyMap(),
-    /** Raw color name to hex. */
     val raw: Map<String, String> = emptyMap(),
 )
 
@@ -30,18 +28,11 @@ internal data class FontVariant(
     val path: String,
     val weight: Int = 400,
     val italic: Boolean = false,
-    /** Variable font axis tag to value, eg. `wght` to 600. */
     val axes: Map<String, Float> = emptyMap(),
 )
 
-internal data class ColorsSelection(
-    val plugin: String,
-    val group: String,
-    val theme: String,
-    val values: ThemeColors,
-)
+internal data class ColorsSelection(val plugin: String, val group: String, val theme: String, val values: ThemeColors)
 
-/** Where one font family comes from. */
 internal data class FontSource(
     val plugin: String,
     val group: String,
@@ -49,23 +40,15 @@ internal data class FontSource(
     val variants: List<FontVariant>,
 )
 
-/** Font families picked one by one, each from any pack. */
-internal data class FontsSelection(
-    /** Requested family name to the pack providing it. */
-    val sources: Map<String, FontSource>,
-) {
-    /** Requested family name to its variants. */
+internal data class FontsSelection(val sources: Map<String, FontSource>) {
     val families: Map<String, List<FontVariant>> get() = sources.mapValues { it.value.variants }
 }
 
 internal data class IconsSelection(
     val plugin: String,
-    /** Empty in states written before packs had groups. */
     val group: String = "",
     val pack: String,
-    /** Asset name to absolute file path. */
     val icons: Map<String, String>,
-    /** Drawable resource name to absolute file path, for native consumers. */
     val drawables: Map<String, String> = emptyMap(),
 )
 
@@ -73,17 +56,12 @@ internal data class EmojiSelection(
     val plugin: String,
     val group: String,
     val pack: String,
-    /** Absolute directory of images named like Discord's, eg. `emoji-1f600.png`. */
     val images: String? = null,
-    /** Absolute font file, or [SYSTEM_EMOJI_FONT]. Draws emoji [images] lacks. */
     val font: String? = null,
 )
 
-/** User's background settings, applied by JS. Unset values keep the color theme's. */
 internal data class BackgroundSettings(
-    /** `theme`, `custom` or `none`. */
     val source: String,
-    /** Absolute image path, for `custom`. */
     val path: String? = null,
     val opacity: Double? = null,
     val blur: Double? = null,
@@ -99,7 +77,6 @@ internal data class ThemesState(
     val background: BackgroundSettings? = null,
 )
 
-/** Reads and writes `state.json` in the plugin's storage dir. */
 internal class ThemesStateStore(dir: File) {
     private val file = AtomicFile(File(dir, "state.json"))
 
@@ -107,7 +84,6 @@ internal class ThemesStateStore(dir: File) {
     var state: ThemesState = ThemesState()
         private set
 
-    /** Loads the state, falling back to empty on a missing, malformed or newer file. */
     fun load(onError: (Throwable) -> Unit): ThemesState {
         state = runCatching {
             if (!file.baseFile.isFile) return@runCatching ThemesState()
@@ -132,8 +108,6 @@ internal class ThemesStateStore(dir: File) {
         return next
     }
 }
-
-// JSON, in the shape JS reads and writes. Unknown keys are ignored.
 
 internal fun themesStateOf(json: JSONObject) = ThemesState(
     format = json.optInt("format", THEMES_STATE_FORMAT),
@@ -162,7 +136,6 @@ internal fun colorsSelectionOf(json: JSONObject) = ColorsSelection(
     values = json.optJSONObject("values")?.let(::themeColorsOf) ?: ThemeColors(),
 )
 
-/** Reads `{ families: { <name>: { plugin, group, pack, variants } } }`. */
 internal fun fontsSelectionOf(json: JSONObject) = FontsSelection(
     sources = json.optJSONObject("families").mapValues { value ->
         val source = value as JSONObject
@@ -235,28 +208,54 @@ private fun ColorsSelection.toJson() = JSONObject().apply {
     put("plugin", plugin)
     put("group", group)
     put("theme", theme)
-    put("values", JSONObject().apply {
-        put("semantic", JSONObject().apply { for ((base, colors) in values.semantic) put(base, JSONObject(colors)) })
-        put("raw", JSONObject(values.raw))
-    })
+    put(
+        "values",
+        JSONObject().apply {
+            put(
+                "semantic",
+                JSONObject().apply { for ((base, colors) in values.semantic) put(base, JSONObject(colors)) },
+            )
+            put("raw", JSONObject(values.raw))
+        },
+    )
 }
 
 private fun FontsSelection.toJson() = JSONObject().apply {
-    put("families", JSONObject().apply {
-        for ((family, source) in sources) put(family, JSONObject().apply {
-            put("plugin", source.plugin)
-            put("group", source.group)
-            put("pack", source.pack)
-            put("variants", JSONArray().apply {
-                for (variant in source.variants) put(JSONObject().apply {
-                    put("path", variant.path)
-                    put("weight", variant.weight)
-                    put("italic", variant.italic)
-                    put("axes", JSONObject().apply { for ((tag, value) in variant.axes) put(tag, value.toDouble()) })
-                })
-            })
-        })
-    })
+    put(
+        "families",
+        JSONObject().apply {
+            for ((family, source) in sources) {
+                put(
+                    family,
+                    JSONObject().apply {
+                        put("plugin", source.plugin)
+                        put("group", source.group)
+                        put("pack", source.pack)
+                        put(
+                            "variants",
+                            JSONArray().apply {
+                                for (variant in source.variants) {
+                                    put(
+                                        JSONObject().apply {
+                                            put("path", variant.path)
+                                            put("weight", variant.weight)
+                                            put("italic", variant.italic)
+                                            put(
+                                                "axes",
+                                                JSONObject().apply {
+                                                    for ((tag, value) in variant.axes) put(tag, value.toDouble())
+                                                },
+                                            )
+                                        },
+                                    )
+                                }
+                            },
+                        )
+                    },
+                )
+            }
+        },
+    )
 }
 
 private fun IconsSelection.toJson() = JSONObject().apply {
@@ -275,10 +274,6 @@ private fun EmojiSelection.toJson() = JSONObject().apply {
     font?.let { put("font", it) }
 }
 
-/**
- * Parses `#RGB`, `#RRGGBB` or `#RRGGBBAA` (CSS order) to an ARGB color int.
- * Returns `null` for anything else.
- */
 internal fun parseHexColor(hex: String): Int? {
     if (!hex.startsWith('#')) return null
     val body = hex.substring(1)

@@ -1,6 +1,6 @@
 {
-	"name": "@huecord/themes-settings",
-	"devDependencies": {
-		"@huecord/themes-api": "workspace:*"
-	}
+  "name": "@huecord/themes-settings",
+  "devDependencies": {
+    "@huecord/themes-api": "workspace:*"
+  }
 }

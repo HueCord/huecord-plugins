@@ -7,5 +7,4 @@ declare module '@huecord/modules/native' {
     'huecord.app.reload': [[], null];
   }
 }
-//#endregion
 export { reloadApp as n, app_d_exports as t };

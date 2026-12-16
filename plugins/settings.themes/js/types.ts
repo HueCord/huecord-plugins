@@ -2,19 +2,17 @@ import type { EntryKind } from '@huecord/themes-api/store'
 import type { FontRole } from '@huecord/themes-api/types'
 
 export interface KindRouteParams {
-	kind: EntryKind
-	/** For font packs, lists those providing this role, picked for it alone. */
-	role?: FontRole
+    kind: EntryKind
+    role?: FontRole
 }
 
 export interface GroupRouteParams {
-	kind: EntryKind
-	plugin: string
-	group: string
-	/** The font role the group's packs are picked for. */
-	role?: FontRole
+    kind: EntryKind
+    plugin: string
+    group: string
+    role?: FontRole
 }
 
 export interface FontFamilyRouteParams {
-	family: string
+    family: string
 }

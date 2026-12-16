@@ -10,53 +10,56 @@ import type { DiscordModules } from '@huecord/discord/types'
 import type { PluginApi, PluginCleanupApi } from '@huecord/plugins/types'
 
 export function patchJumpToPresent({ cleanup }: PluginApi) {
-	cleanup(
-		getModules(
-			withName('JumpToPresentButton'),
-			JTPButton => patch(JTPButton, cleanup),
-			{
-				returnNamespace: true,
-			},
-		),
-	)
+    cleanup(
+        getModules(
+            withName('JumpToPresentButton'),
+            JTPButton => patch(JTPButton, cleanup),
+            {
+                returnNamespace: true,
+            },
+        ),
+    )
 }
 
 type IconButtonElement =
-	React.ReactElement<DiscordModules.Components.IconButtonProps>
+    React.ReactElement<DiscordModules.Components.IconButtonProps>
 
 const patch = (JTPButton: any, cleanup: PluginCleanupApi) => {
-	const { ChannelStore } = Stores
+    const { ChannelStore } = Stores
 
-	cleanup(
-		instead(JTPButton, 'default', ([props], original) => {
-			const ret = original(props) as React.ReactElement<React.PropsWithChildren>
+    cleanup(
+        instead(JTPButton, 'default', ([props], original) => {
+            const ret = original(
+                props,
+            ) as React.ReactElement<React.PropsWithChildren>
 
-			if (ret == null) return null
+            if (ret == null) return null
 
-			const JumpToPresentIconButton = ret.props.children as IconButtonElement
-			if (!isJumpToPresentButton(JumpToPresentIconButton)) return ret
+            const JumpToPresentIconButton = ret.props
+                .children as IconButtonElement
+            if (!isJumpToPresentButton(JumpToPresentIconButton)) return ret
 
-			const { type: channelType } = ChannelStore.getChannel(props.channelId)
-			// Voice channel text counts as different channel
-			const isNotCurrentChannel = channelType === ChannelType.GUILD_VOICE
+            const { type: channelType } = ChannelStore.getChannel(
+                props.channelId,
+            )
+            const isNotCurrentChannel = channelType === ChannelType.GUILD_VOICE
 
-			ret.props.children = (
-				<Design.Stack>
-					<JumpToTopButton
-						JumpToPresentIconButton={JumpToPresentIconButton}
-						channelId={props.channelId}
-						isDifferentChannel={isNotCurrentChannel}
-					/>
-					{JumpToPresentIconButton}
-				</Design.Stack>
-			)
+            ret.props.children = (
+                <Design.Stack>
+                    <JumpToTopButton
+                        JumpToPresentIconButton={JumpToPresentIconButton}
+                        channelId={props.channelId}
+                        isDifferentChannel={isNotCurrentChannel}
+                    />
+                    {JumpToPresentIconButton}
+                </Design.Stack>
+            )
 
-			return ret
-		}),
-	)
+            return ret
+        }),
+    )
 }
 
 function isJumpToPresentButton(button: IconButtonElement) {
-	// Discord uses JumpToPresentButton for the close button on voice channels
-	return button.props?.icon === Icons.ArrowLargeDownIcon
+    return button.props?.icon === Icons.ArrowLargeDownIcon
 }

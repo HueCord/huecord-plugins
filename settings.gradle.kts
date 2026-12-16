@@ -12,9 +12,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // Xposed API (provided by the framework at runtime).
         maven(url = "https://api.xposed.info/")
-        // The HueCord plugin API is published to GitHub Packages.
         mavenLocal {
             content { includeGroup("app.huecord") }
         }
@@ -34,8 +32,6 @@ rootProject.name = "huecord-plugins"
 
 val pluginRoots = listOf("plugins", "themes")
 
-// Each `plugins/<name>/` or `themes/<name>/` folder with Kotlin sources (`src/main`) is a native plugin module (`:plugins:<name>` or `:themes:<name>`).
-// Plugins without `src/main` are JS-only and are packaged without a Gradle project.
 pluginRoots.forEach { root ->
     file(root).listFiles()
         ?.filter { it.isDirectory && File(it, "src/main").isDirectory }

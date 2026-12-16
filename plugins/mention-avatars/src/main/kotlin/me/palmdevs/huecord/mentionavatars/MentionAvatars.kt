@@ -4,7 +4,6 @@ package me.palmdevs.huecord.mentionavatars
 
 import app.huecord.plugins.plugin
 
-/** Rounds mention icons and makes them load. */
 @Suppress("UNUSED")
 val mentionAvatars = plugin {
     var hooks: IconHooks? = null

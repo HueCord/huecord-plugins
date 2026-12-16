@@ -4,23 +4,18 @@ package app.huecord.themes
 
 import android.app.AndroidAppHelper
 import android.net.Uri
-import de.robv.android.xposed.XC_MethodHook
 import app.huecord.bridge.asDelegate
 import app.huecord.plugins.PluginScope
 import app.huecord.plugins.plugin
 import app.huecord.xposed.api.registerNativeAsyncMethod
 import app.huecord.xposed.api.registerNativeMethod
+import de.robv.android.xposed.XC_MethodHook
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReference
 
-/**
- * Native half of theming: fonts, icons, emoji and Discord's native colors.
- *
- * Selections live in this plugin's `state.json`, written by JS on pick and read here before React Native starts.
- */
 @Suppress("UNUSED")
 val themesPlugin = plugin {
     var running = false
@@ -32,12 +27,10 @@ val themesPlugin = plugin {
         val store = ThemesStateStore(storageDir)
         val state = store.load { log.e("Failed to read theme state, using defaults", it) }
 
-        // Typefaces, drawables and images are cached once loaded, so packs apply at boot only.
         val fonts = state.fonts?.takeIf { it.families.isNotEmpty() }?.let { FontOverrides(it.families, log) }
         val icons = state.icons?.let { IconOverrides(it.drawables) }?.takeUnless { it.isEmpty() }
         val emoji = state.emoji?.let { emojiOverridesOf(it, File(storageDir, EMOJI_CACHE_DIR)) }
 
-        // Packs shown in settings before picking one, keyed by family name
         val fontPreviews = ConcurrentHashMap<String, List<FontVariant>>()
         val previewFonts = AtomicReference<FontOverrides?>(null)
         val fontsFor = { name: String -> if (name.startsWith(FONT_PREVIEW_PREFIX)) previewFonts.get() else fonts }
@@ -96,7 +89,6 @@ val themesPlugin = plugin {
             null
         }
 
-        // Copies picked image (file:// or content://) into storage. Returns its absolute path.
         registerNativeAsyncMethod("huecord.themes.importBackground") { args ->
             check(running) { "${manifest.id} is not running" }
             val uri by args.asDelegate().string()
@@ -115,14 +107,12 @@ val themesPlugin = plugin {
             }
             checkNotNull(input) { "Cannot read $uri" }.use { from -> file.outputStream().use { from.copyTo(it) } }
 
-            // Earlier imports are unused unless still selected
             val selected = store.state.background?.path
             dir.listFiles()?.forEach { if (it != file && it.absolutePath != selected) it.delete() }
 
             file.absolutePath
         }
 
-        // Registers { name, variants } as font family JS can render with. Hooks ReactFontManager on demand.
         registerNativeMethod("huecord.themes.previewFont") { args ->
             check(running) { "${manifest.id} is not running" }
             val json by args.asDelegate().string()
@@ -132,17 +122,18 @@ val themesPlugin = plugin {
 
             val variants = request.getJSONArray("variants")
             fontPreviews[name] = (0 until variants.length()).map { fontVariantOf(variants.getJSONObject(it)) }
-            // New instance drops typefaces cached for an older registration of a name
             previewFonts.set(FontOverrides(fontPreviews.toMap(), log))
 
             synchronized(fontPreviews) {
-                if (fonts == null && previewUnhook == null) previewUnhook = hookReactFontManager(dexFinder, fontsFor, log)
+                if (fonts == null &&
+                    previewUnhook == null
+                ) {
+                    previewUnhook = hookReactFontManager(dexFinder, fontsFor, log)
+                }
             }
             null
         }
 
-        // Takes { pack: { images?, font? } | null, codepoints: [] }, returns path (or null) per codepoints.
-        // Falls back to Discord defaults when omitted from pack or when pack is null.
         registerNativeAsyncMethod("huecord.themes.previewEmoji") { args ->
             check(running) { "${manifest.id} is not running" }
             val json by args.asDelegate().string()
@@ -158,10 +149,12 @@ val themesPlugin = plugin {
             }
 
             val codepoints = request.getJSONArray("codepoints")
-            JSONArray((0 until codepoints.length()).map {
-                val name = "emoji-${codepoints.getString(it)}.png"
-                (overrides?.fileFor(name) ?: discordEmoji.fileFor(name))?.absolutePath
-            }).toString()
+            JSONArray(
+                (0 until codepoints.length()).map {
+                    val name = "emoji-${codepoints.getString(it)}.png"
+                    (overrides?.fileFor(name) ?: discordEmoji.fileFor(name))?.absolutePath
+                },
+            ).toString()
         }
     }
 
@@ -171,7 +164,6 @@ val themesPlugin = plugin {
         if (unhooks.isNotEmpty()) requireReload()
         unhooks = emptyList()
 
-        // Previews only change settings rows, so they don't need a reload
         previewUnhook?.unhook()
         previewUnhook = null
 
@@ -189,13 +181,15 @@ private fun fontVersionOf(font: String?) =
 
 private fun cacheKeyOf(vararg parts: Any) = parts.joinToString("\u0000").hashCode().toUInt().toString(16)
 
-/** Overrides for [selection], drawing into a cache dir of its own. Caches of other selections are deleted. */
 private fun PluginScope.emojiOverridesOf(selection: EmojiSelection, root: File): EmojiOverrides? {
     if (selection.images == null && selection.font == null) return null
 
-    // An updated font keeps its path, so its modification time is part of the key
     val key = cacheKeyOf(
-        selection.plugin, selection.group, selection.pack, selection.font.orEmpty(), fontVersionOf(selection.font),
+        selection.plugin,
+        selection.group,
+        selection.pack,
+        selection.font.orEmpty(),
+        fontVersionOf(selection.font),
     )
     root.listFiles()?.forEach { if (it.name != key) it.deleteRecursively() }
 

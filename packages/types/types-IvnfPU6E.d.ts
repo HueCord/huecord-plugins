@@ -1,6 +1,5 @@
 import { r as Metro } from "./types-CQfx9DeO.js";
 import { t as ReactNative } from "./types-DF_Zi2C5.js";
-//#region lib/assets/src/types.d.ts
 type Asset = PackagerAsset | CustomAsset;
 type AssetId = number;
 type PackagerAsset = ReactNative.AssetsRegistry.PackagerAsset;
@@ -25,5 +24,4 @@ declare module '@huecord/react/types' {
     }
   }
 }
-//#endregion
 export { PackagerAsset as a, CustomAsset as i, AssetId as n, RegisterableAsset as o, AssetOverride as r, Asset as t };

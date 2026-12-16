@@ -7,16 +7,13 @@ import android.text.TextUtils
 import android.text.style.CharacterStyle
 import android.text.style.UpdateAppearance
 
-// Must match the markers in JS
 private const val MENTION_START = ''
 private const val MENTION_SEPARATOR = ''
 private const val MENTION_END = ''
 
-/** Recolors mentions of deleted messages. Must run before [styleHistory], so edits look faded as well. */
 internal fun SpannableStringBuilder.styleMentions() {
     if (TextUtils.indexOf(this, MENTION_START) < 0) return
 
-    // Backwards, so earlier markers keep their positions
     while (true) {
         val text = toString()
         val start = text.lastIndexOf(MENTION_START)
@@ -38,8 +35,9 @@ internal fun SpannableStringBuilder.styleMentions() {
     }
 }
 
-// Added after the mention's own spans, so it wins over their colors and role gradients
-private class MentionColorSpan(private val color: Int) : CharacterStyle(), UpdateAppearance {
+private class MentionColorSpan(private val color: Int) :
+    CharacterStyle(),
+    UpdateAppearance {
     override fun updateDrawState(paint: TextPaint) {
         paint.color = color
         paint.shader = null

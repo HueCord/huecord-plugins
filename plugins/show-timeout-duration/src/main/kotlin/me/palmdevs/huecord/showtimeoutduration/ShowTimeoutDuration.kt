@@ -6,7 +6,6 @@ import app.huecord.bridge.asDelegate
 import app.huecord.plugins.plugin
 import app.huecord.xposed.api.registerNativeMethod
 
-/** Shows the time left on a member's timeout above their messages, counting down. */
 @Suppress("UNUSED")
 val showTimeoutDuration = plugin {
     var hooks: TimeoutHooks? = null

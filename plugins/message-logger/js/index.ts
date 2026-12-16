@@ -12,53 +12,59 @@ import type { GenerateArgs, RowManager } from './rows'
 import type { Settings } from './shared'
 
 export default plugin<{ jsonStorage: Settings }>({
-	jsonStorage: { load: true, default: DefaultSettings },
-	start({ cleanup, jsonStorage: storage, plugin }) {
-		const settings = (): Settings => ({
-			...DefaultSettings,
-			...(storage.cache as Partial<Settings> | undefined),
-		})
+    jsonStorage: { load: true, default: DefaultSettings },
+    start({ cleanup, jsonStorage: storage, plugin }) {
+        const settings = (): Settings => ({
+            ...DefaultSettings,
+            ...(storage.cache as Partial<Settings> | undefined),
+        })
 
-		cleanup(
-			...interceptMessages(settings),
-			() => {
-				resetLogs()
-				clearDimmed()
-			},
-			patchMessageActionSheet(e =>
-				plugin.reportError(
-					`Failed to add message actions: ${getErrorStack(e)}`,
-				),
-			),
-			patchChannelActionSheet(e =>
-				plugin.reportError(
-					`Failed to add channel actions: ${getErrorStack(e)}`,
-				),
-			),
-			// modules/messages/native/renderer/RowGenerator.tsx
-			getModules(
-				withName<{ prototype: RowManager }>('RowManager'),
-				({ prototype }) => {
-					cleanup(
-						instead(prototype, 'generate', function (args, original) {
-							const row = original.apply(this, args)
+        cleanup(
+            ...interceptMessages(settings),
+            () => {
+                resetLogs()
+                clearDimmed()
+            },
+            patchMessageActionSheet(e =>
+                plugin.reportError(
+                    `Failed to add message actions: ${getErrorStack(e)}`,
+                ),
+            ),
+            patchChannelActionSheet(e =>
+                plugin.reportError(
+                    `Failed to add channel actions: ${getErrorStack(e)}`,
+                ),
+            ),
+            getModules(
+                withName<{ prototype: RowManager }>('RowManager'),
+                ({ prototype }) => {
+                    cleanup(
+                        instead(
+                            prototype,
+                            'generate',
+                            function (args, original) {
+                                const row = original.apply(this, args)
 
-							try {
-								styleRow(row, args[0], (args: GenerateArgs) =>
-									original.call(this, args),
-								)
-							} catch (e) {
-								plugin.reportError(
-									`Failed to style logged message: ${getErrorStack(e)}`,
-								)
-							}
+                                try {
+                                    styleRow(
+                                        row,
+                                        args[0],
+                                        (args: GenerateArgs) =>
+                                            original.call(this, args),
+                                    )
+                                } catch (e) {
+                                    plugin.reportError(
+                                        `Failed to style logged message: ${getErrorStack(e)}`,
+                                    )
+                                }
 
-							return row
-						}),
-					)
-				},
-			),
-		)
-	},
-	SettingsComponent,
+                                return row
+                            },
+                        ),
+                    )
+                },
+            ),
+        )
+    },
+    SettingsComponent,
 })

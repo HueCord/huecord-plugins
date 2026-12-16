@@ -6,29 +6,23 @@ import android.graphics.fonts.Font
 import android.graphics.fonts.FontFamily
 import android.graphics.fonts.FontStyle
 import android.os.Build
-import de.robv.android.xposed.XC_MethodHook
 import app.huecord.Logger
 import app.huecord.xposed.api.DexFinder
+import de.robv.android.xposed.XC_MethodHook
 import java.io.File
 import java.lang.reflect.Modifier
 import java.util.concurrent.ConcurrentHashMap
 
 private const val FONTS_ASSET_PATH = "fonts/"
 
-/** Family name prefix of fonts registered for previews, so they never collide with names the app requests. */
 internal const val FONT_PREVIEW_PREFIX = "huecord-themes-preview:"
 private val FONT_FILE_EXTENSIONS = arrayOf(".ttf", ".otf")
 
-/** Variant path that draws with the device's UI font. */
 internal const val SYSTEM_UI_FONT = "system-ui"
 
 private const val DEFAULT_WEIGHT = 400
 private const val MAX_CUSTOM_FALLBACKS = 64
 
-/**
- * Picks the variant closest to [weight] and [italic], like CSS font matching:
- * a matching slant first, then the smallest weight distance, heavier on ties.
- */
 internal fun closestFontVariant(variants: List<FontVariant>, weight: Int, italic: Boolean): FontVariant? =
     variants.minWithOrNull(
         compareBy<FontVariant> { if (it.italic == italic) 0 else 1 }
@@ -36,26 +30,16 @@ internal fun closestFontVariant(variants: List<FontVariant>, weight: Int, italic
             .thenByDescending { it.weight },
     )
 
-/**
- * Font variation settings for [axes], eg. `'wght' 600, 'slnt' -10`, or `null` without valid axes.
- * Axis tags have exactly four characters.
- */
-internal fun fontVariationSettingsOf(axes: Map<String, Float>): String? =
-    axes.entries
-        .filter { (tag, value) -> tag.length == 4 && tag.all { it.code in 0x20..0x7e && it != '\'' } && value.isFinite() }
-        .joinToString(", ") { (tag, value) -> "'$tag' ${value.toBigDecimal().stripTrailingZeros().toPlainString()}" }
-        .ifEmpty { null }
+internal fun fontVariationSettingsOf(axes: Map<String, Float>): String? = axes.entries
+    .filter { (tag, value) ->
+        tag.length == 4 && tag.all { it.code in 0x20..0x7e && it != '\'' } && value.isFinite()
+    }
+    .joinToString(", ") { (tag, value) -> "'$tag' ${value.toBigDecimal().stripTrailingZeros().toPlainString()}" }
+    .ifEmpty { null }
 
-/** Splits a React Native `fontFamily` value into its fallback chain. */
 internal fun splitFontFamilies(name: String): List<String> =
     name.split(',').map { it.trim() }.filter { it.isNotEmpty() }
 
-/**
- * Discord's native text uses specially named fonts (e.g. `ggsans-NormalItalic`).
- * 
- * Since packs pass only upright names (with `italic: true`), this maps missing italic font names to their upright counterparts if available,
- * and returns the resolved names and whether any were remapped.
- */
 internal fun italicFamiliesOf(names: List<String>, defined: Set<String>): Pair<List<String>, Boolean> {
     var mapped = false
     val result = names.map { name ->
@@ -67,15 +51,7 @@ internal fun italicFamiliesOf(names: List<String>, defined: Set<String>): Pair<L
 
 private const val ITALIC_SUFFIX = "Italic"
 
-/**
- * Font pack applied through React Native's `ReactFontManager`.
- *
- * Only names with a pack entry change. Everything else keeps the stock lookup.
- */
-internal class FontOverrides(
-    private val families: Map<String, List<FontVariant>>,
-    private val log: Logger,
-) {
+internal class FontOverrides(private val families: Map<String, List<FontVariant>>, private val log: Logger) {
     private data class Key(val name: String, val weight: Int, val italic: Boolean)
 
     private val cache = ConcurrentHashMap<Key, Typeface>()
@@ -99,8 +75,11 @@ internal class FontOverrides(
 
         val slanted = italic || italicName
         val typeface = runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) buildWithFallbacks(names, weight, slanted, assets)
-            else buildLegacy(names, weight, slanted)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                buildWithFallbacks(names, weight, slanted, assets)
+            } else {
+                buildLegacy(names, weight, slanted)
+            }
         }.onFailure { log.e("Failed to build typeface for $name", it) }.getOrNull()
 
         if (typeface == null) {
@@ -114,8 +93,12 @@ internal class FontOverrides(
 
     private fun isSystemUi(name: String) = families[name]?.any { it.path == SYSTEM_UI_FONT } == true
 
-    private fun buildWithFallbacks(names: List<String>, weight: Int, italic: Boolean, assets: AssetManager?): Typeface? {
-        // system-ui ends the chain, the builder falls back to system fonts anyway
+    private fun buildWithFallbacks(
+        names: List<String>,
+        weight: Int,
+        italic: Boolean,
+        assets: AssetManager?,
+    ): Typeface? {
         val custom = names.takeWhile { !isSystemUi(it) }
         val chain = custom.mapNotNull { familyOf(it, assets) }.take(MAX_CUSTOM_FALLBACKS)
         if (chain.isEmpty()) return if (custom.size < names.size) styled(Typeface.DEFAULT, weight, italic) else null
@@ -136,7 +119,6 @@ internal class FontOverrides(
         val seen = mutableSetOf<Pair<Int, Boolean>>()
 
         for (variant in variants) {
-            // FontFamily rejects two fonts with one style.
             if (!seen.add(variant.weight to variant.italic)) continue
 
             if (variant.path in brokenFiles) continue
@@ -165,7 +147,6 @@ internal class FontOverrides(
         return builder?.build()
     }
 
-    /** Stock lookup of `fonts/<name>.ttf|.otf` from the app's assets, for names without a pack entry. */
     private fun assetFamilyOf(name: String, assets: AssetManager?): FontFamily? {
         if (assets == null) return null
         for (ext in FONT_FILE_EXTENSIONS) {
@@ -182,26 +163,27 @@ internal class FontOverrides(
         val variant = closestFontVariant(variants.filter { File(it.path).isFile }, weight, italic) ?: return null
         val settings = fontVariationSettingsOf(variant.axes)
 
-        val base = if (settings != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+        val base = if (settings != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Typeface.Builder(variant.path)
                 .setFontVariationSettings(settings)
                 .setWeight(variant.weight.coerceIn(1, 1000))
                 .setItalic(variant.italic)
                 .build()
-        else Typeface.createFromFile(variant.path)
+        } else {
+            Typeface.createFromFile(variant.path)
+        }
 
         return styled(base, weight, italic)
     }
 
     private fun styled(base: Typeface, weight: Int, italic: Boolean): Typeface =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Typeface.create(base, weight.coerceIn(1, 1000), italic)
-        else Typeface.create(base, (if (weight >= 700) Typeface.BOLD else 0) or (if (italic) Typeface.ITALIC else 0))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            Typeface.create(base, weight.coerceIn(1, 1000), italic)
+        } else {
+            Typeface.create(base, (if (weight >= 700) Typeface.BOLD else 0) or (if (italic) Typeface.ITALIC else 0))
+        }
 }
 
-/**
- * Hooks `ReactFontManager.getTypeface(String, TypefaceStyle, AssetManager)`, the funnel every
- * React Native text style goes through. It runs before RN collapses weight and italic into one of four styles.
- */
 internal fun hookReactFontManager(
     dexFinder: DexFinder,
     overrides: (name: String) -> FontOverrides?,
@@ -217,11 +199,12 @@ internal fun hookReactFontManager(
             }
         } ?: error("not found")
     }.getOrElse {
-        log.w("ReactFontManager.getTypeface(String, TypefaceStyle, AssetManager) not found, fonts won't apply: ${it.message}")
+        log.w(
+            "ReactFontManager.getTypeface(String, TypefaceStyle, AssetManager) not found, fonts won't apply: ${it.message}",
+        )
         return null
     }
 
-    // TypefaceStyle(weight, italic)
     val style = method.parameterTypes[1].declaredFields.filterNot { Modifier.isStatic(it.modifiers) }
     val weightField = style.singleOrNull { it.type == Int::class.javaPrimitiveType }?.apply { isAccessible = true }
     val italicField = style.singleOrNull { it.type == Boolean::class.javaPrimitiveType }?.apply { isAccessible = true }

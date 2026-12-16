@@ -11,5 +11,4 @@ type ElementTypeProps<E extends ElementType> = E extends ElementType<infer Props
 declare function afterJSX<E extends ElementType>(type: E, patch: AfterJSXCallback<E>): () => boolean;
 declare function beforeJSX<E extends ElementType>(type: E, patch: BeforeJSXCallback<E>): () => boolean;
 declare function insteadJSX<E extends ElementType>(type: E, patch: InsteadJSXCallback<E>): () => boolean;
-//#endregion
 export { afterJSX as a, insteadJSX as c, InsteadJSXCallback as i, AnyJSXFactoryFunction as n, beforeJSX as o, BeforeJSXCallback as r, index_d_exports as s, AfterJSXCallback as t };

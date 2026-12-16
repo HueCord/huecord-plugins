@@ -21,5 +21,4 @@ declare const styles: {
   };
 };
 declare const PageSpacing = 24;
-//#endregion
 export { _internal_d_exports as n, styles as r, PageSpacing as t };

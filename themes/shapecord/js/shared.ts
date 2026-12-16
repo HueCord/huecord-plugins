@@ -1,9 +1,9 @@
 export type ShapePreset = 'circle' | 'square'
 
 export interface Settings {
-	preset: ShapePreset
+    preset: ShapePreset
 }
 
 export const DefaultSettings: Settings = {
-	preset: 'circle',
+    preset: 'circle',
 }

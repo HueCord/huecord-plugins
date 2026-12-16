@@ -11,9 +11,9 @@ import android.text.style.LineBackgroundSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
+import app.huecord.xposed.api.DexFinder
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
-import app.huecord.xposed.api.DexFinder
 import org.luckypray.dexkit.wrap.DexMethod
 import java.lang.reflect.Field
 import java.lang.reflect.Method
@@ -21,19 +21,6 @@ import java.lang.reflect.Modifier
 import java.util.Collections
 import java.util.WeakHashMap
 
-/**
- * Hooks Discord's native code block renderer, `CodeStyle.renderCodeBlock`.
- *
- * Sets up block styling (background, font, padding) around content highlighted with `simpleast` parser.
- * With [Highlight], parser returns no nodes, appends highlighted content, and paints theme background.
- * Blocks without [Highlight] keep Discord highlighting.
- *
- * Rows are rendered again whenever they scroll back into view, by then [cache] may have dropped their blocks.
- * So each code block node takes its highlight from [cache] once it is created (right after JS stored it),
- * and keeps it for as long as Discord keeps the node.
- *
- * Blocks also get a span from [taps], opening them in the viewer where their text can be selected.
- */
 internal fun hookCodeStyle(
     dexFinder: DexFinder,
     cache: HighlightCache,
@@ -59,25 +46,25 @@ internal fun hookCodeStyle(
         matcher { usingEqStrings("matcher found no matches", "failed to find rule to match source") }
     } ?: error("Parser.parse not found")
 
-    // Nodes are data classes, so equal blocks share an entry. It goes once the node that added it is collected.
     val attached = Collections.synchronizedMap(WeakHashMap<Any, Highlight>())
     val highlightOf = { target: Any -> cache[node.lang(target), node.content(target)] }
 
-    // Hands block over: renderCodeBlock parses content inline on the same thread.
     val pending = ThreadLocal<Pending?>()
     val rendered = ThreadLocal<Highlight?>()
 
-    return XposedBridge.hookAllConstructors(node.type, object : XC_MethodHook() {
-        override fun afterHookedMethod(param: MethodHookParam) {
-            val target = param.thisObject
-            highlightOf(target)?.let { attached[target] = it }
-        }
-    }).toList() + listOf(
+    return XposedBridge.hookAllConstructors(
+        node.type,
+        object : XC_MethodHook() {
+            override fun afterHookedMethod(param: MethodHookParam) {
+                val target = param.thisObject
+                highlightOf(target)?.let { attached[target] = it }
+            }
+        },
+    ).toList() + listOf(
         parse.hook(before = { param ->
             val block = pending.get() ?: return@hook
             pending.set(null)
 
-            // Block background not set yet. Leaves matching token backgrounds transparent.
             block.builder.appendHighlighted(block.content, block.highlight, palette.of(block.rc, Color.TRANSPARENT))
             rendered.set(block.highlight)
             param.result = ArrayList<Any>()
@@ -106,7 +93,6 @@ internal fun hookCodeStyle(
                 val colors = palette.of(param.args[2], fills.firstOrNull()?.color ?: Color.TRANSPARENT)
                 if (highlight != null) for (fill in fills) fill.color = colors.resolve(highlight.bg)
 
-                // Tapping a hidden spoiler reveals it instead
                 if (taps != null && taps.enabled && spoilerIsHidden.invoke(param.args[2]) != true) {
                     val target = param.args[1]
                     val span = taps.span(node.lang(target), node.content(target), highlight, colors)
@@ -119,7 +105,6 @@ internal fun hookCodeStyle(
 
 private class Pending(val builder: SpannableStringBuilder, val rc: Any, val content: String, val highlight: Highlight)
 
-/** Discord's `CodeBlockContentNode` is a data class, so we toString and to get its field values. */
 private class CodeBlockNode(dexFinder: DexFinder) {
     val type: Class<*> = dexFinder.findClass {
         matcher { addUsingString(TO_STRING_PREFIX) }
@@ -152,12 +137,14 @@ private const val EXTRA_START = "start"
 private inline fun Method.hook(
     crossinline before: (XC_MethodHook.MethodHookParam) -> Unit = {},
     crossinline after: (XC_MethodHook.MethodHookParam) -> Unit = {},
-): XC_MethodHook.Unhook = XposedBridge.hookMethod(this, object : XC_MethodHook() {
-    override fun beforeHookedMethod(param: MethodHookParam) = before(param)
-    override fun afterHookedMethod(param: MethodHookParam) = after(param)
-})
+): XC_MethodHook.Unhook = XposedBridge.hookMethod(
+    this,
+    object : XC_MethodHook() {
+        override fun beforeHookedMethod(param: MethodHookParam) = before(param)
+        override fun afterHookedMethod(param: MethodHookParam) = after(param)
+    },
+)
 
-/** Appends [content] with [highlight], with placeholder colors taken from [palette]. */
 internal fun SpannableStringBuilder.appendHighlighted(content: String, highlight: Highlight, palette: IntArray) {
     val text = highlight.text ?: content
     val start = length
@@ -168,8 +155,9 @@ internal fun SpannableStringBuilder.appendHighlighted(content: String, highlight
     for (i in 0 until backgrounds.size - 2 step 3) {
         val from = backgrounds[i]
         val to = backgrounds[i + 1]
-        if (from in 0..<to && to <= text.length)
+        if (from in 0..<to && to <= text.length) {
             span(BackgroundColorSpan(palette.resolve(backgrounds[i + 2])), start + from, start + to)
+        }
     }
 
     val spans = highlight.spans
@@ -199,11 +187,6 @@ private fun SpannableStringBuilder.span(what: Any, start: Int, end: Int) =
 
 private val fillPaints = Collections.synchronizedMap(HashMap<Class<*>, List<Field>>())
 
-/**
- * Extracts background fill paints applied from [start] onward:
- * - Scans for [LineBackgroundSpan] instances anchored at or after [start].
- * - Uses reflection to filter for [Paint.Style.FILL].
- */
 private fun SpannableStringBuilder.blockFills(start: Int): List<Paint> =
     getSpans(start, length, LineBackgroundSpan::class.java).filter { getSpanStart(it) >= start }.flatMap { span ->
         val paints = fillPaints.getOrPut(span.javaClass) {

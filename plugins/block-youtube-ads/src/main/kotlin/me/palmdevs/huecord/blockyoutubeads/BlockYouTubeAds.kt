@@ -4,9 +4,9 @@ package me.palmdevs.huecord.blockyoutubeads
 
 import android.os.Build
 import android.webkit.WebView
+import app.huecord.plugins.plugin
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
-import app.huecord.plugins.plugin
 import java.io.File
 import java.lang.reflect.InvocationHandler
 import java.util.WeakHashMap
@@ -20,15 +20,8 @@ private val ALLOWED_ORIGINS = arrayOf(
     "https://www.youtube-nocookie.com",
 )
 
-/** [WebView] methods that start a navigation. The script is registered before the first one runs. */
 private val LOAD_METHODS = arrayOf("loadUrl", "loadData", "loadDataWithBaseURL", "postUrl")
 
-/**
- * Injects the userscript into every YouTube frame of every [WebView], at document start.
- *
- * The React Native WebView props only inject into the main frame on Android,
- * but Discord's player embeds YouTube in an iframe, so this goes through WebView's document start scripts instead.
- */
 @Suppress("UNUSED")
 val blockYouTubeAds = plugin {
     val scripts = WeakHashMap<WebView, InvocationHandler>()
@@ -72,7 +65,6 @@ val blockYouTubeAds = plugin {
         unhooks.forEach { it.unhook() }
         unhooks = emptySet()
 
-        // WebView must be called from its own thread.
         scripts.forEach { (webView, handler) ->
             webView.post {
                 runCatching { DocumentStartScripts.remove(handler) }
@@ -83,7 +75,6 @@ val blockYouTubeAds = plugin {
     }
 }
 
-/** Wraps the script to run at the start of each document, before `document.head` exists. */
 private fun wrapUserscript(userscript: String) = """
     (() => {
         const run = () => {
@@ -102,13 +93,6 @@ private fun wrapUserscript(userscript: String) = """
     })()
 """.trimIndent()
 
-/**
- * `WebViewCompat.addDocumentStartJavaScript` from AndroidX WebKit, reimplemented with reflection
- * because R8 renames Discord's copy of AndroidX WebKit.
- *
- * WebView implements the AndroidX WebKit APIs behind `InvocationHandler`s, which find the method to call
- * from the name of the interface declaring the [java.lang.reflect.Method] they are given.
- */
 private class DocumentStartScripts {
     private val loader = webViewClassLoader()
 
@@ -122,11 +106,6 @@ private class DocumentStartScripts {
     val supported = (factory.invoke(null, factoryInterface.getMethod("getSupportedFeatures"), null) as Array<*>)
         .contains("DOCUMENT_START_SCRIPT:1")
 
-    /**
-     * Runs [script] at the start of every document whose origin matches one of [allowedOriginRules], in every frame.
-     *
-     * @return A handle to pass to [remove].
-     */
     fun add(webView: WebView, script: String, allowedOriginRules: Array<String>): InvocationHandler {
         val provider = factory.invoke(
             null,
@@ -150,12 +129,14 @@ private class DocumentStartScripts {
         private fun boundaryInterface(name: String, loader: ClassLoader) =
             Class.forName("org.chromium.support_lib_boundary.$name", false, loader)
 
-        private fun webViewClassLoader(): ClassLoader =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) WebView.getWebViewClassLoader()
-            else Class.forName("android.webkit.WebViewFactory")
+        private fun webViewClassLoader(): ClassLoader = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WebView.getWebViewClassLoader()
+        } else {
+            Class.forName("android.webkit.WebViewFactory")
                 .getDeclaredMethod("getProvider")
                 .apply { isAccessible = true }
                 .invoke(null)!!
                 .javaClass.classLoader!!
+        }
     }
 }

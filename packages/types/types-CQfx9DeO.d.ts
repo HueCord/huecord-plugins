@@ -25,8 +25,6 @@ declare namespace callback_d_exports {
 declare function debounce<F extends (...args: any[]) => any>(func: F, timeout: number): (...args: Parameters<F>) => Promise<unknown>;
 declare const asap: (cb: AnyFunction) => void;
 declare const noop: () => void;
-//#endregion
-//#region lib/modules/src/finders/filters/constants.d.ts
 declare const FilterScopes: {
   readonly All: 1;
   readonly Uninitialized: 2;
@@ -42,8 +40,6 @@ interface DefaultFilterInfo extends FilterInfo {
   Result: any;
   Scopes: FilterScope[];
 }
-//#endregion
-//#region lib/modules/src/finders/filters/utils.d.ts
 type FilterResult<F> = F extends Filter<infer I> ? I['Result'] : never;
 type FilterInfoOf<F> = F extends Filter<infer I> ? I : FilterInfo;
 declare const FilterInfoBrand: unique symbol;
@@ -77,8 +73,6 @@ type FilterGenerator<G extends (...args: any[]) => Filter> = G & {
 };
 declare function createFilterGenerator<A extends any[]>(filter: (args: A, id: Metro.ModuleID, exports: Metro.ModuleExports, initialized: boolean) => boolean, keyFor: (args: A) => string, defaultScopesFor?: ((args: A) => FilterScopeValue) | FilterScopeValue): FilterGenerator<(...args: A) => Filter>;
 declare function createFilterGenerator<A extends any[]>(filter: (args: A, id: Metro.ModuleID) => boolean, keyFor: (args: A) => string, defaultScopesFor?: ((args: A) => FilterScopeValue) | FilterScopeValue): FilterGenerator<(...args: A) => Filter>;
-//#endregion
-//#region lib/modules/src/finders/filters/composite.d.ts
 type AllOf = FilterGenerator<<F1 extends FilterBase, F2 extends FilterBase>(f1: F1, f2: F2) => Filter<MergeFilterInfo<FilterInfoOf<F1>, FilterInfoOf<F2>>>>;
 declare const allOf: (<F1 extends FilterBase, F2 extends FilterBase>(f1: F1, f2: F2) => Filter<MergeFilterInfo<FilterInfoOf<F1>, FilterInfoOf<F2>>>) & {
   keyFor(args: [f1: FilterBase<DefaultFilterInfo>, f2: FilterBase<DefaultFilterInfo>]): string;
@@ -133,8 +127,6 @@ declare const withDefaultExport: {
   keyFor: (args: [filter: FilterBase<DefaultFilterInfo>]) => string;
   defaultScopesFor: (args: [filter: FilterBase<DefaultFilterInfo>]) => FilterScopeValue;
 };
-//#endregion
-//#region lib/modules/src/finders/filters/dynamic.d.ts
 interface ComparableDependencyMap extends Array<Metro.ModuleID | number | null | undefined | ComparableDependencyMap> {
   p?: boolean;
   r?: number;
@@ -236,20 +228,14 @@ declare namespace react_d_exports {
 declare function useIsFirstRender(): boolean;
 declare function useReRender(): import("react").ActionDispatch<[]>;
 declare function findInReactFiber<F extends SearchFilter>(fiber: ReactElement, filter: F): ExtractPredicate<F> | undefined;
-//#endregion
-//#region lib/discord/src/types/api.d.ts
 declare module '@huecord/plugins/types' {
   interface InitPluginApi<O extends PluginApiExtensionsOptions> {
     logger: DiscordModules.Logger;
   }
 }
-//#endregion
-//#region lib/discord/src/types/polyfills.d.ts
 declare global {
   var Buffer: typeof NodeBuffer.Buffer;
 }
-//#endregion
-//#region lib/discord/src/types/index.d.ts
 declare namespace DiscordModules {
   namespace Flux {
     interface DispatcherPayload {
@@ -856,8 +842,6 @@ type WithGeneratedIconComponent = FilterGenerator<<N extends string>(name: N, ..
 }>>;
 declare const withGeneratedIconComponent: WithGeneratedIconComponent;
 declare function lookupGeneratedIconComponent<N extends string>(...names: [N, ...string[]]): DiscordModules.Components.BaseIconImage | undefined;
-//#endregion
-//#region lib/utils/src/types.d.ts
 type Nullish = null | undefined;
 type If<T, Then, Else> = T extends true ? Then : Else;
 type Not<T extends boolean> = T extends true ? false : true;
@@ -893,8 +877,6 @@ declare module '@huecord/plugins/types' {
     utils: PluginApiUtils;
   }
 }
-//#endregion
-//#region lib/modules/src/types.d.ts
 declare namespace Metro {
   type DependencyMap = Array<ModuleID>;
   type FactoryFn = (global: object, require: RequireFn, metroImportDefault: RequireFn, metroImportAll: RequireFn, moduleObject: Module, exports: ModuleExports, dependencyMap: DependencyMap) => void;
@@ -941,5 +923,4 @@ declare namespace HueCordMetro {
 type MaybeDefaultExportMatched<T> = T | {
   default: T;
 };
-//#endregion
 export { WithDefaultExport as $, isObject as A, WithProps as B, FindInTreeOptions as C, cloneDeep as D, findInTree as E, LazyModule as F, withProps as G, WithoutProps as H, LazySource as I, ComparableDependencyMap as J, withSingleProp as K, lazyModule as L, FunctionKey as M, LazyApply as N, defineLazyProperties as O, LazyHookOptions as P, NamespaceOnly as Q, lazyModules as R, useReRender as S, SearchTree as T, index_d_exports as U, WithSingleProp as V, withName as W, AllOf as X, withDependencies as Y, AnyOf as Z, lookupGeneratedIconComponent as _, FilterScopes as _t, AnyObject as a, FilterBase as at, findInReactFiber as b, noop as bt, If as c, FilterInfoOf as ct, LogicalOr as d, UnionFilterInfo as dt, allOf as et, Not as f, createFilterGenerator as ft, WithGeneratedIconComponent as g, FilterScopeValue as gt, PreInitPluginApiUtils as h, FilterScope as ht, AnyFunction as i, Filter as it, mergeDeep as j, defineLazyProperty as k, KeyWithType as l, FilterResult as lt, PluginApiUtils as m, FilterInfo as mt, MaybeDefaultExportMatched as n, namespaceOnly as nt, DeepPartial as o, FilterGenerator as ot, Nullish as p, DefaultFilterInfo as pt, withoutProps as q, Metro as r, withDefaultExport as rt, ExtractPredicate as s, FilterHelpers as st, HueCordMetro as t, anyOf as tt, LogicalAnd as u, MergeFilterInfo as ut, withGeneratedIconComponent as v, asap as vt, SearchFilter as w, useIsFirstRender as x, DiscordModules as y, debounce as yt, WithName as z };

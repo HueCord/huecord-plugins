@@ -1,11 +1,11 @@
 {
-	"name": "@huecord/shiki-codeblocks",
-	"private": true,
-	"dependencies": {
-		"shiki": "^4",
-		"oniguruma-to-es": "^4.3.6"
-	},
-	"scripts": {
-		"generate": "bun scripts/generate.ts"
-	}
+  "name": "@huecord/shiki-codeblocks",
+  "private": true,
+  "dependencies": {
+    "shiki": "^4",
+    "oniguruma-to-es": "^4.3.6"
+  },
+  "scripts": {
+    "generate": "bun scripts/generate.ts"
+  }
 }

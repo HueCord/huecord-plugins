@@ -4,5 +4,4 @@ declare namespace renderer_d_exports {
 }
 type SettingListRenderer = DiscordModules.Modules.Settings.SettingListRenderer;
 declare let SettingListRenderer: SettingListRenderer;
-//#endregion
 export { renderer_d_exports as n, SettingListRenderer as t };

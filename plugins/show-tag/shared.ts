@@ -1,7 +1,7 @@
 export interface Settings {
-	onlyUsername: boolean
+    onlyUsername: boolean
 }
 
 export const DefaultSettings: Settings = {
-	onlyUsername: false,
+    onlyUsername: false,
 }

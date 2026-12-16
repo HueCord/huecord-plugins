@@ -11,5 +11,4 @@ declare global {
     interface RootParamList extends ReactNavigationParamList {}
   }
 }
-//#endregion
 export { react_navigation_d_exports as i, ReactNavigationParamList as n, ReactNavigationStack as r, ReactNavigationNative as t };

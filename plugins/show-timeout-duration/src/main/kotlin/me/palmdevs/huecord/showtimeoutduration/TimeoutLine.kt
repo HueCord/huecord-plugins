@@ -23,12 +23,7 @@ internal class TimeoutLine(
     context: Context,
     private val style: Style,
     private val header: View,
-    /** What the header was laid out below before this was added */
     val below: Int,
-    /**
-     * Discord's timeout icon next to the author's name that needs to be hidden.
-     * Discord sets whether it shows on every bind, it'll come back on its own after this is gone.
-     */
     private val discordIcon: View,
 ) : LinearLayout(context) {
     var messageId: String? = null
@@ -40,7 +35,6 @@ internal class TimeoutLine(
 
     private val density = context.resources.displayMetrics.density
     private val icon = style.newIcon(context)
-    // Chat rows are often laid out with sizes measured earlier, so the text can't rely on being measured again when it changes.
     private val text = TextView(context).apply {
         isSingleLine = true
         ellipsize = TextUtils.TruncateAt.END
@@ -58,9 +52,12 @@ internal class TimeoutLine(
         setPadding(0, 0, 0, (MARGIN_BOTTOM_DP * density).toInt())
 
         val iconSize = (ICON_SIZE_DP * density).toInt()
-        addView(icon, LayoutParams(iconSize, iconSize).apply {
-            marginEnd = (ICON_MARGIN_END_DP * density).toInt()
-        })
+        addView(
+            icon,
+            LayoutParams(iconSize, iconSize).apply {
+                marginEnd = (ICON_MARGIN_END_DP * density).toInt()
+            },
+        )
         addView(text, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
     }
 
@@ -69,14 +66,12 @@ internal class TimeoutLine(
         this.showsAuthor = showsAuthor
         this.end = end?.takeIf { showsAuthor }
 
-        // The theme may have changed since the last message
         recolor()
         update()
     }
 
     fun recolor() = style.applyColors(icon, text)
 
-    /** Takes this out of [parent]. */
     fun remove(parent: RelativeLayout) {
         removeCallbacks(tick)
         removeCallbacks(relayout)
@@ -109,19 +104,13 @@ internal class TimeoutLine(
         if (this.visibility == visibility) return
 
         this.visibility = visibility
-        // Posted, as this may happen while the chat list binds or lays out this row
         if (isAttachedToWindow) {
             removeCallbacks(relayout)
             post(relayout)
         }
     }
 
-    /**
-     * React Native ignores layout requests from native views, Discord does this after its own updates too
-     * (`ChatListView.measureAndLayout`). Views with a pending layout request are measured again.
-     */
-    private fun chatList() =
-        generateSequence(parent) { it.parent }.firstOrNull(style.chatListView::isInstance) as View?
+    private fun chatList() = generateSequence(parent) { it.parent }.firstOrNull(style.chatListView::isInstance) as View?
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -134,7 +123,6 @@ internal class TimeoutLine(
         super.onDetachedFromWindow()
     }
 
-    /** Discord's critical feedback colors in its current theme, as ARGB. */
     class Colors(val text: Int, val icon: Int)
 
     class Style(dexFinder: DexFinder) {
@@ -144,7 +132,6 @@ internal class TimeoutLine(
 
         private val draweeConstructor = dexFinder.classLoader.loadClass(DRAWEE_VIEW).getConstructor(Context::class.java)
 
-        /** Set by JS, as R8 left Discord's theme objects without names to read them by. */
         @Volatile
         var colors: Colors? = null
 
@@ -208,8 +195,7 @@ internal class TimeoutLine(
     }
 }
 
-private fun Class<*>.enumConstant(name: String): Any =
-    enumConstants!!.first { (it as Enum<*>).name == name }
+private fun Class<*>.enumConstant(name: String): Any = enumConstants!!.first { (it as Enum<*>).name == name }
 
 private fun View.measureAndLayout() {
     measure(

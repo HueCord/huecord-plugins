@@ -1,4 +1,3 @@
-//#region lib/react/src/types.d.ts
 declare namespace ReactNative {
   namespace AssetsRegistry {
     type AssetDestPathResolver = 'android' | 'generic';
@@ -21,5 +20,4 @@ declare namespace ReactNative {
   }
 }
 type RunApplicationCallback = () => any;
-//#endregion
 export { RunApplicationCallback as n, ReactNative as t };

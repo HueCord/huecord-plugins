@@ -49,5 +49,4 @@ declare const create: Create;
 declare namespace zustand_d_exports {
   export { Zustand, react_d_exports as ZustandReact, vanilla_d_exports as ZustandVanilla };
 }
-//#endregion
 export { vanilla_d_exports as i, zustand_d_exports as n, react_d_exports as r, Zustand as t };

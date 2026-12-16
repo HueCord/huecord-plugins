@@ -5,7 +5,6 @@ package me.palmdevs.huecord.bettertypingindicators
 import app.huecord.plugins.plugin
 import app.huecord.xposed.api.registerNativeMethod
 
-/** Makes room in the chat list for typing indicators that wrap onto more lines. */
 @Suppress("UNUSED")
 val betterTypingIndicators = plugin {
     var spacing: ChatListSpacing? = null

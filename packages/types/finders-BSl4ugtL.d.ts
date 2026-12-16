@@ -6,5 +6,4 @@ declare namespace finders_d_exports {
 declare function lookupModuleWithImportedPath<T = any>(path: string): [exports: T, id: Metro.ModuleID] | LookupNotFoundResult;
 declare function waitForModuleWithImportedPath<T = any>(path: string, callback: WaitForModulesCallback<T>): WaitForModulesUnsubscribeFunction;
 declare function getModuleWithImportedPath<T>(path: string, callback: GetModulesCallback<T>): GetModulesUnsubscribeFunction;
-//#endregion
 export { waitForModuleWithImportedPath as i, getModuleWithImportedPath as n, lookupModuleWithImportedPath as r, finders_d_exports as t };

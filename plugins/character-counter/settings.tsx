@@ -9,27 +9,29 @@ import type { Settings } from './shared'
 const { Stack, TableRowGroup, TableSwitchRow } = Design
 
 type SettingComponentProps = ComponentProps<
-	PluginSettingsComponent<{ jsonStorage: Settings }>
+    PluginSettingsComponent<{ jsonStorage: Settings }>
 >
 
 export default function SettingsComponent({
-	api: { jsonStorage: storage },
+    api: { jsonStorage: storage },
 }: SettingComponentProps) {
-	const { colorEffects } = { ...DefaultSettings, ...storage.use() }
+    const { colorEffects } = { ...DefaultSettings, ...storage.use() }
 
-	return (
-		<Page>
-			<Stack spacing={24}>
-				<TableRowGroup>
-					<TableSwitchRow
-						icon={<TableRowAssetIcon name="PaintPaletteIcon" />}
-						label="Color effects"
-						subLabel="Turn the counter yellow and red as you get closer to the limit."
-						value={colorEffects}
-						onValueChange={colorEffects => storage.set({ colorEffects })}
-					/>
-				</TableRowGroup>
-			</Stack>
-		</Page>
-	)
+    return (
+        <Page>
+            <Stack spacing={24}>
+                <TableRowGroup>
+                    <TableSwitchRow
+                        icon={<TableRowAssetIcon name="PaintPaletteIcon" />}
+                        label="Color effects"
+                        subLabel="Turn the counter yellow and red as you get closer to the limit."
+                        value={colorEffects}
+                        onValueChange={colorEffects =>
+                            storage.set({ colorEffects })
+                        }
+                    />
+                </TableRowGroup>
+            </Stack>
+        </Page>
+    )
 }

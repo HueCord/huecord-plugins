@@ -28,5 +28,4 @@ declare module '@huecord/modules/native' {
     'huecord.fs.delete': [[path: string], boolean];
   }
 }
-//#endregion
 export { getConstants as a, rm as c, writeFileSync as d, fs_d_exports as i, rmSync as l, exists as n, readFile as o, existsSync as r, readFileSync as s, deleteFileSync as t, writeFile as u };

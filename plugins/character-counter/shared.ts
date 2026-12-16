@@ -1,7 +1,7 @@
 export interface Settings {
-	colorEffects: boolean
+    colorEffects: boolean
 }
 
 export const DefaultSettings: Settings = {
-	colorEffects: true,
+    colorEffects: true,
 }

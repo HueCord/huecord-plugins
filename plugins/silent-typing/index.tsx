@@ -3,8 +3,8 @@ import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
 import { onFluxEventDispatched } from '@huecord/discord/flux'
 import {
-	getModuleWithImportedPath,
-	lookupModuleWithImportedPath,
+    getModuleWithImportedPath,
+    lookupModuleWithImportedPath,
 } from '@huecord/discord/utils/modules/finders'
 import { after } from '@huecord/patcher'
 import { lookupGeneratedIconComponent } from '@huecord/utils/discord'
@@ -22,171 +22,167 @@ import type { Settings } from './shared'
 let storage: JsonStorage<Settings>
 
 export default plugin<{ jsonStorage: Settings }>({
-	jsonStorage: {
-		load: true,
-		default: DefaultSettings,
-	},
-	start({ cleanup, jsonStorage }) {
-		storage = jsonStorage
+    jsonStorage: {
+        load: true,
+        default: DefaultSettings,
+    },
+    start({ cleanup, jsonStorage }) {
+        storage = jsonStorage
 
-		cleanup(
-			onFluxEventDispatched('TYPING_START_LOCAL', payload =>
-				(storage.cache?.enabled ?? DefaultSettings.enabled)
-					? undefined
-					: payload,
-			),
-			getModuleWithImportedPath<{ default: MemoExoticComponent<FC> }>(
-				'modules/chat_input/native/action_buttons/ChatInputActions.tsx',
-				({ default: ChatInputActions }) => {
-					cleanup(
-						after(ChatInputActions, 'type', tree =>
-							insertButton(tree as ReactElement, 'left'),
-						),
-					)
-				},
-			),
-			getModuleWithImportedPath<{ default: MemoExoticComponent<FC> }>(
-				'modules/chat_input/native/action_buttons/ChatInputRightActions.tsx',
-				({ default: ChatInputRightActions }) => {
-					cleanup(
-						after(ChatInputRightActions, 'type', tree =>
-							insertButton(tree as ReactElement, 'right'),
-						),
-					)
-				},
-			),
-		)
-	},
-	SettingsComponent,
+        cleanup(
+            onFluxEventDispatched('TYPING_START_LOCAL', payload =>
+                (storage.cache?.enabled ?? DefaultSettings.enabled)
+                    ? undefined
+                    : payload,
+            ),
+            getModuleWithImportedPath<{ default: MemoExoticComponent<FC> }>(
+                'modules/chat_input/native/action_buttons/ChatInputActions.tsx',
+                ({ default: ChatInputActions }) => {
+                    cleanup(
+                        after(ChatInputActions, 'type', tree =>
+                            insertButton(tree as ReactElement, 'left'),
+                        ),
+                    )
+                },
+            ),
+            getModuleWithImportedPath<{ default: MemoExoticComponent<FC> }>(
+                'modules/chat_input/native/action_buttons/ChatInputRightActions.tsx',
+                ({ default: ChatInputRightActions }) => {
+                    cleanup(
+                        after(ChatInputRightActions, 'type', tree =>
+                            insertButton(tree as ReactElement, 'right'),
+                        ),
+                    )
+                },
+            ),
+        )
+    },
+    SettingsComponent,
 })
 
-// Same element every render, so it can be found again in cached trees
 const button = <SilentTypingButton key="silent-typing" />
 
 function insertButton(tree: ReactElement, side: Settings['button']) {
-	const node = findInReactFiber(
-		tree,
-		(node): node is { props: { children: ReactNode[] } } =>
-			Array.isArray(node.props?.children),
-	)
-	if (!node) return tree
+    const node = findInReactFiber(
+        tree,
+        (node): node is { props: { children: ReactNode[] } } =>
+            Array.isArray(node.props?.children),
+    )
+    if (!node) return tree
 
-	const { children } = node.props
-	const index = children.indexOf(button)
-	if (index !== -1) children.splice(index, 1)
+    const { children } = node.props
+    const index = children.indexOf(button)
+    if (index !== -1) children.splice(index, 1)
 
-	if ((storage.cache?.button ?? DefaultSettings.button) === side) {
-		// Left goes after the attachments button, right goes before the emoji button
-		if (side === 'left') children.push(button)
-		else children.unshift(button)
-	}
+    if ((storage.cache?.button ?? DefaultSettings.button) === side) {
+        if (side === 'left') children.push(button)
+        else children.unshift(button)
+    }
 
-	return tree
+    return tree
 }
 
 const ChatInputActionButtonPath =
-	'modules/chat_input/native/action_buttons/ChatInputActionButton.tsx'
+    'modules/chat_input/native/action_buttons/ChatInputActionButton.tsx'
 
 function SilentTypingButton() {
-	const { enabled } = {
-		...DefaultSettings,
-		...storage.use(x => 'enabled' in x),
-	}
-	const KeyboardIcon = lookupGeneratedIconComponent('KeyboardIcon')!
-	const [ChatInputActionButton, setChatInputActionButton] = useState(
-		() =>
-			lookupModuleWithImportedPath<ChatInputActionButtonModule>(
-				ChatInputActionButtonPath,
-			)[0]?.default,
-	)
+    const { enabled } = {
+        ...DefaultSettings,
+        ...storage.use(x => 'enabled' in x),
+    }
+    const KeyboardIcon = lookupGeneratedIconComponent('KeyboardIcon')!
+    const [ChatInputActionButton, setChatInputActionButton] = useState(
+        () =>
+            lookupModuleWithImportedPath<ChatInputActionButtonModule>(
+                ChatInputActionButtonPath,
+            )[0]?.default,
+    )
 
-	// Discord requires it inline, so it may not be initialized on first render
-	useEffect(() => {
-		if (ChatInputActionButton) return
+    useEffect(() => {
+        if (ChatInputActionButton) return
 
-		return getModuleWithImportedPath<ChatInputActionButtonModule>(
-			ChatInputActionButtonPath,
-			({ default: Button }) => setChatInputActionButton(() => Button),
-		)
-	}, [ChatInputActionButton])
+        return getModuleWithImportedPath<ChatInputActionButtonModule>(
+            ChatInputActionButtonPath,
+            ({ default: Button }) => setChatInputActionButton(() => Button),
+        )
+    }, [ChatInputActionButton])
 
-	if (!ChatInputActionButton) return null
+    if (!ChatInputActionButton) return null
 
-	return (
-		<ChatInputActionButton
-			accessibilityLabel="Toggle silent typing"
-			accessibilityState={{ checked: enabled }}
-			IconComponent={enabled ? KeyboardOffIcon : KeyboardIcon}
-			onPress={() => {
-				storage.set({ enabled: !enabled })
-				ToastActionCreators.open(`HUECORD_SILENT_TYPING_${enabled}`, {
-					icon: KeyboardIcon,
-					text: `Silent typing ${enabled ? 'disabled' : 'enabled'}`,
-				})
-			}}
-		/>
-	)
+    return (
+        <ChatInputActionButton
+            accessibilityLabel="Toggle silent typing"
+            accessibilityState={{ checked: enabled }}
+            IconComponent={enabled ? KeyboardOffIcon : KeyboardIcon}
+            onPress={() => {
+                storage.set({ enabled: !enabled })
+                ToastActionCreators.open(`HUECORD_SILENT_TYPING_${enabled}`, {
+                    icon: KeyboardIcon,
+                    text: `Silent typing ${enabled ? 'disabled' : 'enabled'}`,
+                })
+            }}
+        />
+    )
 }
 
 function KeyboardOffIcon(props: IconProps) {
-	const styles = useStyles()
+    const styles = useStyles()
 
-	const KeyboardIcon = lookupGeneratedIconComponent('KeyboardIcon')!
-	const { width = 24, height = 24 } = StyleSheet.flatten(
-		props.style,
-	) as ImageStyle & {
-		width?: number
-		height?: number
-	}
-	const length = Math.hypot(width, height) * 0.85
+    const KeyboardIcon = lookupGeneratedIconComponent('KeyboardIcon')!
+    const { width = 24, height = 24 } = StyleSheet.flatten(
+        props.style,
+    ) as ImageStyle & {
+        width?: number
+        height?: number
+    }
+    const length = Math.hypot(width, height) * 0.85
 
-	return (
-		<View>
-			<KeyboardIcon {...props} />
-			<View
-				style={[
-					styles.slash,
-					{
-						width: length,
-						top: (height - SlashHeight) / 2,
-						left: (width - length) / 2,
-					},
-				]}
-			/>
-		</View>
-	)
+    return (
+        <View>
+            <KeyboardIcon {...props} />
+            <View
+                style={[
+                    styles.slash,
+                    {
+                        width: length,
+                        top: (height - SlashHeight) / 2,
+                        left: (width - length) / 2,
+                    },
+                ]}
+            />
+        </View>
+    )
 }
 
 const SlashBorderWidth = 2
-// 2px line plus the border on each side
 const SlashHeight = 2 + SlashBorderWidth * 2
 
 const useStyles = proxify(() =>
-	Design.createStyles({
-		slash: {
-			position: 'absolute',
-			height: SlashHeight,
-			backgroundColor: Tokens.default.colors.ICON_FEEDBACK_CRITICAL,
-			borderWidth: SlashBorderWidth,
-			borderColor: Tokens.default.colors.MOBILE_CHATINPUT_BACKGROUND_DEFAULT,
-			borderRadius: SlashHeight / 2,
-			transform: [{ rotate: '-45deg' }],
-		},
-	}),
+    Design.createStyles({
+        slash: {
+            position: 'absolute',
+            height: SlashHeight,
+            backgroundColor: Tokens.default.colors.ICON_FEEDBACK_CRITICAL,
+            borderWidth: SlashBorderWidth,
+            borderColor:
+                Tokens.default.colors.MOBILE_CHATINPUT_BACKGROUND_DEFAULT,
+            borderRadius: SlashHeight / 2,
+            transform: [{ rotate: '-45deg' }],
+        },
+    }),
 )
 
-// Also gets size: 'custom', which BaseIconImage's types don't list
 interface IconProps {
-	style: StyleProp<ImageStyle>
+    style: StyleProp<ImageStyle>
 }
 
 interface ChatInputActionButtonModule {
-	default: FC<ChatInputActionButtonProps>
+    default: FC<ChatInputActionButtonProps>
 }
 
 interface ChatInputActionButtonProps {
-	accessibilityLabel: string
-	accessibilityState?: { checked?: boolean }
-	IconComponent: FC<IconProps>
-	onPress(): void
+    accessibilityLabel: string
+    accessibilityState?: { checked?: boolean }
+    IconComponent: FC<IconProps>
+    onPress(): void
 }

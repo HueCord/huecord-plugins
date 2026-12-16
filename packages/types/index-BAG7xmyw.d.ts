@@ -4,5 +4,4 @@ declare namespace index_d_exports {
 }
 declare function onRunApplication(callback: RunApplicationCallback): () => void;
 declare function onRunApplicationFinished(callback: RunApplicationCallback): () => void;
-//#endregion
 export { onRunApplication as n, onRunApplicationFinished as r, index_d_exports as t };

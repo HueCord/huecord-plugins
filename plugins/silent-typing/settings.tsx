@@ -7,47 +7,49 @@ import type { ComponentProps } from 'react'
 import type { Settings } from './shared'
 
 const { Stack, TableRadioGroup, TableRadioRow, TableRowGroup, TableSwitchRow } =
-	Design
+    Design
 
 type SettingComponentProps = ComponentProps<
-	PluginSettingsComponent<{ jsonStorage: Settings }>
+    PluginSettingsComponent<{ jsonStorage: Settings }>
 >
 
 export default function SettingsComponent({
-	api: { jsonStorage: storage },
+    api: { jsonStorage: storage },
 }: SettingComponentProps) {
-	const { enabled, button } = { ...DefaultSettings, ...storage.use() }
+    const { enabled, button } = { ...DefaultSettings, ...storage.use() }
 
-	return (
-		<Page>
-			<Stack spacing={24}>
-				<TableRowGroup>
-					<TableSwitchRow
-						icon={<TableRowAssetIcon name="KeyboardIcon" />}
-						label="Silent typing"
-						subLabel="Hide your typing indicator from others."
-						value={enabled}
-						onValueChange={enabled => storage.set({ enabled })}
-					/>
-				</TableRowGroup>
-				<TableRadioGroup
-					title="Toggle Button"
-					defaultValue={button}
-					onChange={(button: Settings['button']) => storage.set({ button })}
-				>
-					<TableRadioRow label="Hidden" value="none" />
-					<TableRadioRow
-						label="Left"
-						subLabel="Next to the attachments button."
-						value="left"
-					/>
-					<TableRadioRow
-						label="Right"
-						subLabel="Next to the emoji button."
-						value="right"
-					/>
-				</TableRadioGroup>
-			</Stack>
-		</Page>
-	)
+    return (
+        <Page>
+            <Stack spacing={24}>
+                <TableRowGroup>
+                    <TableSwitchRow
+                        icon={<TableRowAssetIcon name="KeyboardIcon" />}
+                        label="Silent typing"
+                        subLabel="Hide your typing indicator from others."
+                        value={enabled}
+                        onValueChange={enabled => storage.set({ enabled })}
+                    />
+                </TableRowGroup>
+                <TableRadioGroup
+                    title="Toggle Button"
+                    defaultValue={button}
+                    onChange={(button: Settings['button']) =>
+                        storage.set({ button })
+                    }
+                >
+                    <TableRadioRow label="Hidden" value="none" />
+                    <TableRadioRow
+                        label="Left"
+                        subLabel="Next to the attachments button."
+                        value="left"
+                    />
+                    <TableRadioRow
+                        label="Right"
+                        subLabel="Next to the emoji button."
+                        value="right"
+                    />
+                </TableRadioGroup>
+            </Stack>
+        </Page>
+    )
 }

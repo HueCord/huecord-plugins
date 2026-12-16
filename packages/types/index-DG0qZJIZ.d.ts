@@ -19,5 +19,4 @@ interface NativeMethods {
   'huecord.info': [[], BridgeInfo];
   [CallableReturnNativeMethodName]: [[payload: object], void];
 }
-//#endregion
 export { NativeMethods as a, getBridgeInfo as c, registerJSMethod as d, MethodResult as i, getNativeModule as l, MethodArgs as n, callNativeMethod as o, MethodName as r, callNativeMethodSync as s, BridgeInfo as t, index_d_exports as u };

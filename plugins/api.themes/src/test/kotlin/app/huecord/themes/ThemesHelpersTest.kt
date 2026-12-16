@@ -43,9 +43,15 @@ class ThemesHelpersTest {
     @Test
     fun `italic family names map to defined upright families`() {
         val chain = listOf("ggsans-NormalItalic", "NotoSans-NormalItalic")
-        assertEquals(listOf("ggsans-Normal", "NotoSans-NormalItalic") to true, italicFamiliesOf(chain, setOf("ggsans-Normal")))
+        assertEquals(
+            listOf("ggsans-Normal", "NotoSans-NormalItalic") to true,
+            italicFamiliesOf(chain, setOf("ggsans-Normal")),
+        )
         assertEquals(chain to false, italicFamiliesOf(chain, setOf("ggsans-Normal", "ggsans-NormalItalic")))
-        assertEquals(listOf("ggsans-Normal") to false, italicFamiliesOf(listOf("ggsans-Normal"), setOf("ggsans-Normal")))
+        assertEquals(
+            listOf("ggsans-Normal") to false,
+            italicFamiliesOf(listOf("ggsans-Normal"), setOf("ggsans-Normal")),
+        )
     }
 
     @Test
@@ -70,7 +76,10 @@ class ThemesHelpersTest {
     fun `semantic names map to native color resources`() {
         assertEquals("background_code_ash", semanticColorResourceName(ThemeBase.DARK, "BACKGROUND_CODE"))
         assertEquals("border_subtle_dark", semanticColorResourceName(ThemeBase.DARKER, "BORDER_SUBTLE"))
-        assertEquals("chat_input_background_onyx", semanticColorResourceName(ThemeBase.MIDNIGHT, "CHAT_INPUT_BACKGROUND"))
+        assertEquals(
+            "chat_input_background_onyx",
+            semanticColorResourceName(ThemeBase.MIDNIGHT, "CHAT_INPUT_BACKGROUND"),
+        )
     }
 
     @Test

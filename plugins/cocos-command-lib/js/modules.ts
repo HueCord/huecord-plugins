@@ -5,9 +5,9 @@ export let commands: any
 export let messageUtil: any
 
 getModules(withProps('sendBotMessage'), exports => {
-	messageUtil = exports
+    messageUtil = exports
 })
 
 getModules(withProps('getBuiltInCommands'), exports => {
-	commands = exports
+    commands = exports
 })

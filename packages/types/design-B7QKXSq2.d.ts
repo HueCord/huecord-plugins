@@ -43,5 +43,4 @@ interface Design {
   TextField: DiscordModules.Components.TextField;
   TextInput: DiscordModules.Components.TextInput;
 }
-//#endregion
 export { design_d_exports as i, FormRadio as n, FormSwitch as r, Design as t };

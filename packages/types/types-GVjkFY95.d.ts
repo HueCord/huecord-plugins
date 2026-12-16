@@ -119,8 +119,6 @@ declare const pDecoratorsInit: PluginApiDecoratorStore<'Init'>;
 declare const pDecoratorsStart: PluginApiDecoratorStore<'Start'>;
 declare function addPluginApiDecorator(store: PluginApiDecoratorStore<any>, plugin: AnyPlugin, decorator: PluginApiDecorator<any, any>): void;
 declare function decoratePluginApi(store: PluginApiDecoratorStore<any>, plugin: AnyPlugin, meta: InternalPluginMeta): void;
-//#endregion
-//#region lib/plugins/src/_internal/manifest.d.ts
 declare const ApiDependencyId = "huecord.api";
 declare const DiscordDependencyId = "discord";
 declare function isReservedDependency(id: string): boolean;
@@ -245,8 +243,6 @@ declare function resolveAssetOverride(asset: Asset): {
   height: number | undefined;
   scale: number;
 } | undefined;
-//#endregion
-//#region lib/hidden/src/types.d.ts
 interface HiddenApi {
   assets: HiddenApiAssets;
   components: typeof _internal_d_exports$6;
@@ -294,5 +290,4 @@ declare module '@huecord/plugins/types' {
     hidden?: HiddenApi;
   }
 }
-//#endregion
 export { HiddenApiModulesMetro as a, HiddenApiModules as i, HiddenApiAssets as n, HiddenApiPlugins as o, HiddenApiDiscord as r, HiddenApiReact as s, HiddenApi as t };

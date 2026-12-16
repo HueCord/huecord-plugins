@@ -1,4 +1,3 @@
-//#region lib/patcher/src/types.d.ts
 type FiniteDomain<Key extends PropertyKey> = unknown extends (Key extends unknown ? object extends Record<Key, unknown> ? unknown : never : never) ? never : Key;
 type UnknownFunction = Callable | AbstractNewable;
 type Callable<This = never, Args extends readonly unknown[] = never, Return = unknown> = (this: This, ...args: Args) => Return;
@@ -27,5 +26,4 @@ declare enum HookPriority {
 interface HookOptions {
   priority?: number;
 }
-//#endregion
 export { OverloadUnionNewableInner as _, ConcreteNewable as a, UnpatchFunction as b, HookPriority as c, OverloadUnion as d, OverloadUnionCallable as f, OverloadUnionNewable as g, OverloadUnionCallableNewableInner as h, Callable as i, InsteadHook as l, OverloadUnionCallableNewable as m, AfterHook as n, FiniteDomain as o, OverloadUnionCallableInner as p, BeforeHook as r, HookOptions as s, AbstractNewable as t, OmitOverloads as u, UnionToIntersection as v, UnknownFunction as y };

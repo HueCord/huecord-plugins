@@ -5,29 +5,29 @@ import * as types from './types'
 import Settings from './ui/Settings'
 
 const commandsLib = {
-	types,
-	modules,
-	commands,
+    types,
+    modules,
+    commands,
 }
 
 export default plugin({
-	start({ decorate }) {
-		patchCommands()
+    start({ decorate }) {
+        patchCommands()
 
-		decorate(plugin => {
-			plugin.api.commands = commandsLib
-		})
-	},
-	stop() {
-		unpatchCommands()
-	},
-	SettingsComponent: Settings,
+        decorate(plugin => {
+            plugin.api.commands = commandsLib
+        })
+    },
+    stop() {
+        unpatchCommands()
+    },
+    SettingsComponent: Settings,
 })
 
 export type CommandsLibApi = typeof commandsLib
 
 declare module '@huecord/plugins/types' {
-	interface PluginApi {
-		commands: CommandsLibApi
-	}
+    interface PluginApi {
+        commands: CommandsLibApi
+    }
 }

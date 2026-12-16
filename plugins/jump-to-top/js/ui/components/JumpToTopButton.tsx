@@ -4,18 +4,18 @@ import { jumpToTop } from '../../utils'
 import type { DiscordModules } from '@huecord/discord/types'
 
 type JumpToTopButtonProps = {
-	JumpToPresentIconButton: React.ReactElement<DiscordModules.Components.IconButtonProps>
-	channelId: string
-	isDifferentChannel: boolean
+    JumpToPresentIconButton: React.ReactElement<DiscordModules.Components.IconButtonProps>
+    channelId: string
+    isDifferentChannel: boolean
 }
 
 export function JumpToTopButton({
-	JumpToPresentIconButton,
-	channelId,
-	isDifferentChannel,
+    JumpToPresentIconButton,
+    channelId,
+    isDifferentChannel,
 }: JumpToTopButtonProps) {
-	return React.cloneElement(JumpToPresentIconButton, {
-		icon: Icons.ArrowLargeUpIcon,
-		onPress: () => jumpToTop({ isDifferentChannel, channelId }),
-	})
+    return React.cloneElement(JumpToPresentIconButton, {
+        icon: Icons.ArrowLargeUpIcon,
+        onPress: () => jumpToTop({ isDifferentChannel, channelId }),
+    })
 }

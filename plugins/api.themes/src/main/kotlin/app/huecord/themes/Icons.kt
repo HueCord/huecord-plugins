@@ -5,29 +5,21 @@ import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
-import de.robv.android.xposed.XC_MethodHook
 import app.huecord.Logger
 import app.huecord.xposed.api.DexFinder
+import de.robv.android.xposed.XC_MethodHook
 import org.luckypray.dexkit.wrap.DexMethod
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
-/** Normalizes a drawable name like `ResourceDrawableIdHelper` does. */
 internal fun normalizeDrawableName(name: String): String = name.lowercase(Locale.ROOT).replace('-', '_')
 
-/**
- * Drawable resource name of a React Native image source, or `null` when it isn't one.
- *
- * Release builds resolve a packager asset to either a bare resource name (bundle in APK assets),
- * or a `file://.../drawable-<dpi>/<name>.<ext>` path (bundle on the file system).
- */
 internal fun drawableNameOfSource(source: String): String? {
     if (source.isEmpty()) return null
 
     val scheme = source.substringBefore("://", "")
     if (scheme.isEmpty()) {
-        // Other schemeless forms (data:, res:) are never resource names.
         if (':' in source) return null
         return normalizeDrawableName(source)
     }
@@ -41,11 +33,9 @@ internal fun drawableNameOfSource(source: String): String? {
     return normalizeDrawableName(segments.last().substringBeforeLast('.'))
 }
 
-/** Icon pack applied to native image loading. JS applies the same pack through asset overrides. */
 internal class IconOverrides(drawables: Map<String, String>) {
     private val files = drawables.mapKeys { normalizeDrawableName(it.key) }
 
-    // Source to override path, "" for no override. ImageSource.getUri runs in equals and hashCode.
     private val resolved = ConcurrentHashMap<String, String>()
 
     fun fileFor(source: String): File? {
@@ -59,11 +49,11 @@ internal class IconOverrides(drawables: Map<String, String>) {
     fun isEmpty() = files.isEmpty()
 }
 
-/**
- * Hooks React Native's image source resolution (`ImageSource`, which resolves its URI on construction) and
- * drawable lookup (`ResourceDrawableIdHelper.getResourceDrawable`).
- */
-internal fun hookImageSources(dexFinder: DexFinder, overrides: () -> IconOverrides?, log: Logger): List<XC_MethodHook.Unhook> {
+internal fun hookImageSources(
+    dexFinder: DexFinder,
+    overrides: () -> IconOverrides?,
+    log: Logger,
+): List<XC_MethodHook.Unhook> {
     val unhooks = mutableListOf<XC_MethodHook.Unhook>()
 
     val getResourceDrawable = runCatching {
@@ -71,10 +61,16 @@ internal fun hookImageSources(dexFinder: DexFinder, overrides: () -> IconOverrid
             matcher {
                 paramTypes(Context::class.java.name, String::class.java.name)
                 returnType(Drawable::class.java.name)
-                addInvoke($$"Landroid/content/res/Resources;->getDrawable(ILandroid/content/res/Resources$Theme;)Landroid/graphics/drawable/Drawable;")
+                addInvoke(
+                    $$"Landroid/content/res/Resources;->getDrawable(ILandroid/content/res/Resources$Theme;)Landroid/graphics/drawable/Drawable;",
+                )
             }
         } ?: error("not found")
-    }.onFailure { log.w("ResourceDrawableIdHelper.getResourceDrawable not found, native icon overrides won't apply: ${it.message}") }
+    }.onFailure {
+        log.w(
+            "ResourceDrawableIdHelper.getResourceDrawable not found, native icon overrides won't apply: ${it.message}",
+        )
+    }
         .getOrNull() ?: return unhooks
 
     unhooks += getResourceDrawable.hookBefore {
@@ -107,7 +103,6 @@ internal fun hookImageSources(dexFinder: DexFinder, overrides: () -> IconOverrid
         val source = imageSource.declaredFields.single { it.type == String::class.java }.apply { isAccessible = true }
         val uri = imageSource.declaredFields.single { it.type == Uri::class.java }.apply { isAccessible = true }
 
-        // The others delegate to it
         unhooks += imageSource.declaredConstructors.maxBy { it.parameterCount }.hookAfter {
             val icons = overrides() ?: return@hookAfter
             val name = source.get(thisObject) as? String ?: return@hookAfter
@@ -117,4 +112,3 @@ internal fun hookImageSources(dexFinder: DexFinder, overrides: () -> IconOverrid
 
     return unhooks
 }
-

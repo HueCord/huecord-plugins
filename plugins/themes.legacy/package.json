@@ -1,6 +1,6 @@
 {
-	"name": "@huecord/legacy-themes",
-	"devDependencies": {
-		"@huecord/themes-api": "workspace:*"
-	}
+  "name": "@huecord/legacy-themes",
+  "devDependencies": {
+    "@huecord/themes-api": "workspace:*"
+  }
 }

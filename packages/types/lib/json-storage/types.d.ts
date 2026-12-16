@@ -1,6 +1,5 @@
 import { a as AnyObject } from "../../types-CQfx9DeO.js";
 import { JsonStorage, JsonStorageOptions } from "../json-storage.js";
-//#region lib/json-storage/src/types.d.ts
 declare module '@huecord/plugins/types' {
   interface UnscopedPreInitPluginApi {
     jsonStorage: typeof import('#lib/json-storage');

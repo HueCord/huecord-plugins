@@ -3,15 +3,15 @@ import { RouteNames, Setting } from '../constants'
 import type { SettingsItem } from '@huecord/discord/modules/settings'
 
 const HueCordDeveloperSetting: SettingsItem = {
-	parent: null,
-	type: 'route',
-	IconComponent: () => <TableRowAssetIcon name="WrenchIcon" />,
-	useTitle: () => 'Developer',
-	screen: {
-		route: RouteNames[Setting.HueCordDeveloper],
-		getComponent: () =>
-			require('../screens/HueCordDeveloperSettingScreen').default,
-	},
+    parent: null,
+    type: 'route',
+    IconComponent: () => <TableRowAssetIcon name="WrenchIcon" />,
+    useTitle: () => 'Developer',
+    screen: {
+        route: RouteNames[Setting.HueCordDeveloper],
+        getComponent: () =>
+            require('../screens/HueCordDeveloperSettingScreen').default,
+    },
 }
 
 export default HueCordDeveloperSetting

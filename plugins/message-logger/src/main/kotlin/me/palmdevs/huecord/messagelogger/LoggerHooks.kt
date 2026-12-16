@@ -9,9 +9,9 @@ import android.text.SpannableStringBuilder
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import app.huecord.xposed.api.DexFinder
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
-import app.huecord.xposed.api.DexFinder
 import org.json.JSONArray
 import org.luckypray.dexkit.wrap.DexMethod
 import java.lang.reflect.Field
@@ -30,7 +30,6 @@ private const val GREYED_ALPHA = 0.5f
 internal class LoggerHooks(dexFinder: DexFinder) {
     private val dimmed = ConcurrentHashMap.newKeySet<String>()
 
-    // Main thread only. Views showing an attachment, or a message's avatar
     private val bound = WeakHashMap<View, String>()
     private val greyed = Collections.newSetFromMap(WeakHashMap<View, Boolean>())
     private var viewIds: ViewIds? = null
@@ -54,7 +53,6 @@ internal class LoggerHooks(dexFinder: DexFinder) {
     private val unhooks: List<XC_MethodHook.Unhook>
 
     init {
-        // Message content is set with this after Discord appends its edited label
         val setDraweeSpanStringBuilder = dexFinder.classLoader.loadClass(DRAWEE_SPAN_TEXT_VIEW).declaredMethods
             .single { it.name == "setDraweeSpanStringBuilder" }
 
@@ -64,14 +62,14 @@ internal class LoggerHooks(dexFinder: DexFinder) {
             }
         } ?: error("Attachment not found")
 
-        // Returns the accessory showing an attachment, the class all attachment accessories extend
         accessoryClass = dexFinder.findMethod {
             matcher {
                 paramTypes(attachmentClass.name, MESSAGE, "int", "int", "int", "java.lang.Boolean")
             }
         }?.returnType ?: error("Attachment accessory factory not found")
 
-        attachmentOf = accessoryClass.declaredMethods.single { it.parameterCount == 0 && it.returnType == attachmentClass }
+        attachmentOf =
+            accessoryClass.declaredMethods.single { it.parameterCount == 0 && it.returnType == attachmentClass }
         val uploadOverlay = accessoryClass.declaredMethods.single {
             it.parameterTypes.singleOrNull()?.name == "kotlin.jvm.functions.Function2"
         }
@@ -89,7 +87,6 @@ internal class LoggerHooks(dexFinder: DexFinder) {
             .first { it.type == View::class.java && !Modifier.isStatic(it.modifiers) }
             .apply { isAccessible = true }
 
-        // Attachments in a grid have an adapter of their own
         val bindGridAttachment = dexFinder.findMethod {
             matcher {
                 paramTypes(viewHolderClass.name, "int")
@@ -122,7 +119,6 @@ internal class LoggerHooks(dexFinder: DexFinder) {
         val ids = (0 until array.length()).map(array::getString).toSet()
         if (dim) dimmed.addAll(ids) else dimmed.removeAll(ids)
 
-        // Attachments that didn't change aren't bound again
         mainHandler.post {
             for ((view, id) in bound) if (id in ids) view.setGreyed(dim)
         }
@@ -141,7 +137,6 @@ internal class LoggerHooks(dexFinder: DexFinder) {
     }
 
     private fun attachmentBinder(onBindViewHolder: Method): (XC_MethodHook.MethodHookParam) -> Unit {
-        // Adapters keep their items in their only list
         val items = onBindViewHolder.declaringClass.declaredFields
             .single { List::class.java.isAssignableFrom(it.type) && !Modifier.isStatic(it.modifiers) }
             .apply { isAccessible = true }
@@ -169,12 +164,12 @@ internal class LoggerHooks(dexFinder: DexFinder) {
             avatar.setGreyed(id in dimmed)
         }
 
-        // Discord colors guild tags with the theme on every bind, so only deleted ones need it
         if (id !in dimmed) return
         val color = textColorField.get(message) as? Int? ?: return
         val header = view.childWithId(ids.header) ?: return
-        for (chiplet in ids.chiplets)
+        for (chiplet in ids.chiplets) {
             header.findViewById<View>(chiplet)?.findViewById<TextView>(ids.tag)?.setTextColor(color)
+        }
     }
 
     private class ViewIds(view: View) {
@@ -192,7 +187,6 @@ internal class LoggerHooks(dexFinder: DexFinder) {
         }
     }
 
-    // toString the data class so we can get the fields
     private fun attachmentId(attachment: Any): String? {
         val field = attachmentIdField ?: run {
             val id = attachment.toString().substringAfter("Attachment(id=").substringBefore(", ")
@@ -210,14 +204,16 @@ internal class LoggerHooks(dexFinder: DexFinder) {
 @Suppress("DiscouragedApi")
 private fun View.idOf(name: String) = resources.getIdentifier(name, "id", context.packageName)
 
-// Not findViewById, as nested messages (such as replies) have views with the same IDs
 private fun ViewGroup.childWithId(id: Int): View? =
     (0 until childCount).asSequence().map(::getChildAt).firstOrNull { it.id == id }
 
 private inline fun Method.hook(
     crossinline before: (XC_MethodHook.MethodHookParam) -> Unit = {},
     crossinline after: (XC_MethodHook.MethodHookParam) -> Unit = {},
-): XC_MethodHook.Unhook = XposedBridge.hookMethod(this, object : XC_MethodHook() {
-    override fun beforeHookedMethod(param: MethodHookParam) = before(param)
-    override fun afterHookedMethod(param: MethodHookParam) = after(param)
-})
+): XC_MethodHook.Unhook = XposedBridge.hookMethod(
+    this,
+    object : XC_MethodHook() {
+        override fun beforeHookedMethod(param: MethodHookParam) = before(param)
+        override fun afterHookedMethod(param: MethodHookParam) = after(param)
+    },
+)

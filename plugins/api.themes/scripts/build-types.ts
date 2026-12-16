@@ -10,17 +10,17 @@ const manifest = JSON.parse(await readFile(join(root, 'manifest.json'), 'utf8'))
 await rm(out, { recursive: true, force: true })
 
 execFileSync(
-	'tsc',
-	[
-		join(root, 'js/types.ts'),
-		'--ignoreConfig',
-		'--declaration',
-		'--emitDeclarationOnly',
-		'--skipLibCheck',
-		'--outDir',
-		out,
-	],
-	{ stdio: 'inherit' },
+    'tsc',
+    [
+        join(root, 'js/types.ts'),
+        '--ignoreConfig',
+        '--declaration',
+        '--emitDeclarationOnly',
+        '--skipLibCheck',
+        '--outDir',
+        out,
+    ],
+    { stdio: 'inherit' },
 )
 
 await cp(join(root, 'types-package'), out, { recursive: true })
@@ -28,23 +28,24 @@ await cp(join(root, 'js/api.d.ts'), join(out, 'api.d.ts'))
 await cp(join(root, '../../LICENSE'), join(out, 'LICENSE'))
 
 await writeFile(
-	join(out, 'package.json'),
-	`${JSON.stringify(
-		{
-			name: '@huecord/themes-api',
-			version: manifest.version,
-			description: manifest.description,
-			license: 'GPL-3.0',
-			types: './api.d.ts',
-			exports: {
-				'.': { types: './api.d.ts' },
-				'./types': { types: './types.d.ts' },
-			},
-			peerDependencies: {
-				'@huecord/types': 'git+https://github.com/HueCord/huecord-types.git',
-			},
-		},
-		null,
-		'\t',
-	)}\n`,
+    join(out, 'package.json'),
+    `${JSON.stringify(
+        {
+            name: '@huecord/themes-api',
+            version: manifest.version,
+            description: manifest.description,
+            license: 'GPL-3.0',
+            types: './api.d.ts',
+            exports: {
+                '.': { types: './api.d.ts' },
+                './types': { types: './types.d.ts' },
+            },
+            peerDependencies: {
+                '@huecord/types':
+                    'git+https://github.com/HueCord/huecord-types.git',
+            },
+        },
+        null,
+        '\t',
+    )}\n`,
 )

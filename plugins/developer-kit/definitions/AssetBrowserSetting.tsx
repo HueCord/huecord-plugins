@@ -3,14 +3,15 @@ import { RouteNames, Setting } from '../constants'
 import type { SettingsItem } from '@huecord/discord/modules/settings'
 
 const AssetBrowserSetting: SettingsItem = {
-	parent: Setting.HueCordDeveloper,
-	type: 'route',
-	IconComponent: () => <TableRowAssetIcon name="ImageIcon" />,
-	useTitle: () => 'Asset Browser',
-	screen: {
-		route: RouteNames[Setting.AssetBrowser],
-		getComponent: () => require('../screens/AssetBrowserSettingScreen').default,
-	},
+    parent: Setting.HueCordDeveloper,
+    type: 'route',
+    IconComponent: () => <TableRowAssetIcon name="ImageIcon" />,
+    useTitle: () => 'Asset Browser',
+    screen: {
+        route: RouteNames[Setting.AssetBrowser],
+        getComponent: () =>
+            require('../screens/AssetBrowserSettingScreen').default,
+    },
 }
 
 export default AssetBrowserSetting

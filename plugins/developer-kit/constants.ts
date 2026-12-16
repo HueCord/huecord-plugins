@@ -1,26 +1,22 @@
 export const Setting = {
-	// MAIN SETTINGS
+    HueCordDeveloper: 'HueCordDeveloper',
 
-	HueCordDeveloper: 'HueCordDeveloper',
+    DTAutoConnect: 'DTAutoConnect',
+    DTConnect: 'DTConnect',
+    DTDisconnect: 'DTDisconnect',
 
-	// SUBSETTINGS
+    RDTAutoConnect: 'RDTAutoConnect',
+    RDTConnect: 'RDTConnect',
+    RDTDisconnect: 'RDTDisconnect',
 
-	DTAutoConnect: 'DTAutoConnect',
-	DTConnect: 'DTConnect',
-	DTDisconnect: 'DTDisconnect',
-
-	RDTAutoConnect: 'RDTAutoConnect',
-	RDTConnect: 'RDTConnect',
-	RDTDisconnect: 'RDTDisconnect',
-
-	EvalJS: 'EvalJS',
-	AssetBrowser: 'AssetBrowser',
-	TestErrorBoundary: 'TestErrorBoundary',
+    EvalJS: 'EvalJS',
+    AssetBrowser: 'AssetBrowser',
+    TestErrorBoundary: 'TestErrorBoundary',
 } as const
 
 export const RouteNames = {
-	[Setting.HueCordDeveloper]: 'HueCord Developer',
-	[Setting.AssetBrowser]: 'Asset Browser',
-	[Setting.EvalJS]: 'Evaluate JavaScript',
-	[Setting.TestErrorBoundary]: 'Test ErrorBoundary',
+    [Setting.HueCordDeveloper]: 'HueCord Developer',
+    [Setting.AssetBrowser]: 'Asset Browser',
+    [Setting.EvalJS]: 'Evaluate JavaScript',
+    [Setting.TestErrorBoundary]: 'Test ErrorBoundary',
 } as const

@@ -2,23 +2,13 @@
 
 package me.palmdevs.huecord.shikicodeblocks
 
-import de.robv.android.xposed.XC_MethodHook
 import app.huecord.bridge.asDelegate
 import app.huecord.plugins.plugin
 import app.huecord.xposed.api.registerNativeMethod
+import de.robv.android.xposed.XC_MethodHook
 
-/**
- * Blocks stored for nodes yet to be created. JS sends the blocks of every row update, and rendered nodes
- * keep their own highlight (see [hookCodeStyle]), so this only has to outlive one update.
- */
 private const val CACHE_CAPACITY = 512
 
-/**
- * Renders code blocks with the highlights JS computed with Shiki.
- *
- * JS tokenizes code blocks in the rows it sends to the native chat list and stores the result here,
- * to let native use them when rows are rendered.
- */
 @Suppress("UNUSED")
 val shikiCodeblocks = plugin {
     val cache = HighlightCache(CACHE_CAPACITY)
@@ -56,7 +46,6 @@ val shikiCodeblocks = plugin {
     stop {
         for (unhook in unhooks) unhook.unhook()
         unhooks = emptyList()
-        // Blocks already rendered keep their spans
         taps?.enabled = false
         taps = null
         cache.clear()

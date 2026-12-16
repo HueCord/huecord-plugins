@@ -4,17 +4,17 @@ import TestErrorBoundarySettingScreen from '../screens/TestErrorBoundarySettingS
 import type { SettingsItem } from '@huecord/discord/modules/settings'
 
 const TestErrorBoundarySetting: SettingsItem = {
-	parent: Setting.HueCordDeveloper,
-	type: 'route',
-	variant: 'danger',
-	IconComponent: () => (
-		<TableRowAssetIcon name="ScreenXIcon" variant="danger" />
-	),
-	useTitle: () => 'Test ErrorBoundary',
-	screen: {
-		route: RouteNames[Setting.TestErrorBoundary],
-		getComponent: () => TestErrorBoundarySettingScreen,
-	},
+    parent: Setting.HueCordDeveloper,
+    type: 'route',
+    variant: 'danger',
+    IconComponent: () => (
+        <TableRowAssetIcon name="ScreenXIcon" variant="danger" />
+    ),
+    useTitle: () => 'Test ErrorBoundary',
+    screen: {
+        route: RouteNames[Setting.TestErrorBoundary],
+        getComponent: () => TestErrorBoundarySettingScreen,
+    },
 }
 
 export default TestErrorBoundarySetting

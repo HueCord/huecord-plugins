@@ -11,36 +11,28 @@ import android.graphics.fonts.Font
 import android.graphics.fonts.FontFamily
 import android.os.Build
 import android.os.ParcelFileDescriptor
-import de.robv.android.xposed.XC_MethodHook
 import app.huecord.Logger
+import de.robv.android.xposed.XC_MethodHook
 import java.io.File
 import java.io.FileInputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.ZipFile
 
-/** Emoji drawn from a font are this many pixels square. Discord's images are 72. */
 private const val FONT_EMOJI_SIZE = 128
 
-/** Asset name prefix of Discord's (Twemoji) Unicode emoji images, eg. `emoji-1f469-200d-2764-fe0f-200d-1f469.png`. */
 private const val EMOJI_ASSET_PREFIX = "emoji-"
 private const val EMOJI_ASSET_SUFFIX = ".png"
 
-/** Font value that draws with the device's own emoji font. */
 internal const val SYSTEM_EMOJI_FONT = "system"
 
 private val CODEPOINTS = Regex("[0-9a-f]+(-[0-9a-f]+)*")
 
-/** Codepoints (lowercase hex, `-` separated) of an emoji asset name, or `null` when it isn't one. */
 internal fun emojiCodepointsOf(assetName: String): String? {
     if (!assetName.startsWith(EMOJI_ASSET_PREFIX) || !assetName.endsWith(EMOJI_ASSET_SUFFIX)) return null
     val codepoints = assetName.substring(EMOJI_ASSET_PREFIX.length, assetName.length - EMOJI_ASSET_SUFFIX.length)
     return codepoints.takeIf { CODEPOINTS.matches(it) }
 }
 
-/**
- * Image names to look for in a pack, for [codepoints] Discord asked for.
- * Packs disagree on keeping variation selectors (`fe0f`), so the name without them is tried second.
- */
 internal fun emojiImageNamesOf(codepoints: String): List<String> {
     val withoutVariation = codepoints.split('-').filter { it != "fe0f" }.joinToString("-")
     return listOf(codepoints, withoutVariation).distinct()
@@ -48,16 +40,10 @@ internal fun emojiImageNamesOf(codepoints: String): List<String> {
         .map { "$EMOJI_ASSET_PREFIX$it$EMOJI_ASSET_SUFFIX" }
 }
 
-/** The emoji text of [codepoints], or `null` when one isn't a valid code point. */
 internal fun emojiTextOf(codepoints: String): String? = runCatching {
     buildString { for (hex in codepoints.split('-')) appendCodePoint(hex.toInt(16)) }
 }.getOrNull()
 
-/**
- * Emoji pack applied to Discord's Unicode emoji images.
- *
- * Looks in [images] first, then draws with [font] into [cacheDir]. Emoji neither covers keep Discord's image.
- */
 internal class EmojiOverrides(
     private val images: File?,
     font: String?,
@@ -66,7 +52,6 @@ internal class EmojiOverrides(
 ) {
     private val paint: Paint? = font?.let(::paintOf)
 
-    // Asset name to override path, "" for no override
     private val resolved = ConcurrentHashMap<String, String>()
 
     fun fileFor(assetName: String): File? {
@@ -88,14 +73,12 @@ internal class EmojiOverrides(
         if (file.isFile) return file
 
         val text = emojiTextOf(codepoints) ?: return null
-        // Leaves emoji the font lacks to Discord, instead of drawing a missing glyph box
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !paint.hasGlyph(text)) return null
 
         return runCatching {
             val bitmap = drawEmoji(text, paint, FONT_EMOJI_SIZE) ?: return null
             try {
                 cacheDir.mkdirs()
-                // Fresco reads on several threads, so a file is only ever seen complete
                 val temp = File.createTempFile("emoji-", ".tmp", cacheDir)
                 temp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                 if (!temp.renameTo(file)) temp.delete()
@@ -114,7 +97,6 @@ internal class EmojiOverrides(
         }
     }
 
-    /** Only the font itself on API 29+, so glyphs it lacks aren't drawn with the system font. */
     private fun typefaceOf(file: File): Typeface? {
         if (!file.isFile) {
             log.w("Missing emoji font file: ${file.path}")
@@ -122,17 +104,15 @@ internal class EmojiOverrides(
         }
 
         return runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 Typeface.CustomFallbackBuilder(FontFamily.Builder(Font.Builder(file).build()).build()).build()
-            else Typeface.createFromFile(file)
+            } else {
+                Typeface.createFromFile(file)
+            }
         }.onFailure { log.e("Failed to load emoji font ${file.path}", it) }.getOrNull()
     }
 }
 
-/**
- * Discord's emoji images, copied out of its APK into [dir].
- * Read from the APK rather than its assets, which an emoji pack may be hooking.
- */
 internal class DiscordEmoji(private val apk: String, private val dir: File, private val log: Logger) {
     fun fileFor(assetName: String): File? {
         emojiCodepointsOf(assetName) ?: return null
@@ -152,7 +132,6 @@ internal class DiscordEmoji(private val apk: String, private val dir: File, priv
     }
 }
 
-/** Draws [text] centered in a [size] pixel square, scaled down to fit. */
 private fun drawEmoji(text: String, paint: Paint, size: Int): Bitmap? {
     val ink = Rect()
     paint.getTextBounds(text, 0, text.length, ink)
@@ -172,10 +151,6 @@ private fun drawEmoji(text: String, paint: Paint, size: Int): Bitmap? {
     return bitmap
 }
 
-/**
- * Hooks `AssetManager.open(String, int)` and `openFd(String)`, which Fresco's local asset fetcher reads
- * `asset:///emoji-*.png` images through. Covers native and React Native images alike.
- */
 internal fun hookEmojiAssets(overrides: () -> EmojiOverrides?, log: Logger): List<XC_MethodHook.Unhook> {
     val unhooks = mutableListOf<XC_MethodHook.Unhook>()
 

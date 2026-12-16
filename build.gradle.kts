@@ -1,13 +1,13 @@
 import com.android.build.api.dsl.LibraryExtension
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import groovy.json.JsonSlurper
+import org.gradle.process.ExecOperations
+import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 import java.io.File
 import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.util.concurrent.Callable
 import javax.inject.Inject
-import org.gradle.process.ExecOperations
-import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 plugins {
     alias(libs.plugins.android.library) apply false
@@ -22,7 +22,6 @@ val xposedApiDep = libs.xposed.api.get().toString()
 val coroutinesDep = libs.kotlinx.coroutines.android.get().toString()
 val androidLibraryPluginId = libs.plugins.android.library.get().pluginId
 
-// Gradle 9 removed Project.exec from task actions
 interface ExecOpsProvider {
     @get:Inject val execOps: ExecOperations
 }
@@ -40,13 +39,7 @@ tasks.register<Delete>("clean") {
     delete(layout.buildDirectory)
 }
 
-// `./gradlew clean packageAllPlugins` also runs every `:plugins:<name>:clean`,
-// which would delete freshly built artifacts mid-build; the tasks below `mustRunAfter` these.
 val cleanTasks = Callable { rootProject.allprojects.mapNotNull { it.tasks.findByName("clean") } }
-
-// ---------------------------------------------------------------------------------------------
-// Plugins declared under plugins/<name>/manifest.json and themes/<name>/manifest.json
-// ---------------------------------------------------------------------------------------------
 
 @Suppress("UNCHECKED_CAST")
 fun parseJson(file: File) = JsonSlurper().parse(file) as Map<String, Any?>
@@ -56,13 +49,7 @@ fun Map<String, Any?>.obj(key: String) = this[key] as? Map<String, Any?>
 
 fun Map<String, Any?>.str(key: String) = this[key] as? String
 
-data class PluginDef(
-    val dir: File,
-    val id: String,
-    val version: String,
-    val jarName: String?,
-    val scriptName: String?,
-)
+data class PluginDef(val dir: File, val id: String, val version: String, val jarName: String?, val scriptName: String?)
 
 val pluginRoots = listOf("plugins", "themes")
 
@@ -77,12 +64,6 @@ val pluginDefs = pluginRoots.flatMap { file(it).listFiles().orEmpty().sortedBy(F
         PluginDef(dir, id, version, dist.obj("android")?.str("path"), dist.str("script"))
     }
 
-// ---------------------------------------------------------------------------------------------
-// JS toolchain discovery
-// ---------------------------------------------------------------------------------------------
-
-// Gradle's exec runs with a minimal, non-login PATH that usually omits user-level install dirs,
-// so the well-known locations are probed explicitly.
 data class JsTool(val kind: String, val exe: File) {
     val installCommand: List<String>
         get() = when (kind) {
@@ -94,23 +75,24 @@ data class JsTool(val kind: String, val exe: File) {
 
     fun buildCommand(args: List<String>): List<String> = when (kind) {
         "npm" -> listOf(exe.absolutePath, "run", "build", "--") + args
-        "bun" -> listOf(exe.absolutePath, "--bun", "run", "build") + args
-        // Deno creates no node_modules/.bin shims, preventing `deno task build` from resolving the CLI.
-        // Run its bin file directly.
-            "deno" -> listOf(
-                exe.absolutePath, "run", "-A",
-                "node_modules/@huecord/plugin-cli/bin/huecord-plugin.js", "build",
-        ) + args
-            else -> error("Unknown JS tool: $kind")
-        }
 
-    // Put the tool's own dir on PATH so nested calls (npm -> node, script -> bin shims) resolve.
+        "bun" -> listOf(exe.absolutePath, "--bun", "run", "build") + args
+
+        "deno" -> listOf(
+            exe.absolutePath,
+            "run",
+            "-A",
+            "node_modules/@huecord/plugin-cli/bin/huecord-plugin.js",
+            "build",
+        ) + args
+
+        else -> error("Unknown JS tool: $kind")
+    }
+
     val path: String
         get() = exe.parentFile.absolutePath + File.pathSeparator + System.getenv("PATH").orEmpty()
 }
 
-// Fail instead of skip to avoid recording an empty run as up to date,
-// preventing packaging ZIPs with missing or stale bundles.
 fun requireJsTool(): JsTool = findJsTool() ?: throw GradleException(
     "No JS toolchain found (bun, npm, deno). Install Node >= 22.18, Bun or Deno 2, " +
         "or pass -PjsTool=/-PjsToolPath=. If a sandboxed IDE (Flatpak) or container started the " +
@@ -131,7 +113,7 @@ fun findJsTool(): JsTool? {
         System.getenv("HOME")?.let(::add)
         System.getProperty("user.name")?.let { user ->
             add("/home/$user")
-            add("/var/home/$user") // atomic/ostree distros: /home -> /var/home
+            add("/var/home/$user")
         }
     }
     val pathDirs = System.getenv("PATH").orEmpty().split(File.pathSeparator).filter(String::isNotEmpty)
@@ -141,12 +123,13 @@ fun findJsTool(): JsTool? {
         pathDirs.forEach { dir -> names.forEach { add(File(dir, it)) } }
         when (kind) {
             "bun" -> homes.forEach { home -> names.forEach { add(File(home, ".bun/bin/$it")) } }
-            // nvm keeps npm next to node, under versions/node/<ver>/bin.
+
             "npm" -> homes.forEach { home ->
                 File(home, ".nvm/versions/node").listFiles()
                     ?.sortedDescending()
                     ?.forEach { add(File(it, "bin/npm")) }
             }
+
             "deno" -> homes.forEach { home -> names.forEach { add(File(home, ".deno/bin/$it")) } }
         }
         add(File("/usr/local/bin/$kind"))
@@ -159,13 +142,7 @@ fun findJsTool(): JsTool? {
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// Native plugin modules (:plugins:<name>, :themes:<name>) are configured entirely from here,
-// so a native plugin needs nothing but a src/main folder and a manifest.json.
-// ---------------------------------------------------------------------------------------------
-
 configure(subprojects.filter { project -> pluginRoots.any { project.path.startsWith(":$it:") } }) {
-    // AGP 9 has built-in Kotlin support, so org.jetbrains.kotlin.android isn't applied.
     pluginManager.apply(androidLibraryPluginId)
 
     extensions.configure<LibraryExtension> {
@@ -185,14 +162,11 @@ configure(subprojects.filter { project -> pluginRoots.any { project.path.startsW
         jvmToolchain(javaVer.toInt())
     }
 
-    // AGP's lint tasks require the module's build.gradle as an input, which these script-less modules don't have.
-    // There is nothing to lint here anyway.
     tasks.configureEach {
         if (name.contains("Lint") || name.startsWith("lint")) enabled = false
     }
 
     dependencies {
-        // Provided at runtime by the host, so never bundled
         add("compileOnly", huecordApiDep)
         add("compileOnly", xposedApiDep)
         add("compileOnly", coroutinesDep)
@@ -208,16 +182,13 @@ configure(subprojects.filter { project -> pluginRoots.any { project.path.startsW
         dependsOn("compileReleaseKotlin", "compileReleaseJavaWithJavac")
         mustRunAfter(cleanTasks)
 
-        // Only this module's own classes are DEXed. Dependencies compileOnly.
         val classDirs = files(
-            // AGP 9 built-in Kotlin output, then the pre-AGP 9 location
             layout.buildDirectory.dir("intermediates/built_in_kotlinc/release/compileReleaseKotlin/classes"),
             layout.buildDirectory.dir("tmp/kotlin-classes/release"),
             layout.buildDirectory.dir("intermediates/javac/release/classes"),
         )
         inputs.files(classDirs).withPropertyName("classDirs").optional()
 
-        // Java resources are packaged as-is, so the plugin can read them through its class loader.
         val resources = fileTree("src/main/resources")
         inputs.files(resources).withPropertyName("resources").optional()
 
@@ -233,7 +204,6 @@ configure(subprojects.filter { project -> pluginRoots.any { project.path.startsW
             if (classFiles.isEmpty()) error("No compiled classes found to dex in $path.")
 
             val sdkDir = sdkDirProvider.get().asFile
-            // Use newest d8 as the AGP-default build-tools could ship one too old for class files from a newer toolchain
             val d8 = File(sdkDir, "build-tools").listFiles()
                 ?.sortedByDescending(File::getName)
                 ?.map { File(it, d8Name) }
@@ -251,9 +221,12 @@ configure(subprojects.filter { project -> pluginRoots.any { project.path.startsW
             execOps.exec {
                 commandLine(
                     d8.absolutePath,
-                    "--min-api", minSdkVer,
-                    "--lib", androidJar.absolutePath,
-                    "--output", out.absolutePath,
+                    "--min-api",
+                    minSdkVer,
+                    "--lib",
+                    androidJar.absolutePath,
+                    "--output",
+                    out.absolutePath,
                     "@${inputs.absolutePath}",
                 )
             }
@@ -262,8 +235,11 @@ configure(subprojects.filter { project -> pluginRoots.any { project.path.startsW
                 FileSystems.newFileSystem(out.toPath()).use { jar ->
                     resources.visit {
                         val target = jar.getPath(relativePath.pathString)
-                        if (isDirectory) Files.createDirectories(target)
-                        else Files.copy(file.toPath(), target)
+                        if (isDirectory) {
+                            Files.createDirectories(target)
+                        } else {
+                            Files.copy(file.toPath(), target)
+                        }
                     }
                 }
             }
@@ -273,14 +249,14 @@ configure(subprojects.filter { project -> pluginRoots.any { project.path.startsW
     }
 }
 
-// ---------------------------------------------------------------------------------------------
-// JS bundles (one task per plugin) and per-plugin packaging into build/dist/<id>@<version>.zip
-// ---------------------------------------------------------------------------------------------
-
-// Bundler is @huecord/plugin-cli. Lockfiles pinning its revision are inputs.
 val jsConfigFiles = files(
-    "package.json", "tsconfig.base.json", "biome.json",
-    "bun.lock", "bun.lockb", "package-lock.json", "deno.lock",
+    "package.json",
+    "tsconfig.base.json",
+    "biome.json",
+    "bun.lock",
+    "bun.lockb",
+    "package-lock.json",
+    "deno.lock",
 )
 
 val installJs = tasks.register("installJs") {
@@ -289,7 +265,6 @@ val installJs = tasks.register("installJs") {
     mustRunAfter(cleanTasks)
 
     inputs.files(jsConfigFiles).withPropertyName("config")
-    // Stamp file instead of node_modules itself to avoid slow fingerprinting.
     val stamp = layout.buildDirectory.file("tmp/installJs.stamp")
     outputs.file(stamp).withPropertyName("stamp")
     outputs.upToDateWhen { File(rootDir, "node_modules").isDirectory }
@@ -311,12 +286,10 @@ val buildJs = tasks.register("buildJs") {
     description = "Builds every plugin's JS bundle via the huecord-plugin CLI."
 }
 
-// `-Pdev` builds unminified bundles with __DEV__ set, e.g. `./gradlew packageShikiCodeblocks -Pdev`.
 val jsDev = providers.gradleProperty("dev").map { it != "false" }.orElse(false)
 
-fun taskSuffix(dirName: String): String =
-    dirName.split(Regex("[^A-Za-z0-9]")).filter(String::isNotEmpty)
-        .joinToString("") { it.replaceFirstChar(Char::uppercase) }
+fun taskSuffix(dirName: String): String = dirName.split(Regex("[^A-Za-z0-9]")).filter(String::isNotEmpty)
+    .joinToString("") { it.replaceFirstChar(Char::uppercase) }
 
 val buildJsTasks = pluginDefs.filter { it.scriptName != null }.associate { def ->
     val name = def.dir.name
@@ -324,16 +297,15 @@ val buildJsTasks = pluginDefs.filter { it.scriptName != null }.associate { def -
         group = "huecord"
         description = "Builds the JS bundle of '${def.id}' via the huecord-plugin CLI."
         dependsOn(installJs)
-    mustRunAfter(cleanTasks)
+        mustRunAfter(cleanTasks)
 
         inputs.files(jsConfigFiles).withPropertyName("config")
         inputs.property("dev", jsDev)
-        // Everything this plugin's bundle can be built from.
         inputs.files(fileTree(def.dir) { exclude("build/**", "src/**") }).withPropertyName("sources")
         val bundle = File(def.dir, "build/js")
         outputs.dir(bundle).withPropertyName("bundle")
 
-    doLast {
+        doLast {
             val tool = requireJsTool()
             val dev = jsDev.get()
             logger.lifecycle("Building $name's ${if (dev) "dev " else ""}JS bundle with ${tool.kind} (${tool.exe})")
@@ -352,8 +324,6 @@ val buildJsTasks = pluginDefs.filter { it.scriptName != null }.associate { def -
     def.dir to task
 }
 
-// Packaging always starts from an empty dist directory. Archive names only contain the
-// plugin id and version, so retaining a same-name archive would keep its old digest in the index.
 val cleanDist = tasks.register<Delete>("cleanDist") {
     group = "huecord"
     description = "Deletes packaged plugin archives so their digests are regenerated."
@@ -391,7 +361,6 @@ pluginDefs.forEach { (dir, id, version, jarName, scriptName) ->
             }
         }
 
-        // Extra files the plugin reads at runtime (fonts, images), kept under `assets/` in the ZIP
         val assets = File(dir, "assets")
         if (assets.isDirectory) from(assets) { into("assets") }
 

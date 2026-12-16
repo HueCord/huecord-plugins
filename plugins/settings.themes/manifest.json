@@ -1,28 +1,28 @@
 {
-	"format": 1,
-	"id": "huecord.settings.themes",
-	"name": "Themes",
-	"description": "Color themes, font packs, icon packs, and emoji packs.",
-	"author": "HueCord",
-	"contributors": [
-		"Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
-	],
-	"icon": "PaintPaletteIcon",
-	"version": "1.0.0",
-	"dependencies": {
-		"huecord.api": {
-			"version": ">=1 <2"
-		},
-		"discord": {
-			"version": "*"
-		},
-		"huecord.settings": {},
-		"huecord.api.themes": {
-			"version": ">=1 <2"
-		},
-		"huecord.settings.plugins": {}
-	},
-	"dist": {
-		"script": "index.js"
-	}
+  "format": 1,
+  "id": "huecord.settings.themes",
+  "name": "Themes",
+  "description": "Color themes, font packs, icon packs, and emoji packs.",
+  "author": "HueCord",
+  "contributors": [
+    "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
+  ],
+  "icon": "PaintPaletteIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": "*"
+    },
+    "huecord.settings": {},
+    "huecord.api.themes": {
+      "version": ">=1 <2"
+    },
+    "huecord.settings.plugins": {}
+  },
+  "dist": {
+    "script": "index.js"
+  }
 }

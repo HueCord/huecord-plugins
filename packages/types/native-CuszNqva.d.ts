@@ -8,5 +8,4 @@ declare let ClientInfoModule: DiscordNativeModules.ClientInfoModule;
 declare let DeviceModule: DiscordNativeModules.DeviceModule;
 declare let ThemeModule: DiscordNativeModules.ThemeModule;
 declare let BundleUpdaterManager: DiscordNativeModules.BundleUpdaterManager;
-//#endregion
 export { FileModule as a, DeviceModule as i, CacheModule as n, ThemeModule as o, ClientInfoModule as r, native_d_exports as s, BundleUpdaterManager as t };

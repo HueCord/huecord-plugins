@@ -1,31 +1,31 @@
 {
-	"format": 1,
-	"id": "huecord.developer-kit",
-	"name": "Developer Kit",
-	"description": "Tools assisting HueCord developers.",
-	"author": "HueCord",
-	"contributors": [
-		"Palm <629368283354628116> (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
-	],
-	"icon": "WrenchIcon",
-	"version": "1.0.0",
-	"dependencies": {
-		"huecord.api": {
-			"version": ">=1 <2"
-		},
-		"discord": {
-			"version": ">=350.4"
-		},
-		"huecord.settings": {
-			"version": "*",
-			"optional": true
-		},
-		"huecord.api.hidden": {
-			"version": "*",
-			"optional": true
-		}
-	},
-	"dist": {
-		"script": "build/js/index.js"
-	}
+  "format": 1,
+  "id": "huecord.developer-kit",
+  "name": "Developer Kit",
+  "description": "Tools assisting HueCord developers.",
+  "author": "HueCord",
+  "contributors": [
+    "Palm <629368283354628116> (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
+  ],
+  "icon": "WrenchIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.4"
+    },
+    "huecord.settings": {
+      "version": "*",
+      "optional": true
+    },
+    "huecord.api.hidden": {
+      "version": "*",
+      "optional": true
+    }
+  },
+  "dist": {
+    "script": "build/js/index.js"
+  }
 }

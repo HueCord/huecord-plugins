@@ -15,5 +15,4 @@ declare function getModuleDependencies(id: Metro.ModuleID): Metro.DependencyMap 
 declare function isModuleInitialized(id: Metro.ModuleID): number | undefined;
 declare function getInitializedModuleExports(id: Metro.ModuleID): Metro.ModuleExports | undefined;
 declare function isModuleExportBad(exp: Metro.ModuleExports[PropertyKey]): boolean;
-//#endregion
 export { utils_d_exports as a, index_d_exports as c, onModuleFirstRequired as d, onModuleInitialized as f, isModuleInitialized as i, onAnyModuleFirstRequired as l, getModuleDependencies as n, ModuleFirstRequiredCallback as o, isModuleExportBad as r, ModuleInitializedCallback as s, getInitializedModuleExports as t, onAnyModuleInitialized as u };

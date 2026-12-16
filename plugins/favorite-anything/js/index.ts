@@ -1,7 +1,3 @@
-// FavoriteAnything - by @TheUnrealZaka
-// Ported from the Equicord desktop plugin (nin0dev & davri)
-// Patches GIFFavButton so the star shows on all media, not just GIFs.
-
 /*!
  * Copyright (c) 2026 Zakaria Hamdaoui
  * Licensed under the MIT License. See the LICENSE file in the project root.
@@ -10,8 +6,8 @@
 
 import { getModules } from '@huecord/modules/finders'
 import {
-	createFilterGenerator,
-	withProps,
+    createFilterGenerator,
+    withProps,
 } from '@huecord/modules/finders/filters'
 import { after, before } from '@huecord/patcher'
 import { useReRender } from '@huecord/utils/react'
@@ -19,9 +15,9 @@ import { useEffect, useMemo } from 'react'
 import { asGifvSource, createFavoritesMapper, normalizeSave } from './items'
 import { createSignedUrls } from './renewal'
 import type {
-	Filter,
-	FilterGenerator,
-	FilterScopes,
+    Filter,
+    FilterGenerator,
+    FilterScopes,
 } from '@huecord/modules/finders/filters'
 import type { FC, MemoExoticComponent } from 'react'
 import type { ButtonSource, FavoriteGif } from './items'
@@ -31,33 +27,33 @@ const ButtonName = 'GIFFavButton'
 const FallbackRefreshEndpoint = '/attachments/refresh-urls'
 
 interface ButtonProps {
-	source?: ButtonSource
-	[key: string]: unknown
+    source?: ButtonSource
+    [key: string]: unknown
 }
 
 interface FavoriteGifActions {
-	addFavoriteGIF(data: FavoriteGif, ...rest: unknown[]): unknown
+    addFavoriteGIF(data: FavoriteGif, ...rest: unknown[]): unknown
 }
 
 interface FavoritesResult {
-	favorites?: FavoriteGif[]
-	[key: string]: unknown
+    favorites?: FavoriteGif[]
+    [key: string]: unknown
 }
 
 interface FavoriteGifHooks {
-	useFavoriteGIFsMobile(...args: unknown[]): FavoritesResult
+    useFavoriteGIFsMobile(...args: unknown[]): FavoritesResult
 }
 
 interface HTTP {
-	post(options: {
-		url: string
-		body?: unknown
-		retries?: number
-	}): Promise<RefreshResponse>
+    post(options: {
+        url: string
+        body?: unknown
+        retries?: number
+    }): Promise<RefreshResponse>
 }
 
 interface Endpoints {
-	ATTACHMENTS_REFRESH_URLS?: string
+    ATTACHMENTS_REFRESH_URLS?: string
 }
 
 type ButtonMemo = MemoExoticComponent<FC<ButtonProps>>
@@ -68,126 +64,141 @@ let mapFavorites: ReturnType<typeof createFavoritesMapper> | undefined
 const listeners = new Set<() => void>()
 
 function isNamedMemo(value: any): value is ButtonMemo {
-	return (
-		typeof value?.type === 'function' &&
-		(value.type.displayName ?? value.type.name) === ButtonName
-	)
+    return (
+        typeof value?.type === 'function' &&
+        (value.type.displayName ?? value.type.name) === ButtonName
+    )
 }
 
 type WithButtonMemo = FilterGenerator<
-	() => Filter<{
-		Result: ButtonMemo
-		Scopes: [typeof FilterScopes.Initialized]
-	}>
+    () => Filter<{
+        Result: ButtonMemo
+        Scopes: [typeof FilterScopes.Initialized]
+    }>
 >
 
 const withButtonMemo = createFilterGenerator(
-	(_, __, exports) => isNamedMemo(exports),
-	() => `memoizedComponentNamed(${ButtonName})`,
+    (_, __, exports) => isNamedMemo(exports),
+    () => `memoizedComponentNamed(${ButtonName})`,
 ) as WithButtonMemo
 
 function patchPicker(hooks: FavoriteGifHooks) {
-	if (patchedHooks.has(hooks)) return
-	patchedHooks.add(hooks)
+    if (patchedHooks.has(hooks)) return
+    patchedHooks.add(hooks)
 
-	after(hooks, 'useFavoriteGIFsMobile', result => {
-		const rerender = useReRender()
+    after(hooks, 'useFavoriteGIFsMobile', result => {
+        const rerender = useReRender()
 
-		useEffect(() => {
-			listeners.add(rerender)
-			return () => {
-				listeners.delete(rerender)
-			}
-		}, [rerender])
+        useEffect(() => {
+            listeners.add(rerender)
+            return () => {
+                listeners.delete(rerender)
+            }
+        }, [rerender])
 
-		const favorites = result?.favorites
-		const mapped =
-			!stopped && mapFavorites && Array.isArray(favorites)
-				? mapFavorites(favorites)
-				: favorites
+        const favorites = result?.favorites
+        const mapped =
+            !stopped && mapFavorites && Array.isArray(favorites)
+                ? mapFavorites(favorites)
+                : favorites
 
-		return useMemo(
-			() => (mapped === favorites ? result : { ...result, favorites: mapped }),
-			[result, mapped],
-		)
-	})
+        return useMemo(
+            () =>
+                mapped === favorites
+                    ? result
+                    : { ...result, favorites: mapped },
+            [result, mapped],
+        )
+    })
 }
 
 export default plugin({
-	start({ cleanup, plugin }) {
-		stopped = false
+    start({ cleanup, plugin }) {
+        stopped = false
 
-		let http: HTTP | undefined
-		let endpoint = FallbackRefreshEndpoint
-		let reported = false
+        let http: HTTP | undefined
+        let endpoint = FallbackRefreshEndpoint
+        let reported = false
 
-		const urls = createSignedUrls({
-			request: batch =>
-				http?.post({
-					url: endpoint,
-					body: { attachment_urls: batch },
-					retries: 3,
-				}),
-			onRenewed() {
-				for (const rerender of listeners) rerender()
-			},
-			onError(error) {
-				if (reported) return
+        const urls = createSignedUrls({
+            request: batch =>
+                http?.post({
+                    url: endpoint,
+                    body: { attachment_urls: batch },
+                    retries: 3,
+                }),
+            onRenewed() {
+                for (const rerender of listeners) rerender()
+            },
+            onError(error) {
+                if (reported) return
 
-				reported = true
-				plugin.reportError(error)
-			},
-		})
+                reported = true
+                plugin.reportError(error)
+            },
+        })
 
-		mapFavorites = createFavoritesMapper(urls.resolve, urls.version)
+        mapFavorites = createFavoritesMapper(urls.resolve, urls.version)
 
-		cleanup(
-			() => {
-				urls.stop()
-			},
+        cleanup(
+            () => {
+                urls.stop()
+            },
 
-			getModules(withProps<{ HTTP: HTTP }>('HTTP'), exports => {
-				http = exports.HTTP
-			}),
+            getModules(withProps<{ HTTP: HTTP }>('HTTP'), exports => {
+                http = exports.HTTP
+            }),
 
-			getModules(withProps<{ Endpoints: Endpoints }>('Endpoints'), exports => {
-				endpoint =
-					exports.Endpoints.ATTACHMENTS_REFRESH_URLS ?? FallbackRefreshEndpoint
-			}),
+            getModules(
+                withProps<{ Endpoints: Endpoints }>('Endpoints'),
+                exports => {
+                    endpoint =
+                        exports.Endpoints.ATTACHMENTS_REFRESH_URLS ??
+                        FallbackRefreshEndpoint
+                },
+            ),
 
-			getModules(withProps<FavoriteGifActions>('addFavoriteGIF'), actions => {
-				cleanup(
-					before(actions, 'addFavoriteGIF', args => {
-						const [data] = args
-						if (data && typeof data === 'object') args[0] = normalizeSave(data)
+            getModules(
+                withProps<FavoriteGifActions>('addFavoriteGIF'),
+                actions => {
+                    cleanup(
+                        before(actions, 'addFavoriteGIF', args => {
+                            const [data] = args
+                            if (data && typeof data === 'object')
+                                args[0] = normalizeSave(data)
 
-						return args
-					}),
-				)
-			}),
+                            return args
+                        }),
+                    )
+                },
+            ),
 
-			getModules(
-				withProps<FavoriteGifHooks>('useFavoriteGIFsMobile'),
-				patchPicker,
-			),
+            getModules(
+                withProps<FavoriteGifHooks>('useFavoriteGIFsMobile'),
+                patchPicker,
+            ),
 
-			getModules(withButtonMemo(), exports => {
-				cleanup(
-					before(exports, 'type', args => {
-						const [props] = args
-						const source = props?.source
+            getModules(withButtonMemo(), exports => {
+                cleanup(
+                    before(exports, 'type', args => {
+                        const [props] = args
+                        const source = props?.source
 
-						if (source && typeof source === 'object' && !source.isGIFV)
-							args[0] = { ...props, source: asGifvSource(source) }
+                        if (
+                            source &&
+                            typeof source === 'object' &&
+                            !source.isGIFV
+                        )
+                            args[0] = { ...props, source: asGifvSource(source) }
 
-						return args
-					}),
-				)
-			}),
-		)
-	},
-	stop() {
-		stopped = true
-		for (const rerender of listeners) rerender()
-	},
+                        return args
+                    }),
+                )
+            }),
+        )
+    },
+    stop() {
+        stopped = true
+        for (const rerender of listeners) rerender()
+    },
 })

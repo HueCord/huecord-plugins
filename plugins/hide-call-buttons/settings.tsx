@@ -10,68 +10,68 @@ import type { Settings } from './shared'
 const { Stack, TableRowGroup, TableSwitchRow } = Design
 
 type SettingComponentProps = ComponentProps<
-	PluginSettingsComponent<{ jsonStorage: Settings }>
+    PluginSettingsComponent<{ jsonStorage: Settings }>
 >
 
 export default function SettingsComponent({
-	api: { jsonStorage: storage },
+    api: { jsonStorage: storage },
 }: SettingComponentProps) {
-	const settings = { ...DefaultSettings, ...storage.use() }
+    const settings = { ...DefaultSettings, ...storage.use() }
 
-	return (
-		<Page>
-			<ScrollView>
-				<Stack spacing={24}>
-					<TableRowGroup title="User profiles">
-						<TableSwitchRow
-							icon={<TableRowAssetIcon name="PhoneCallIcon" />}
-							label="Hide call button"
-							value={settings.upHideVoiceButton}
-							onValueChange={upHideVoiceButton =>
-								storage.set({ upHideVoiceButton })
-							}
-						/>
-					</TableRowGroup>
-					<TableRowGroup title="DM header">
-						<TableSwitchRow
-							icon={<TableRowAssetIcon name="PhoneCallIcon" />}
-							label="Hide call button"
-							value={settings.dmHideCallButton}
-							onValueChange={dmHideCallButton =>
-								storage.set({ dmHideCallButton })
-							}
-						/>
-						<TableSwitchRow
-							icon={<TableRowAssetIcon name="VideoIcon" />}
-							label="Hide video call button"
-							value={settings.dmHideVideoButton}
-							onValueChange={dmHideVideoButton =>
-								storage.set({ dmHideVideoButton })
-							}
-						/>
-					</TableRowGroup>
-					<TableRowGroup title="Friends list">
-						<TableSwitchRow
-							icon={<TableRowAssetIcon name="PhoneCallIcon" />}
-							label="Hide call button"
-							value={settings.friendsHideCallButton}
-							onValueChange={friendsHideCallButton =>
-								storage.set({ friendsHideCallButton })
-							}
-						/>
-					</TableRowGroup>
-					<TableRowGroup title="Voice channels">
-						<TableSwitchRow
-							icon={<TableRowAssetIcon name="VideoIcon" />}
-							label="Hide camera button"
-							value={settings.hideVCVideoButton}
-							onValueChange={hideVCVideoButton =>
-								storage.set({ hideVCVideoButton })
-							}
-						/>
-					</TableRowGroup>
-				</Stack>
-			</ScrollView>
-		</Page>
-	)
+    return (
+        <Page>
+            <ScrollView>
+                <Stack spacing={24}>
+                    <TableRowGroup title="User profiles">
+                        <TableSwitchRow
+                            icon={<TableRowAssetIcon name="PhoneCallIcon" />}
+                            label="Hide call button"
+                            value={settings.upHideVoiceButton}
+                            onValueChange={upHideVoiceButton =>
+                                storage.set({ upHideVoiceButton })
+                            }
+                        />
+                    </TableRowGroup>
+                    <TableRowGroup title="DM header">
+                        <TableSwitchRow
+                            icon={<TableRowAssetIcon name="PhoneCallIcon" />}
+                            label="Hide call button"
+                            value={settings.dmHideCallButton}
+                            onValueChange={dmHideCallButton =>
+                                storage.set({ dmHideCallButton })
+                            }
+                        />
+                        <TableSwitchRow
+                            icon={<TableRowAssetIcon name="VideoIcon" />}
+                            label="Hide video call button"
+                            value={settings.dmHideVideoButton}
+                            onValueChange={dmHideVideoButton =>
+                                storage.set({ dmHideVideoButton })
+                            }
+                        />
+                    </TableRowGroup>
+                    <TableRowGroup title="Friends list">
+                        <TableSwitchRow
+                            icon={<TableRowAssetIcon name="PhoneCallIcon" />}
+                            label="Hide call button"
+                            value={settings.friendsHideCallButton}
+                            onValueChange={friendsHideCallButton =>
+                                storage.set({ friendsHideCallButton })
+                            }
+                        />
+                    </TableRowGroup>
+                    <TableRowGroup title="Voice channels">
+                        <TableSwitchRow
+                            icon={<TableRowAssetIcon name="VideoIcon" />}
+                            label="Hide camera button"
+                            value={settings.hideVCVideoButton}
+                            onValueChange={hideVCVideoButton =>
+                                storage.set({ hideVCVideoButton })
+                            }
+                        />
+                    </TableRowGroup>
+                </Stack>
+            </ScrollView>
+        </Page>
+    )
 }

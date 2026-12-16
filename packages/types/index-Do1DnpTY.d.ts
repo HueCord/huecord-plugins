@@ -7,8 +7,6 @@ declare namespace index_d_exports$1 {
 declare const pUnscopedApi: UnscopedPreInitPluginApi | UnscopedInitPluginApi | UnscopedPluginApi;
 declare function guardIndexInitialized(name: string): void;
 declare function spreadDescriptors<T extends object, U extends object>(from: T, to: U): T & U;
-//#endregion
-//#region lib/plugins/src/_internal/constants.d.ts
 declare const storageRootPath: string, distRootPath: string, defaultsOnlySlot: string;
 declare const InternalPluginVersion: PluginVersion;
 declare const MaxStopWaitTime = 5000;
@@ -40,8 +38,6 @@ declare const InternalPluginFlags: {
   Essential: number;
   API: number;
 };
-//#endregion
-//#region lib/plugins/src/_internal/errors.d.ts
 interface PluginSystemErrorPayload {
   code: string;
   message: string;
@@ -79,8 +75,6 @@ declare class PluginError extends Error implements PluginSystemErrorPayload {
 declare class PluginSystemError extends PluginError {
   constructor(error: PluginSystemErrorPayload);
 }
-//#endregion
-//#region lib/plugins/src/_internal/types.d.ts
 type AnyPlugin = Plugin<any, any>;
 type InternalPluginManifest = Omit<PluginManifest, 'version' | 'format' | 'dependencies' | 'author' | 'contributors'> & Partial<Pick<PluginManifest, 'format' | 'dependencies'>> & {
   author: PluginContributorInput | string;
@@ -165,8 +159,6 @@ interface PluginSlotStates {
     [id: PluginManifest['id']]: PluginStateObject;
   };
 }
-//#endregion
-//#region lib/plugins/src/_internal/dependencies.d.ts
 declare function getPluginDependencies(plugin: AnyPlugin, throwOnMissing?: boolean): AnyPlugin[];
 declare function getMissingPluginDependencies(plugin: AnyPlugin): string[];
 declare function getPluginDependents(plugin: AnyPlugin, includeOptionals?: boolean): AnyPlugin[];
@@ -175,8 +167,6 @@ declare function getLinkedOptionalDependents(plugin: AnyPlugin): AnyPlugin[];
 declare function getUnsatisfiedPluginDependencies(plugin: AnyPlugin): string[];
 declare function getUnusedPluginDependencies(plugin: AnyPlugin): AnyPlugin[];
 declare function getRelinkableDependents(plugin: AnyPlugin): AnyPlugin[];
-//#endregion
-//#region lib/plugins/src/_internal/emitter.d.ts
 declare const pEmitter: DiscordModules.Utils.TypedEventEmitter<{
   register: [AnyPlugin, PluginOptions<any>, update?: true];
   unregister: [AnyPlugin];
@@ -222,8 +212,6 @@ declare module '@huecord/modules/native' {
     }];
   }
 }
-//#endregion
-//#region lib/plugins/src/_internal/lifecycles.d.ts
 declare function handlePluginError(e: unknown, plugin: AnyPlugin, critical: boolean): Promise<void>;
 declare function disablePluginInActiveSlot(plugin: AnyPlugin): Promise<void>;
 declare function enablePluginInActiveSlot(plugin: AnyPlugin, requiredByUser: boolean): Promise<void>;
@@ -232,12 +220,8 @@ declare function preInitPlugin(plugin: AnyPlugin): Promise<void>;
 declare function initPlugin(plugin: AnyPlugin): Promise<void>;
 declare function startPlugin(plugin: AnyPlugin): Promise<void>;
 declare function stopPlugin(plugin: AnyPlugin, stopNative?: boolean): Promise<void>;
-//#endregion
-//#region lib/plugins/src/_internal/native.d.ts
 declare function callPluginSystemMethod<N extends MethodName>(name: N, args: MethodArgs<N>): Promise<MethodResult<N>>;
 declare function callPluginSystemMethodSync<N extends MethodName>(name: N, args: MethodArgs<N>): MethodResult<N>;
-//#endregion
-//#region lib/plugins/src/_internal/predicates.d.ts
 declare function isPluginEnabled(plugin: AnyPlugin): boolean;
 declare function isPluginStartedLate(plugin: AnyPlugin): boolean;
 declare function isPluginEssential({ iflags }: InternalPluginMeta): boolean;
@@ -252,16 +236,12 @@ declare function isPluginFailed(plugin: AnyPlugin): boolean;
 declare function isPluginAttached(plugin: AnyPlugin): boolean;
 declare function requirePluginStartableState(plugin: AnyPlugin): void;
 declare function isPluginStartable(plugin: AnyPlugin): boolean;
-//#endregion
-//#region lib/plugins/src/_internal/registry.d.ts
 declare const pList: Map<string, AnyPlugin>;
 declare function registerPlugin<O extends PluginApiExtensionsOptions>(manifest: PluginManifest, options: PluginOptions<O> | PluginOptionsFactory<O>, defflags: number): string;
 declare function registerInternalPlugin<O extends PluginApiExtensionsOptions>(manifest: InternalPluginManifest, options: PluginOptions<O> | PluginOptionsFactory<O>, defflags?: number, iflags?: number): string;
 declare function registerInternalManifest(manifest: InternalPluginManifest): string;
 declare function unregisterPlugin(plugin: AnyPlugin, keepFlags?: boolean): void;
 declare function getInternalPluginMeta(plugin: AnyPlugin): InternalPluginMeta;
-//#endregion
-//#region lib/plugins/src/_internal/state.d.ts
 declare const ActiveSlot: string;
 declare const BootSlot: string;
 declare const isDefaultsOnlyBoot: boolean;
@@ -295,5 +275,4 @@ declare module '@huecord/modules/native' {
 declare namespace index_d_exports {
   export { ActiveSlot, AnyPlugin, BootSlot, DependencyProblem, InternalPluginFlags, InternalPluginManifest, InternalPluginManifestExtras, InternalPluginMeta, InternalPluginVersion, MaxStopWaitTime, PluginApiLevel, PluginError, PluginErrorCodes, PluginFlags, PluginInstallEvent, PluginInstallReadyEvent, PluginSlotStates, PluginSource, PluginStateObject, PluginStatus, PluginSystemError, PluginSystemErrorPayload, addPluginFlags, adoptPluginFlags, adoptSlotFlags, callPluginSystemMethod, callPluginSystemMethodSync, confirmInstallFile, defaultsOnlySlot, deleteStorageForPlugin, disablePluginInActiveSlot, distRootPath, enablePluginInActiveSlot, flagsToPluginState, formatPluginSystemErrorPayload, getInternalPluginMeta, getLinkedDependents, getLinkedOptionalDependents, getMissingPluginDependencies, getPluginDependencies, getPluginDependents, getRelinkableDependents, getUnsatisfiedPluginDependencies, getUnusedPluginDependencies, guardIndexInitialized, handlePluginError, hasPluginStub, initPlugin, isDefaultsOnlyBoot, isPluginAttached, isPluginEnabled, isPluginEnabledByDefault, isPluginEnabledInActiveSlot, isPluginErrored, isPluginEssential, isPluginFailed, isPluginInternal, isPluginPendingReload, isPluginPendingUpdate, isPluginRequiredByUserInActiveSlot, isPluginStartable, isPluginStarted, isPluginStartedLate, isPluginStopped, isPluginSystemErrorPayload, pEmitter, pList, pUnscopedApi, pluginStateToFlags, preInitPlugin, registerExternalPlugin, registerExternalPlugins, registerInternalManifest, registerInternalPlugin, registerPlugin, requestNextBootDefaultsOnly, requirePluginStartableState, resyncPluginSources, runPluginLate, setActiveSlot, setUpdatesPaused, spreadDescriptors, startPlugin, stopPlugin, storageRootPath, toPluginSystemErrorPayload, uninstallExternalPlugin, unregisterPlugin, writePluginEnabledState };
 }
-//#endregion
 export { uninstallExternalPlugin as $, isPluginPendingReload as A, PluginFlags as At, enablePluginInActiveSlot as B, hasPluginStub as C, formatPluginSystemErrorPayload as Ct, isPluginEssential as D, InternalPluginVersion as Dt, isPluginErrored as E, InternalPluginFlags as Et, isPluginStopped as F, guardIndexInitialized as Ft, startPlugin as G, initPlugin as H, requirePluginStartableState as I, index_d_exports$1 as It, external_plugins_d_exports as J, stopPlugin as K, callPluginSystemMethod as L, pUnscopedApi as Lt, isPluginStartable as M, defaultsOnlySlot as Mt, isPluginStarted as N, distRootPath as Nt, isPluginFailed as O, MaxStopWaitTime as Ot, isPluginStartedLate as P, storageRootPath as Pt, setUpdatesPaused as Q, callPluginSystemMethodSync as R, spreadDescriptors as Rt, unregisterPlugin as S, PluginSystemErrorPayload as St, isPluginEnabled as T, toPluginSystemErrorPayload as Tt, preInitPlugin as U, handlePluginError as V, runPluginLate as W, registerExternalPlugins as X, registerExternalPlugin as Y, resyncPluginSources as Z, getInternalPluginMeta as _, PluginSource as _t, adoptPluginFlags as a, getPluginDependents as at, registerInternalPlugin as b, PluginErrorCodes as bt, flagsToPluginState as c, getUnusedPluginDependencies as ct, isPluginEnabledInActiveSlot as d, InternalPluginManifest as dt, pEmitter as et, isPluginRequiredByUserInActiveSlot as f, InternalPluginManifestExtras as ft, writePluginEnabledState as g, PluginSlotStates as gt, setActiveSlot as h, PluginInstallReadyEvent as ht, addPluginFlags as i, getPluginDependencies as it, isPluginPendingUpdate as j, PluginStatus as jt, isPluginInternal as k, PluginApiLevel as kt, isDefaultsOnlyBoot as l, AnyPlugin as lt, requestNextBootDefaultsOnly as m, PluginInstallEvent as mt, ActiveSlot as n, getLinkedOptionalDependents as nt, adoptSlotFlags as o, getRelinkableDependents as ot, pluginStateToFlags as p, InternalPluginMeta as pt, confirmInstallFile as q, BootSlot as r, getMissingPluginDependencies as rt, deleteStorageForPlugin as s, getUnsatisfiedPluginDependencies as st, index_d_exports as t, getLinkedDependents as tt, isPluginEnabledByDefault as u, DependencyProblem as ut, pList as v, PluginStateObject as vt, isPluginAttached as w, isPluginSystemErrorPayload as wt, registerPlugin as x, PluginSystemError as xt, registerInternalManifest as y, PluginError as yt, disablePluginInActiveSlot as z };

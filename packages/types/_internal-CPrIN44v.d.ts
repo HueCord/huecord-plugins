@@ -13,5 +13,4 @@ declare const sRefresher: {
   callOverviewScreen: typeof noop;
   callSearchableSettingsList: typeof noop;
 };
-//#endregion
 export { sSubscriptions as a, sSections as i, sConfig as n, sRefresher as r, _internal_d_exports as t };

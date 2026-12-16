@@ -20,7 +20,6 @@ import android.widget.TextView
 import java.lang.reflect.Constructor
 
 private const val DRAWEE_VIEW = "com.facebook.drawee.view.SimpleDraweeView"
-/** Default avatars are bundled with Discord, sent as their resource name after this. Must match `ResourcePrefix` in JS. */
 private const val RESOURCE_PREFIX = "res:"
 
 internal const val MAX_AVATARS = 5
@@ -33,14 +32,8 @@ private const val MARGIN_START_DP = 8f
 private const val PLACEHOLDER_COLOR = 0x33808080
 private const val MORE_TEXT_SIZE_SP = 10f
 private const val MORE_PADDING_DP = 4f
-/** ...of the count's color, for the "+N" pill's background */
 private const val MORE_BACKGROUND_ALPHA = 0.2f
 
-/**
- * Overlapping round avatars.
- *
- * Discord uses Fresco's `SimpleDraweeView` for images, so we can use its cache.
- */
 internal class AvatarStack(context: Context, private val draweeConstructor: Constructor<*>) : ViewGroup(context) {
     private val density = context.resources.displayMetrics.density
     private val size = (AVATAR_SIZE_DP * density).toInt()
@@ -68,25 +61,21 @@ internal class AvatarStack(context: Context, private val draweeConstructor: Cons
         addView(more)
     }
 
-    /**
-     * Displays up to [MAX_AVATARS] of [urls]. More than [MAX_AVATARS] reactors ([count]),
-     * the last avatar is replaced with "+N" in the count's [color] and [typeface].
-     */
     fun setAvatars(urls: List<String>, count: Int, color: Int, typeface: Typeface?) {
         val shown = if (count > MAX_AVATARS) urls.take(MAX_AVATARS - 1) else urls.take(MAX_AVATARS)
 
         while (avatars.size > shown.size) removeView(avatars.removeAt(avatars.size - 1))
-        while (avatars.size < shown.size) createAvatar().also {
-            avatars += it
-            // Before "+N", which stays on top
-            addView(it, avatars.size - 1)
+        while (avatars.size < shown.size) {
+            createAvatar().also {
+                avatars += it
+                addView(it, avatars.size - 1)
+            }
         }
 
         shown.forEachIndexed { i, url ->
             val avatar = avatars[i]
             if (avatar.tag != url) {
                 avatar.tag = url
-                // SimpleDraweeView overrides this to load with Fresco
                 avatar.setImageURI(resolve(url))
             }
         }
@@ -104,7 +93,6 @@ internal class AvatarStack(context: Context, private val draweeConstructor: Cons
         invalidate()
     }
 
-    /** Bundled avatars to Fresco's `res:///<id>`, unknown ones show the placeholder. */
     private fun resolve(url: String): Uri? {
         if (!url.startsWith(RESOURCE_PREFIX)) return Uri.parse(url)
 
@@ -143,19 +131,22 @@ internal class AvatarStack(context: Context, private val draweeConstructor: Cons
     }
 
     override fun dispatchDraw(canvas: Canvas) {
-        // The rings are cleared on a layer, not through to the pill
         val layer = canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
         super.dispatchDraw(canvas)
         canvas.restoreToCount(layer)
     }
 
     override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
-        // The first item has nothing below it
         if (child !== (avatars.firstOrNull() ?: more)) {
             val radius = size / 2f + ring
             canvas.drawRoundRect(
-                child.left - ring, child.top - ring, child.right + ring, child.bottom + ring,
-                radius, radius, clearPaint,
+                child.left - ring,
+                child.top - ring,
+                child.right + ring,
+                child.bottom + ring,
+                radius,
+                radius,
+                clearPaint,
             )
         }
         return super.drawChild(canvas, child, drawingTime)

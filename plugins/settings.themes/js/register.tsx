@@ -1,7 +1,7 @@
 import {
-	addSettingsItemToSection,
-	refreshSettings,
-	registerSettingsItems,
+    addSettingsItemToSection,
+    refreshSettings,
+    registerSettingsItems,
 } from '@huecord/discord/modules/settings'
 import { Setting } from './constants'
 import HueCordThemesBackgroundSetting from './definitions/HueCordThemesBackgroundSetting'
@@ -14,27 +14,27 @@ import HueCordThemesPluginsSetting from './definitions/HueCordThemesPluginsSetti
 import HueCordThemesSetting from './definitions/HueCordThemesSetting'
 
 export default function register() {
-	const unregisterItems = registerSettingsItems({
-		[Setting.HueCordThemes]: HueCordThemesSetting,
-		[Setting.HueCordThemesKind]: HueCordThemesKindSetting,
-		[Setting.HueCordThemesGroup]: HueCordThemesGroupSetting,
-		[Setting.HueCordThemesFontFamilies]: HueCordThemesFontFamiliesSetting,
-		[Setting.HueCordThemesFontFamily]: HueCordThemesFontFamilySetting,
-		[Setting.HueCordThemesPlugins]: HueCordThemesPluginsSetting,
-		[Setting.HueCordThemesBrowse]: HueCordThemesBrowseSetting,
-		[Setting.HueCordThemesBackground]: HueCordThemesBackgroundSetting,
-	})
-	const removeFromSection = addSettingsItemToSection(
-		'HUECORD',
-		Setting.HueCordThemes,
-		2,
-	)
+    const unregisterItems = registerSettingsItems({
+        [Setting.HueCordThemes]: HueCordThemesSetting,
+        [Setting.HueCordThemesKind]: HueCordThemesKindSetting,
+        [Setting.HueCordThemesGroup]: HueCordThemesGroupSetting,
+        [Setting.HueCordThemesFontFamilies]: HueCordThemesFontFamiliesSetting,
+        [Setting.HueCordThemesFontFamily]: HueCordThemesFontFamilySetting,
+        [Setting.HueCordThemesPlugins]: HueCordThemesPluginsSetting,
+        [Setting.HueCordThemesBrowse]: HueCordThemesBrowseSetting,
+        [Setting.HueCordThemesBackground]: HueCordThemesBackgroundSetting,
+    })
+    const removeFromSection = addSettingsItemToSection(
+        'HUECORD',
+        Setting.HueCordThemes,
+        2,
+    )
 
-	refreshSettings()
+    refreshSettings()
 
-	return () => {
-		removeFromSection()
-		unregisterItems()
-		refreshSettings()
-	}
+    return () => {
+        removeFromSection()
+        unregisterItems()
+        refreshSettings()
+    }
 }

@@ -6,16 +6,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import app.huecord.xposed.api.DexFinder
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
-import app.huecord.xposed.api.DexFinder
 import java.lang.reflect.Field
 import java.lang.reflect.Method
 import java.util.WeakHashMap
 
 private const val CHAT_LIST_VIEW_MANAGER = "com.discord.chat.presentation.list.ChatListViewManager"
 
-// Must match EmbedIdPrefix in JS
 private const val EMBED_ID_PREFIX = "palmdevs.message-link-preview:"
 
 private const val GAP_DP = 12
@@ -33,7 +32,6 @@ internal class PreviewHooks(dexFinder: DexFinder) {
     @Volatile
     private var interactive = true
 
-    // Main thread only
     private val bound = WeakHashMap<FrameLayout, Bound>()
     private val containers = WeakHashMap<FrameLayout, PreviewContainer>()
     private val shownViews = WeakHashMap<FrameLayout, ViewGroup>()
@@ -68,10 +66,8 @@ internal class PreviewHooks(dexFinder: DexFinder) {
         val setEmbed = embeds.setEmbed
 
         unhooks = listOf(
-            // Embeds get the chat's event handler from the adapter binding them
             onBindViewHolder.hook(
                 before = { param ->
-                    // Previews have adapters of their own
                     param.setObjectExtra("previous", bindingAdapter.get())
                     bindingAdapter.set(param.thisObject)
                 },
@@ -90,7 +86,9 @@ internal class PreviewHooks(dexFinder: DexFinder) {
                 if (target.messageId in updates) {
                     render(view, target)
                     view
-                } else null
+                } else {
+                    null
+                }
             }
 
             relayout(rendered)
@@ -132,7 +130,6 @@ internal class PreviewHooks(dexFinder: DexFinder) {
         val adapter = bindingAdapter.get()
 
         if (id == null || adapter == null) {
-            // Embed views are reused for other embeds
             if (bound.remove(view) != null) {
                 containers[view]?.visibility = View.GONE
                 setDescriptionWidth(view, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -141,7 +138,6 @@ internal class PreviewHooks(dexFinder: DexFinder) {
             return
         }
 
-        // So holding to copy only covers the channel
         setDescriptionWidth(view, ViewGroup.LayoutParams.WRAP_CONTENT)
 
         val target = Bound(
@@ -173,7 +169,6 @@ internal class PreviewHooks(dexFinder: DexFinder) {
         }
 
         footer.visibility = View.GONE
-        // The container adds it back, EmbedView.reset shows it again for other embeds
         spacer.visibility = View.GONE
 
         val interactive = interactive
@@ -196,7 +191,6 @@ internal class PreviewHooks(dexFinder: DexFinder) {
             shownViews[view] = it
         }
 
-        // Discord tracks some touches itself, so the container can't stop them all
         val eventHandler = if (interactive) target.eventHandler else null
         messageViews.bind(messageView, preview.kind, parsed, eventHandler, target.componentProvider)
     }
@@ -205,7 +199,6 @@ internal class PreviewHooks(dexFinder: DexFinder) {
         val parent = embeds.fieldsTopWrap(view)
         val container = PreviewContainer(view.context, bottomSpacePx)
 
-        // Stretched over the message's side margins, so the avatar lines up with the channel's icon
         val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         params.topMargin = (GAP_DP * view.resources.displayMetrics.density).toInt()
         params.marginStart = -view.dimen("message_avatar_margin_start")
@@ -226,7 +219,6 @@ internal class PreviewHooks(dexFinder: DexFinder) {
         description.layoutParams = params
     }
 
-    // React Native ignores layout requests from native views, Discord does the same after its own updates
     private fun relayout(views: List<View>) {
         val lists = views.mapNotNullTo(HashSet()) { view ->
             generateSequence(view.parent) { it.parent }.firstOrNull(chatListView::isInstance) as View?
@@ -250,7 +242,10 @@ private fun View.dimen(name: String): Int {
 private inline fun Method.hook(
     crossinline before: (XC_MethodHook.MethodHookParam) -> Unit = {},
     crossinline after: (XC_MethodHook.MethodHookParam) -> Unit = {},
-): XC_MethodHook.Unhook = XposedBridge.hookMethod(this, object : XC_MethodHook() {
-    override fun beforeHookedMethod(param: MethodHookParam) = before(param)
-    override fun afterHookedMethod(param: MethodHookParam) = after(param)
-})
+): XC_MethodHook.Unhook = XposedBridge.hookMethod(
+    this,
+    object : XC_MethodHook() {
+        override fun beforeHookedMethod(param: MethodHookParam) = before(param)
+        override fun afterHookedMethod(param: MethodHookParam) = after(param)
+    },
+)

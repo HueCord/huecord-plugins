@@ -1,7 +1,6 @@
 import { r as Metro } from "./types-CQfx9DeO.js";
 import { a as PluginApiExtensionsOptions, b as UnscopedPreInitPluginApi, p as PluginOptions, v as UnscopedInitPluginApi, y as UnscopedPluginApi } from "./types-CUCbrD_9.js";
 import { ImageProps, ScrollViewProps, TextProps, ViewProps } from "react-native";
-//#region types/globals.d.ts
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
@@ -70,8 +69,6 @@ declare global {
     now(): number;
   };
 }
-//#endregion
-//#region types/globals.consumers.d.ts
 declare global {
   export function plugin<O extends PluginApiExtensionsOptions>(options: PluginOptions<O>): PluginOptions<O>;
   export const huecord: UnscopedPreInitPluginApi | UnscopedInitPluginApi | UnscopedPluginApi;

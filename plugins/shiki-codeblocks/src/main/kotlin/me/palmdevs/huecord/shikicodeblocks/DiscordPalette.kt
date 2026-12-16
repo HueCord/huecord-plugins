@@ -5,16 +5,15 @@ import app.huecord.xposed.api.DexFinder
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 
-/** Discord syntax highlighting roles mapped to JS `Roles` indices. */
 private val Providers = listOf(
-    "default", // text
+    "default",
     "keyword",
-    "literal", // string
+    "literal",
     "comment",
-    "generics", // builtin
-    "types", // type
-    "identifier", // title
-    "params", // property
+    "generics",
+    "types",
+    "identifier",
+    "params",
     "addition",
     "deletion",
 )
@@ -22,12 +21,6 @@ private val Providers = listOf(
 internal const val BACKGROUND_CODE = 0
 internal const val TEXT_CODE = 1
 
-/**
- * Gets active Discord theme syntax colors using reflection.
- *
- * Handles placeholder ARGB values (`0x010000xx`, where `xx` indexes [Providers]) sent from the JS,
- * and swaps them with actual theme colors from Discord's obfuscated `CodeStyleProviders`.
- */
 internal class DiscordPalette(dexFinder: DexFinder, codeStyle: Class<*>) {
     private val providers: List<Any>
     private val provide: Method
@@ -41,13 +34,14 @@ internal class DiscordPalette(dexFinder: DexFinder, codeStyle: Class<*>) {
             .apply { isAccessible = true }
             .get(null)!!
 
-        // Parse data class toString() to map obfuscated field values back to their role names.
         val text = instance.toString()
         val byName = providersClass.declaredFields
             .filter { !Modifier.isStatic(it.modifiers) }
             .onEach { it.isAccessible = true }
             .map { it.get(instance)!! }
-            .associateBy { provider -> Regex("""(\w+)StyleProvider=${Regex.escape(provider.toString())}""").find(text)!!.groupValues[1] }
+            .associateBy { provider ->
+                Regex("""(\w+)StyleProvider=${Regex.escape(provider.toString())}""").find(text)!!.groupValues[1]
+            }
 
         providers = Providers.map { byName[it] ?: error("No $it style provider in$text") }
         provide = providers.first().javaClass.declaredMethods
@@ -55,7 +49,6 @@ internal class DiscordPalette(dexFinder: DexFinder, codeStyle: Class<*>) {
             .apply { isAccessible = true }
     }
 
-    /** Gets the palette for [rc] (`RenderContext`), putting [background] at index [BACKGROUND_CODE]. */
     fun of(rc: Any, background: Int): IntArray {
         val colors = IntArray(providers.size + 1)
         colors[BACKGROUND_CODE] = background
@@ -71,6 +64,5 @@ internal class DiscordPalette(dexFinder: DexFinder, codeStyle: Class<*>) {
     }
 }
 
-/** Replaces [color] with the palette color if it matches the placeholder format (`0x010000xx`). */
 internal fun IntArray.resolve(color: Int): Int =
     if (color ushr 24 == 0x01 && color and 0x00FFFF00 == 0) getOrElse(color and 0xFF) { color } else color

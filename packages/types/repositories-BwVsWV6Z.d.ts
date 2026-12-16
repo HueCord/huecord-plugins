@@ -203,5 +203,4 @@ declare module '@huecord/modules/native' {
     'huecord.plugins.setHeld': [[id: string, held: boolean], PluginSource];
   }
 }
-//#endregion
 export { repositories_d_exports as C, updateAllPlugins as D, setRepos as E, updatePlugins as O, repoEvents as S, setPluginHeld as T, listUpdates as _, PlanTarget as a, refreshRepo as b, RepoConfigEntry as c, ResolveIssue as d, VersionCandidate as f, listRepos as g, listRepoPlugins as h, PlanOptions as i, RepoPluginListing as l, installFromRepo as m, InstallPlan as n, PluginUpdate as o, breakingIssuesOf as p, InstallPlanAction as r, Repo as s, DownloadProgressEvent as t, RepoStateEvent as u, planInstall as v, selectSafeUpdates as w, registerRepositoryEvents as x, refreshAllRepos as y };

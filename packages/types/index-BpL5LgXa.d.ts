@@ -13,5 +13,4 @@ declare function registerSettingsItems(record: Record<string, SettingsItem>): ()
 declare function addSettingsItemToSection(key: string, item: string, index?: number): () => void;
 declare function addSettingsItemToSection(key: string, fn: (items: string[]) => string[]): () => void;
 declare function refreshSettings(): void;
-//#endregion
 export { index_d_exports as a, refreshSettings as c, registerSettingsSection as d, addSettingsItemToSection as i, registerSettingsItem as l, SettingsModulesLoadedSubscription as n, isSettingsModulesLoaded as o, SettingsSection as r, onSettingsModulesLoaded as s, SettingsItem as t, registerSettingsItems as u };

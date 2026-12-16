@@ -14,68 +14,90 @@ const { TableRowGroup, TableSwitchRow, Text } = Design
 type Props = ComponentProps<PluginSettingsComponent<{ jsonStorage: Settings }>>
 
 export default function SettingsComponent({ api: { jsonStorage } }: Props) {
-	useEffect(() => {
-		return () => stopPreview()
-	}, [])
-	const settings = jsonStorage.use() ?? DefaultSettings
-	return (
-		<ScrollView
-			style={{ flex: 1 }}
-			contentContainerStyle={{ paddingBottom: 24 }}
-		>
-			<Page>
-				<TableRowGroup>
-					{Object.entries(SoundGroups).map(([group, { label, names }]) => (
-						<TableSwitchRow
-							key={group}
-							label={label}
-							value={
-								!(settings.muted[group as keyof typeof SoundGroups] ?? false)
-							}
-							onValueChange={enabled =>
-								jsonStorage.set({ muted: { [group]: !enabled } })
-							}
-							subLabel={
-								<View
-									style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}
-								>
-									{names.map((name, index) =>
-										canPreview(name) ? (
-											<Text
-												key={name}
-												variant="text-sm/normal"
-												color="text-link"
-												accessibilityRole="button"
-												accessibilityLabel={`Preview ${label.toLowerCase()}${names.length > 1 ? ` ${index + 1}` : ''}`}
-												onPress={event => {
-													event.stopPropagation()
-													void playPreview(name).catch(error =>
-														ToastActionCreators.open('SOUND_PREVIEW_ERROR', {
-															text:
-																error instanceof Error
-																	? error.message
-																	: 'Unable to play this sound.',
-															variant: 'critical',
-														}),
-													)
-												}}
-											>
-												{names.length > 1
-													? `Preview ${index + 1}`
-													: 'Preview Sound'}
-											</Text>
-										) : (
-											<Text key={name} variant="text-sm/normal">
-												Preview is unavailable
-											</Text>
-										),
-									)}
-								</View>
-							}
-						/>
-					))}
-				</TableRowGroup>
-			</Page>
-		</ScrollView>
-	)
+    useEffect(() => {
+        return () => stopPreview()
+    }, [])
+    const settings = jsonStorage.use() ?? DefaultSettings
+    return (
+        <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{ paddingBottom: 24 }}
+        >
+            <Page>
+                <TableRowGroup>
+                    {Object.entries(SoundGroups).map(
+                        ([group, { label, names }]) => (
+                            <TableSwitchRow
+                                key={group}
+                                label={label}
+                                value={
+                                    !(
+                                        settings.muted[
+                                            group as keyof typeof SoundGroups
+                                        ] ?? false
+                                    )
+                                }
+                                onValueChange={enabled =>
+                                    jsonStorage.set({
+                                        muted: { [group]: !enabled },
+                                    })
+                                }
+                                subLabel={
+                                    <View
+                                        style={{
+                                            flexDirection: 'row',
+                                            flexWrap: 'wrap',
+                                            gap: 12,
+                                        }}
+                                    >
+                                        {names.map((name, index) =>
+                                            canPreview(name) ? (
+                                                <Text
+                                                    key={name}
+                                                    variant="text-sm/normal"
+                                                    color="text-link"
+                                                    accessibilityRole="button"
+                                                    accessibilityLabel={`Preview ${label.toLowerCase()}${names.length > 1 ? ` ${index + 1}` : ''}`}
+                                                    onPress={event => {
+                                                        event.stopPropagation()
+                                                        void playPreview(
+                                                            name,
+                                                        ).catch(error =>
+                                                            ToastActionCreators.open(
+                                                                'SOUND_PREVIEW_ERROR',
+                                                                {
+                                                                    text:
+                                                                        error instanceof
+                                                                        Error
+                                                                            ? error.message
+                                                                            : 'Unable to play this sound.',
+                                                                    variant:
+                                                                        'critical',
+                                                                },
+                                                            ),
+                                                        )
+                                                    }}
+                                                >
+                                                    {names.length > 1
+                                                        ? `Preview ${index + 1}`
+                                                        : 'Preview Sound'}
+                                                </Text>
+                                            ) : (
+                                                <Text
+                                                    key={name}
+                                                    variant="text-sm/normal"
+                                                >
+                                                    Preview is unavailable
+                                                </Text>
+                                            ),
+                                        )}
+                                    </View>
+                                }
+                            />
+                        ),
+                    )}
+                </TableRowGroup>
+            </Page>
+        </ScrollView>
+    )
 }

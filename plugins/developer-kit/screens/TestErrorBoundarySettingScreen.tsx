@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 
 export default function TestErrorBoundarySettingScreen() {
-	let x = 0
+    let x = 0
 
-	useEffect(() => {
-		x++
-	})
+    useEffect(() => {
+        x++
+    })
 
-	// @ts-expect-error: Intentional
-	return x < 2 ? <undefined /> : null
+    // @ts-expect-error: Intentional
+    return x < 2 ? <undefined /> : null
 }

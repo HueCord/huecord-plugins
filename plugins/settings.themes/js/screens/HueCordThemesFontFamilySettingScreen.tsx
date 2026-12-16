@@ -5,26 +5,25 @@ import { useFontFamilySections } from '../utils/fonts'
 import type { FontFamilyRouteParams } from '../types'
 
 interface Props {
-	navigation: { setOptions(options: object): void }
-	route: { params: FontFamilyRouteParams }
+    navigation: { setOptions(options: object): void }
+    route: { params: FontFamilyRouteParams }
 }
 
-/** Options for a specific font family: Discord default followed by providing packs. */
 export default function HueCordThemesFontFamilySettingScreen({
-	navigation,
-	route: {
-		params: { family },
-	},
+    navigation,
+    route: {
+        params: { family },
+    },
 }: Props) {
-	const sections = useFontFamilySections(family)
+    const sections = useFontFamilySections(family)
 
-	useLayoutEffect(() => {
-		navigation.setOptions({ title: family })
-	}, [navigation, family])
+    useLayoutEffect(() => {
+        navigation.setOptions({ title: family })
+    }, [navigation, family])
 
-	return (
-		<Page>
-			<OptionList kind="fontPacks" sections={sections} />
-		</Page>
-	)
+    return (
+        <Page>
+            <OptionList kind="fontPacks" sections={sections} />
+        </Page>
+    )
 }

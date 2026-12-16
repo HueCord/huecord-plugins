@@ -1,24 +1,24 @@
 {
-	"format": 1,
-	"id": "huecord.themes.legacy",
-	"name": "Legacy Themes",
-	"description": "Import and use legacy themes and font packs by URL.",
-	"author": "HueCord",
-	"icon": "PaintPaletteIcon",
-	"version": "1.0.0",
-	"dependencies": {
-		"huecord.api": {
-			"version": ">=1 <2"
-		},
-		"discord": {
-			"version": "*"
-		},
-		"huecord.api.themes": {
-			"version": ">=1 <2"
-		},
-		"huecord.settings.themes": {}
-	},
-	"dist": {
-		"script": "index.js"
-	}
+  "format": 1,
+  "id": "huecord.themes.legacy",
+  "name": "Legacy Themes",
+  "description": "Import and use legacy themes and font packs by URL.",
+  "author": "HueCord",
+  "icon": "PaintPaletteIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": "*"
+    },
+    "huecord.api.themes": {
+      "version": ">=1 <2"
+    },
+    "huecord.settings.themes": {}
+  },
+  "dist": {
+    "script": "index.js"
+  }
 }

@@ -1,4 +1,5 @@
 @file:Suppress("CanConvertToMultiDollarString")
+
 package me.palmdevs.huecord.messagelinkpreview
 
 import android.content.Context
@@ -20,7 +21,6 @@ private const val MESSAGE_VIEW_MANAGER = "$MESSAGE_VIEW_MANAGERS\$MessageViewMan
 private const val SYSTEM_MESSAGE_VIEW_MANAGER = "$MESSAGE_VIEW_MANAGERS\$SystemMessageViewManager"
 private const val AUTOMOD_MESSAGE_VIEW_MANAGER = "$MESSAGE_VIEW_MANAGERS\$AutoModerationSystemMessageViewManager"
 
-/** Discord's message views, the same ones `DCDMessageView` and friends use. */
 internal class MessageViews(dexFinder: DexFinder) {
     private val classLoader = dexFinder.classLoader
 
@@ -36,7 +36,6 @@ internal class MessageViews(dexFinder: DexFinder) {
     val eventHandlerClass: Class<*> = setMessage.parameterTypes[2]
     val componentProviderClass: Class<*> = setMessage.parameterTypes[3]
 
-    // Argument [DCDMessageView] passes for chain part (ONLY).
     private val onlyChainPart: Any = run {
         val chainPart = dexFinder.findClass {
             matcher {
@@ -45,7 +44,6 @@ internal class MessageViews(dexFinder: DexFinder) {
             }
         } ?: error("ChainPart not found")
         val only = chainPart.enumConstants!!.first { (it as Enum<*>).name == "ONLY" }
-        // Discord Kotlin's Function0
         val function0 = setMessage.parameterTypes[4]
 
         Proxy.newProxyInstance(classLoader, arrayOf(function0)) { proxy, method, args ->
@@ -74,16 +72,17 @@ internal class MessageViews(dexFinder: DexFinder) {
     } ?: error("AutomodSystemMessageWrapperView.setMessage not found")
     private val automodMessageViewClass = setAutomodMessage.declaringClass
 
-    private val emptyEventHandler = (dexFinder.findClass {
-        matcher {
-            addInterface(eventHandlerClass.name)
-            fieldCount(1)
-        }
-    } ?: error("ChatEventHandler.Empty not found")).let { empty ->
+    private val emptyEventHandler = (
+        dexFinder.findClass {
+            matcher {
+                addInterface(eventHandlerClass.name)
+                fieldCount(1)
+            }
+        } ?: error("ChatEventHandler.Empty not found")
+        ).let { empty ->
         empty.declaredFields.single { it.type == empty }.apply { isAccessible = true }.get(null)
     }
 
-    // [DCDMessageView] row parser
     private val setRow = setRowOf(MESSAGE_VIEW_MANAGER)
     private val convertRow = dexFinder.findMethod {
         matcher {
@@ -110,7 +109,6 @@ internal class MessageViews(dexFinder: DexFinder) {
     private fun setRowOf(manager: String): Method = classLoader.loadClass(manager).declaredMethods
         .single { it.name == "setRow" && !it.isBridge }
 
-    /** Returns the preview's `Message` and `MessageContext`. */
     fun parse(preview: Preview): Pair<Any, Any>? {
         preview.parsed?.let { return it }
         val row = preview.row
@@ -134,19 +132,24 @@ internal class MessageViews(dexFinder: DexFinder) {
             setPadding(0, 0, 0, 0)
         }
 
-    fun bind(
-        view: ViewGroup,
-        kind: Kind,
-        parsed: Pair<Any, Any>,
-        eventHandler: Any?,
-        componentProvider: Any?,
-    ) {
+    fun bind(view: ViewGroup, kind: Kind, parsed: Pair<Any, Any>, eventHandler: Any?, componentProvider: Any?) {
         val (message, context) = parsed
         val handler = eventHandler ?: emptyEventHandler
 
         when (kind) {
-            Kind.MESSAGE -> setMessage.invoke(view, message, context, handler, componentProvider, onlyChainPart, true, false)
+            Kind.MESSAGE -> setMessage.invoke(
+                view,
+                message,
+                context,
+                handler,
+                componentProvider,
+                onlyChainPart,
+                true,
+                false,
+            )
+
             Kind.SYSTEM -> setSystemMessage.invoke(view, message, context, handler)
+
             Kind.AUTOMOD -> setAutomodMessage.invoke(view, message, context, handler, null, true)
         }
     }

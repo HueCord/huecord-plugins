@@ -34,7 +34,6 @@ import { s as index_d_exports$6 } from "./index-BsNrrJeC.js";
 import { t as index_d_exports$7 } from "./index-BAG7xmyw.js";
 import { FunctionComponent } from "react";
 import * as PluginApiReact_ from "#lib/react";
-//#region lib/plugins/src/apis/discord.d.ts
 interface PreInitPluginApiDiscord {
   actions: PluginApiDiscord.Actions;
   common: PreInitPluginApiDiscordCommon;
@@ -84,8 +83,6 @@ declare namespace PluginApiDiscord {
     };
   }
 }
-//#endregion
-//#region lib/plugins/src/apis/externals.d.ts
 interface PluginApiExternals {
   Browserify: typeof browserify_d_exports;
   Gorhom: typeof gorhom_d_exports;
@@ -96,8 +93,6 @@ interface PluginApiExternals {
   Shopify: typeof shopify_d_exports;
   Zustand: typeof zustand_d_exports;
 }
-//#endregion
-//#region lib/plugins/src/apis/modules.d.ts
 interface PluginApiModules {
   finders: PluginApiModulesFinders;
   metro: PluginApiModulesMetro;
@@ -135,20 +130,14 @@ interface PluginContributorInput {
 declare function formatPluginContributor(contributor: PluginContributorInput | string): string;
 declare function parsePluginContributor(contributor: string): PluginContributor | null;
 declare const getPluginContributorName: (contributor: string) => string;
-//#endregion
-//#region lib/plugins/src/apis/plugins.d.ts
 interface PluginApiPlugins {
   utils: typeof utils_d_exports;
   constants: typeof constants_d_exports$1;
 }
-//#endregion
-//#region lib/plugins/src/apis/react.d.ts
 type PluginApiReact = typeof PluginApiReact_ & {
   jsxRuntime: typeof index_d_exports$6;
   native: typeof index_d_exports$7;
 };
-//#endregion
-//#region lib/plugins/src/types.d.ts
 interface PluginApiExtensionsOptions {}
 interface UnscopedPreInitPluginApi<O extends PluginApiExtensionsOptions = PluginApiExtensionsOptions> {
   modules: PluginApiModules;
@@ -244,5 +233,4 @@ declare module '@huecord/modules/native' {
     }];
   }
 }
-//#endregion
 export { PluginContributorLink as C, parsePluginContributor as D, getPluginContributorName as E, PluginContributorInput as S, formatVersion as T, PreInitPluginApi as _, PluginApiExtensionsOptions as a, UnscopedPreInitPluginApi as b, PluginCleanupApi as c, PluginLifecycles as d, PluginManifest as f, PluginVersion as g, PluginSettingsComponent as h, PluginApiDecorator as i, PluginDecorateApi as l, PluginOptionsFactory as m, Plugin as n, PluginApiInLifecycleMap as o, PluginOptions as p, PluginApi as r, PluginCleanup as s, InitPluginApi as t, PluginDependencyConstraint as u, UnscopedInitPluginApi as v, formatPluginContributor as w, PluginContributor as x, UnscopedPluginApi as y };

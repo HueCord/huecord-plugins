@@ -16,7 +16,6 @@ private const val MAX_ANCESTORS = 30
 private const val MAX_ATTEMPTS = 10
 private const val RETRY_DELAY_MS = 16L
 
-/** The space after the last message only fits a one line typing indicator. */
 internal class ChatListSpacing(dexFinder: DexFinder) {
     private val recyclerView = dexFinder.classLoader.loadClass(RECYCLER_VIEW)
     private val chatListView = dexFinder.classLoader.loadClass(CHAT_LIST_VIEW_MANAGER).declaredMethods
@@ -59,7 +58,6 @@ internal class ChatListSpacing(dexFinder: DexFinder) {
         }
     } ?: error("RecyclerView.markItemDecorInsetsDirty not found")
 
-    // Main thread only
     private val lists = HashMap<Int, WeakReference<View>>()
     private val pending = HashMap<Int, Float>()
 
@@ -79,7 +77,6 @@ internal class ChatListSpacing(dexFinder: DexFinder) {
                 return
             }
 
-            // JS gets layout events before the view is mounted
             val view = activity.findViewById<View>(tag)
             if (view == null && attempts > 1) {
                 handler.postDelayed({ trySet(activity, tag, attempts - 1, onFail) }, RETRY_DELAY_MS)
@@ -115,14 +112,11 @@ internal class ChatListSpacing(dexFinder: DexFinder) {
         markItemDecorInsetsDirty.invoke(list)
         list.measureAndLayout()
 
-        // Keep the last message in view
         if (wasAtBottom && spacing > previous && list.canScrollVertically(1)) list.scrollBy(0, spacing - previous)
     }
 
-    /** Discord's own end spacing for [list]. */
     private fun baseSpacing(list: View, decoration: Any): Int {
         endSpacingField.setInt(decoration, -1)
-        // let setFloatingChatInputEnabled write the right spacing back
         setFloating.invoke(list, floatingField.getBoolean(list))
         return endSpacingField.getInt(decoration)
     }
@@ -148,7 +142,6 @@ internal class ChatListSpacing(dexFinder: DexFinder) {
     }
 }
 
-// React Native ignores layout requests from native views
 private fun View.measureAndLayout() {
     measure(
         View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),

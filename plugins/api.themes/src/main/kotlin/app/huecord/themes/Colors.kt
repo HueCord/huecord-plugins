@@ -2,9 +2,9 @@ package app.huecord.themes
 
 import android.content.Context
 import android.content.res.Resources
-import de.robv.android.xposed.XC_MethodHook
 import app.huecord.Logger
 import app.huecord.xposed.api.DexFinder
+import de.robv.android.xposed.XC_MethodHook
 import org.luckypray.dexkit.wrap.DexMethod
 import java.lang.reflect.Modifier
 import java.util.EnumMap
@@ -12,7 +12,6 @@ import java.util.Locale
 
 private const val THEME_MODULE = "com.discord.theme.ThemeModule"
 
-/** Suffix of Discord's per-theme color resources, eg. `background_code_ash` is `BACKGROUND_CODE` of [ThemeBase.DARK]. */
 internal val ThemeBase.resourceSuffix: String
     get() = when (this) {
         ThemeBase.DARK -> "ash"
@@ -21,11 +20,9 @@ internal val ThemeBase.resourceSuffix: String
         ThemeBase.MIDNIGHT -> "onyx"
     }
 
-/** `TEXT_NORMAL` of [ThemeBase.DARK] to `text_normal_ash`, the color resource Discord's native theme reads. */
 internal fun semanticColorResourceName(base: ThemeBase, name: String): String =
     "${name.lowercase(Locale.ROOT)}_${base.resourceSuffix}"
 
-/** Parsed colors, keyed by lowercase color resource name. Invalid hex values are dropped. */
 internal class NativeColors(colors: ThemeColors) {
     val resources: Map<String, Int> = buildMap {
         for ((name, hex) in colors.raw) parseHexColor(hex)?.let { put(name.lowercase(Locale.ROOT), it) }
@@ -37,19 +34,12 @@ internal class NativeColors(colors: ThemeColors) {
     }
 }
 
-/**
- * Discord native theme colors, by color resource name.
- *
- * Discord's theme objects and other native views read colors through `getColorCompat`.
- * Semantic colors only apply where Discord has a resource for them, others follow raw colors.
- */
 internal class DiscordNativeColors(private val dexFinder: DexFinder, private val log: Logger) {
     @Volatile
     private var colors: NativeColors? = null
 
     private var hooked = false
 
-    // Theme objects cache their colors, so they are dropped on change
     private val themeCache: EnumMap<*, *>? by lazy {
         runCatching {
             val updateSaturation = dexFinder.classLoader.loadClass(THEME_MODULE)

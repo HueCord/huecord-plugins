@@ -8,7 +8,6 @@ import app.huecord.xposed.api.DexFinder
 import java.lang.reflect.Modifier
 import java.util.WeakHashMap
 
-// See res/layout/embed_view.xml
 internal class EmbedParts(dexFinder: DexFinder) {
     val setEmbed = dexFinder.findMethod {
         matcher { usingEqStrings("margins", "embed") }
@@ -18,7 +17,6 @@ internal class EmbedParts(dexFinder: DexFinder) {
         .filter { it.type == String::class.java && !Modifier.isStatic(it.modifiers) }
         .onEach { it.isAccessible = true }
 
-    // Main thread only
     private val parts = WeakHashMap<FrameLayout, Parts>()
 
     private class Parts(view: FrameLayout) {
@@ -29,9 +27,10 @@ internal class EmbedParts(dexFinder: DexFinder) {
         val spacer = view.byId<View>("spacer")
     }
 
-    /** The embed's ID if it starts with [prefix]. Its other strings never do, and R8 renamed the field. */
     fun idWith(embed: Any?, prefix: String): String? = embed?.let {
-        embedStrings.firstNotNullOfOrNull { field -> (field.get(it) as String?)?.takeIf { id -> id.startsWith(prefix) } }
+        embedStrings.firstNotNullOfOrNull { field ->
+            (field.get(it) as String?)?.takeIf { id -> id.startsWith(prefix) }
+        }
     }
 
     private fun parts(view: FrameLayout) = parts.getOrPut(view) { Parts(view) }

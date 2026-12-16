@@ -9,7 +9,6 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.UpdateAppearance
 
-// Must match the markers in JS
 private const val HISTORY_START = ''
 private const val HISTORY_END = ''
 private const val EDITED_START = ''
@@ -18,14 +17,11 @@ private const val EDITED_END = ''
 
 private const val HISTORY_ALPHA = 0.5f
 
-// Same as Discord's edited label
 private const val EDITED_SIZE = 0.75f
 
-/** Fades edits of a message and styles their edited labels, and removes the markers JS put. */
 internal fun SpannableStringBuilder.styleHistory() {
     if (TextUtils.indexOf(this, HISTORY_START) < 0 && TextUtils.indexOf(this, EDITED_START) < 0) return
 
-    // Backwards, so earlier markers keep their positions
     while (true) {
         val text = toString()
         val start = maxOf(text.lastIndexOf(HISTORY_START), text.lastIndexOf(EDITED_START))
@@ -58,8 +54,9 @@ internal fun SpannableStringBuilder.styleHistory() {
     }
 }
 
-// Added after the content's own spans, so it fades their colors too
-private class FadeSpan(private val alpha: Float) : CharacterStyle(), UpdateAppearance {
+private class FadeSpan(private val alpha: Float) :
+    CharacterStyle(),
+    UpdateAppearance {
     override fun updateDrawState(paint: TextPaint) {
         paint.alpha = (paint.alpha * alpha).toInt()
     }

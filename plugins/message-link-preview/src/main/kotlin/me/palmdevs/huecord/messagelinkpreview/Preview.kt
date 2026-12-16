@@ -4,11 +4,11 @@ import org.json.JSONObject
 
 private const val CACHE_CAPACITY = 500
 
-// Must match PreviewView in JS
 internal enum class Kind(val jsName: String?) {
     MESSAGE(null),
     SYSTEM("system"),
-    AUTOMOD("automod");
+    AUTOMOD("automod"),
+    ;
 
     companion object {
         fun of(jsName: String?) = entries.firstOrNull { it.jsName == jsName } ?: MESSAGE
@@ -23,14 +23,12 @@ internal class Preview(val row: String?, val error: String?, val kind: Kind) {
 }
 
 internal class PreviewStore {
-    // has to be thread safe
     private val previews = object : LinkedHashMap<String, Preview>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Preview>) = size > CACHE_CAPACITY
     }
 
     operator fun get(messageId: String) = synchronized(previews) { previews[messageId] }
 
-    /** Returns the IDs of the previews that changed. */
     fun put(json: String): Set<String> {
         val obj = JSONObject(json)
 
@@ -43,7 +41,6 @@ internal class PreviewStore {
             )
 
             synchronized(previews) {
-                // Keep the already parsed one
                 if (preview.sameAs(previews[key])) return@mapNotNull null
                 previews[key] = preview
             }

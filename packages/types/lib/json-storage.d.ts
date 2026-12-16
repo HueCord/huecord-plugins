@@ -1,5 +1,4 @@
 import { a as AnyObject, c as If, o as DeepPartial } from "../types-CQfx9DeO.js";
-//#region lib/json-storage/src/index.d.ts
 export declare const pluginStoragePathFor: (id: string, file?: string) => string;
 export type JsonStorageSubscription<T extends AnyObject = AnyObject> = (update: DeepPartial<T>, mode: (typeof JsonStorageUpdateMode)[keyof typeof JsonStorageUpdateMode]) => void;
 export declare const JsonStorageUpdateMode: {
@@ -25,4 +24,3 @@ export interface JsonStorage<T extends AnyObject> {
   exists(): Promise<boolean>;
   delete(): Promise<boolean>;
 }
-//#endregion
