@@ -695,11 +695,11 @@
     },
     "huecord.autoquest": {
       "name": "AutoQuest",
-      "description": "Faz as missões de vídeo do Discord por você e acompanha as de Xbox e PlayStation, sem sair da sua conta. Com o Premium, faz as de vídeo sozinho.",
+      "description": "Faz as missões do Discord por você: vídeo, Xbox e PlayStation, e também jogo, transmissão e atividade de PC (experimental). Com o Premium, faz sozinho.",
       "author": "HueCord",
       "icon": "QuestsIcon",
       "channels": {
-        "latest": "2.0.0"
+        "latest": "2.1.0"
       },
       "versions": {
         "1.0.0": {
@@ -732,6 +732,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.0.0.zip",
           "sha256": "cc323cad77a4bdc8f053dbbbb84370b958f718149335f9e3ed918029ddf21045",
           "size": 10965,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        },
+        "2.1.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.1.0.zip",
+          "sha256": "46375ed799a316fe0b8e36c05475a0a6151a46abce29d1c784f1dc62fd7becd7",
+          "size": 12346,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
