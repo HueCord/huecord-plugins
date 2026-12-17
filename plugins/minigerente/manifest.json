@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "huecord.minigerente",
+  "name": "MiniGerente",
+  "description": "Faxina da conta por comandos: feche DMs, apague suas mensagens, saia de servidores e organize amigos e bloqueados.",
+  "author": "HueCord",
+  "icon": "TrashIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": "*"
+    },
+    "dev.cocobo1.command-lib": {
+      "version": ">=2 <3"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}
