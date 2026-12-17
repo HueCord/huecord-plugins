@@ -5,10 +5,18 @@ export const TaskPriority = [
     'WATCH_VIDEO',
     'PLAY_ON_XBOX',
     'PLAY_ON_PLAYSTATION',
+    'PLAY_ON_DESKTOP',
+    'PLAY_ON_DESKTOP_V2',
+    'STREAM_ON_DESKTOP',
+    'PLAY_ACTIVITY',
 ] as const
 
 export type TaskType = (typeof TaskPriority)[number]
-export type QuestKind = 'video' | 'console'
+export type QuestKind = 'video' | 'console' | 'desktop'
+
+export interface ListOptions {
+    desktop?: boolean
+}
 export type QuestStatus = 'todo' | 'progress' | 'completed'
 export type QuestOrder = 'orbs' | 'expiring' | 'fastest'
 
@@ -32,6 +40,7 @@ export interface Quest {
     enrolledAt: number | null
     reward: Reward
     trafficMetadataSealed: string | null
+    applicationId: string | null
     heroUrl: string | null
     iconUrl: string | null
     colors: [string, string] | null
@@ -53,6 +62,10 @@ const KindOf: Record<TaskType, QuestKind> = {
     WATCH_VIDEO: 'video',
     PLAY_ON_XBOX: 'console',
     PLAY_ON_PLAYSTATION: 'console',
+    PLAY_ON_DESKTOP: 'desktop',
+    PLAY_ON_DESKTOP_V2: 'desktop',
+    STREAM_ON_DESKTOP: 'desktop',
+    PLAY_ACTIVITY: 'desktop',
 }
 
 const TaskText: Record<TaskType, string> = {
@@ -60,6 +73,10 @@ const TaskText: Record<TaskType, string> = {
     WATCH_VIDEO: 'Vídeo de',
     PLAY_ON_XBOX: 'Jogar no Xbox por',
     PLAY_ON_PLAYSTATION: 'Jogar no PlayStation por',
+    PLAY_ON_DESKTOP: 'Jogar no PC por',
+    PLAY_ON_DESKTOP_V2: 'Jogar no PC por',
+    STREAM_ON_DESKTOP: 'Transmitir no PC por',
+    PLAY_ACTIVITY: 'Atividade no Discord por',
 }
 
 const isRecord = (value: unknown): value is Record<string, any> =>
@@ -112,7 +129,7 @@ export function taskLabel(taskTypes: readonly TaskType[], target: number) {
     return `${text} ${duration(target)}`
 }
 
-function pickTask(taskConfig: any) {
+function pickTask(taskConfig: any, desktop: boolean) {
     const tasks = isRecord(taskConfig?.tasks) ? taskConfig.tasks : {}
     const names = Object.keys(tasks)
     if (
@@ -122,21 +139,37 @@ function pickTask(taskConfig: any) {
         return null
     const usable = TaskPriority.filter(type => {
         const target = Number(tasks[type]?.target)
-        return names.includes(type) && Number.isFinite(target) && target > 0
+        return (
+            names.includes(type) &&
+            (desktop || KindOf[type] !== 'desktop') &&
+            Number.isFinite(target) &&
+            target > 0
+        )
     })
     const first = usable[0]
     if (first) {
         const types = usable.filter(type => KindOf[type] === KindOf[first])
-        return { types, target: Number(tasks[first].target) }
+        const appId = tasks[first].applications?.[0]?.id ?? null
+        return {
+            types,
+            target: Number(tasks[first].target),
+            applicationId: appId == null ? null : String(appId),
+        }
     }
     return names.some(
-        name => !(TaskPriority as readonly string[]).includes(name),
+        name =>
+            !(TaskPriority as readonly string[]).includes(name) ||
+            KindOf[name as TaskType] === 'desktop',
     )
         ? null
         : undefined
 }
 
-export function listQuests(data: any, now: number): QuestList {
+export function listQuests(
+    data: any,
+    now: number,
+    { desktop = false }: ListOptions = {},
+): QuestList {
     const excluded = new Set<string>(
         (Array.isArray(data?.excluded_quests) ? data.excluded_quests : []).map(
             (q: any) => String(q?.id),
@@ -169,7 +202,7 @@ export function listQuests(data: any, now: number): QuestList {
             continue
         if (blockedUntil !== null && enrolledAt === null && !completed) continue
 
-        const task = pickTask(config.task_config_v2)
+        const task = pickTask(config.task_config_v2, desktop)
         if (!task) {
             if (task === null && !completed) elsewhere++
             continue
@@ -215,6 +248,11 @@ export function listQuests(data: any, now: number): QuestList {
                 typeof raw.traffic_metadata_sealed === 'string'
                     ? raw.traffic_metadata_sealed
                     : null,
+            applicationId:
+                task.applicationId ??
+                (config.application?.id == null
+                    ? null
+                    : String(config.application.id)),
             heroUrl: assetUrl(id, assets.hero),
             iconUrl: assetUrl(id, assets.game_tile_dark || assets.game_tile),
             colors:

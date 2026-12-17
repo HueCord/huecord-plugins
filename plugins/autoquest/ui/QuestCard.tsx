@@ -69,9 +69,9 @@ export default function QuestCard({
     ].filter(Boolean)
 
     const runningText = running
-        ? quest.kind === 'video'
-            ? 'mantenha o HueCord aberto'
-            : 'jogue no console; o progresso aparece aqui'
+        ? quest.kind === 'console'
+            ? 'jogue no console; o progresso aparece aqui'
+            : 'mantenha o HueCord aberto'
         : null
 
     return (

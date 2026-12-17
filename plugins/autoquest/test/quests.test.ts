@@ -72,6 +72,7 @@ describe('listQuests', () => {
             enrolledAt: Date.parse('2026-12-17T11:00:00Z'),
             reward: { type: 4, text: '700 Orbs', orbs: 700 },
             trafficMetadataSealed: 'sealed-1',
+            applicationId: '900',
             heroUrl: 'https://cdn.discordapp.com/assets/quests/1/hero.png',
             iconUrl: 'https://cdn.discordapp.com/assets/quests/1/tile.png',
             colors: ['#111111', '#222222'],
@@ -280,6 +281,64 @@ describe('listQuests', () => {
         expect(list.elsewhere).toBe(5)
     })
 
+    test('com as missões de PC ligadas mostra jogo, transmissão e atividade', () => {
+        const list = listQuests(
+            {
+                quests: [
+                    raw('pc', {
+                        config: {
+                            application: { id: '777', name: 'Jogo' },
+                            task_config_v2: {
+                                join_operator: 'or',
+                                tasks: {
+                                    PLAY_ON_DESKTOP: {
+                                        target: 900,
+                                        applications: [{ id: '555' }],
+                                    },
+                                },
+                            },
+                        },
+                    }),
+                    raw('live', tasks({ STREAM_ON_DESKTOP: { target: 900 } })),
+                    raw('atividade', tasks({ PLAY_ACTIVITY: { target: 600 } })),
+                    raw(
+                        'conquista',
+                        tasks({ ACHIEVEMENT_IN_GAME: { target: 1 } }),
+                    ),
+                ],
+            },
+            now,
+            { desktop: true },
+        )
+        expect(
+            list.quests.map(q => [q.id, q.kind, q.taskType, q.applicationId]),
+        ).toEqual([
+            ['pc', 'desktop', 'PLAY_ON_DESKTOP', '555'],
+            ['live', 'desktop', 'STREAM_ON_DESKTOP', '900'],
+            ['atividade', 'desktop', 'PLAY_ACTIVITY', '900'],
+        ])
+        expect(list.elsewhere).toBe(1)
+    })
+
+    test('prefere vídeo a PC mesmo com as missões de PC ligadas', () => {
+        const [quest] = listQuests(
+            {
+                quests: [
+                    raw(
+                        '1',
+                        tasks({
+                            PLAY_ON_DESKTOP: { target: 900 },
+                            WATCH_VIDEO: { target: 60 },
+                        }),
+                    ),
+                ],
+            },
+            now,
+            { desktop: true },
+        ).quests
+        expect(quest?.kind).toBe('video')
+    })
+
     test('usa a tarefa possível quando a missão aceita qualquer uma', () => {
         const [quest] = listQuests(
             {
@@ -403,6 +462,15 @@ describe('textos', () => {
         )
         expect(taskLabel(['PLAY_ON_XBOX', 'PLAY_ON_PLAYSTATION'], 900)).toBe(
             'Jogar no Xbox ou PlayStation por 15 minutos',
+        )
+        expect(taskLabel(['PLAY_ON_DESKTOP'], 900)).toBe(
+            'Jogar no PC por 15 minutos',
+        )
+        expect(taskLabel(['STREAM_ON_DESKTOP'], 900)).toBe(
+            'Transmitir no PC por 15 minutos',
+        )
+        expect(taskLabel(['PLAY_ACTIVITY'], 600)).toBe(
+            'Atividade no Discord por 10 minutos',
         )
     })
 })

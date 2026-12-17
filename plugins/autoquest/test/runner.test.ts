@@ -20,6 +20,7 @@ function quest(overrides: Partial<Quest> = {}): Quest {
         enrolledAt: start,
         reward: { type: 4, text: '700 Orbs', orbs: 700 },
         trafficMetadataSealed: null,
+        applicationId: '900',
         heroUrl: null,
         iconUrl: null,
         colors: null,
@@ -36,18 +37,28 @@ const consoleQuest = (overrides: Partial<Quest> = {}) =>
         ...overrides,
     })
 
+const desktopQuest = (overrides: Partial<Quest> = {}) =>
+    quest({
+        kind: 'desktop',
+        taskType: 'PLAY_ON_DESKTOP',
+        taskTypes: ['PLAY_ON_DESKTOP'],
+        target: 120,
+        ...overrides,
+    })
+
 type Handler = (...args: any[]) => Reply | Promise<Reply>
+type Kind = keyof QuestApi | 'heartbeat'
 
 function harness(
-    handlers: Partial<Record<keyof QuestApi, Handler>>,
+    handlers: Partial<Record<Kind, Handler>>,
     { abortAfter }: { abortAfter?: number } = {},
 ) {
     let now = start
     const controller = new AbortController()
     const progress: number[] = []
     const notes: string[] = []
-    const calls: { kind: keyof QuestApi; args: unknown[]; at: number }[] = []
-    const fallback: Record<keyof QuestApi, Handler> = {
+    const calls: { kind: Kind; args: unknown[]; at: number }[] = []
+    const fallback: Record<Kind, Handler> = {
         fetchQuests: () => ({ status: 200, body: { quests: [] } }),
         fetchStanding: () => ({ status: 200, body: {} }),
         enroll: () => ({
@@ -60,9 +71,10 @@ function harness(
         }),
         consoleStart: () => ({ status: 200, body: { started: true } }),
         consoleStop: () => ({ status: 204, body: null }),
+        heartbeat: () => ({ status: 200, body: {} }),
     }
     const api = Object.fromEntries(
-        (Object.keys(fallback) as (keyof QuestApi)[]).map(kind => [
+        (Object.keys(fallback) as Kind[]).map(kind => [
             kind,
             async (...args: unknown[]) => {
                 calls.push({ kind, args, at: now })
@@ -71,17 +83,20 @@ function harness(
                 return (handlers[kind] ?? fallback[kind])(...args)
             },
         ]),
-    ) as unknown as QuestApi
+    ) as unknown as QuestApi & {
+        heartbeat(quest: Quest, terminal: boolean): Promise<Reply>
+    }
 
     return {
         calls,
         progress,
         notes,
-        of: (kind: keyof QuestApi) => calls.filter(c => c.kind === kind),
+        of: (kind: Kind) => calls.filter(c => c.kind === kind),
         clock: () => now,
         run: (q: Quest) =>
             runQuest(q, {
                 api,
+                desktop: { heartbeat: api.heartbeat },
                 now: () => now,
                 random: () => 0.5,
                 sleep: async ms => {
@@ -456,3 +471,90 @@ describe('console', () => {
         expect((await h.run(consoleQuest())).reason).toBe(Reasons.gone)
     })
 })
+
+describe('PC', () => {
+    const beat = (value: number, done = false): Reply =>
+        progressReply('PLAY_ON_DESKTOP', value, done)
+
+    test('manda heartbeat até concluir e fecha com o terminal', async () => {
+        let value = 0
+        const h = harness({
+            heartbeat: (_q, terminal: boolean) => {
+                if (terminal) return beat(value)
+                value += 30
+                return beat(value, value >= 120)
+            },
+        })
+        const result = await h.run(desktopQuest({ enrolledAt: null }))
+        expect(result).toEqual({ completed: true, progress: 120, reason: null })
+        expect(h.calls[0]?.kind).toBe('enroll')
+        const beats = h.of('heartbeat')
+        expect(beats.at(-1)?.args[1]).toBe(true)
+        for (let i = 1; i < beats.length - 1; i++)
+            expect(beats[i]!.at - beats[i - 1]!.at).toBeGreaterThanOrEqual(
+                20_000,
+            )
+        expect(h.of('videoProgress').length).toBe(0)
+        expect(h.of('consoleStart').length).toBe(0)
+    })
+
+    test('o heartbeat usa o módulo de PC, não o HTTP do app', async () => {
+        const h = harness({
+            heartbeat: (_q, terminal: boolean) =>
+                terminal ? beat(120) : beat(120, true),
+        })
+        await h.run(desktopQuest())
+        expect(h.of('heartbeat').length).toBeGreaterThan(0)
+    })
+
+    test('401 para na hora, sem terminal e sem mais pedidos', async () => {
+        const h = harness({
+            heartbeat: () => ({ status: 401, body: {} }),
+        })
+        const result = await h.run(desktopQuest())
+        expect(result.reason).toBe(Reasons.auth)
+        expect(h.calls.map(c => c.kind)).toEqual(['heartbeat'])
+    })
+
+    test('desiste quando o progresso não anda e fecha a sessão', async () => {
+        const h = harness({ heartbeat: () => beat(10) })
+        const result = await h.run(desktopQuest())
+        expect(result.reason).toBe(Reasons.stuck)
+        expect(h.of('heartbeat').at(-1)?.args[1]).toBe(true)
+    })
+
+    test('cancelar manda o terminal para fechar a sessão', async () => {
+        let value = 0
+        const h = harness(
+            {
+                heartbeat: () => {
+                    value += 10
+                    return beat(value)
+                },
+            },
+            { abortAfter: 2 },
+        )
+        const result = await h.run(desktopQuest())
+        expect(result.reason).toBe(Reasons.cancelled)
+        expect(h.of('heartbeat').at(-1)?.args[1]).toBe(true)
+    })
+
+    test('sem o módulo de PC não faz nada', async () => {
+        const h = harness({})
+        const result = await runQuestWithout(desktopQuest(), h)
+        expect(result.completed).toBe(false)
+        expect(result.reason).toContain('Missões de PC')
+    })
+})
+
+function runQuestWithout(q: Quest, _h: ReturnType<typeof harness>) {
+    return runQuest(q, {
+        api: {} as QuestApi,
+        now: () => start,
+        random: () => 0.5,
+        sleep: async () => {},
+        signal: new AbortController().signal,
+        onProgress: () => {},
+        onNote: () => {},
+    })
+}

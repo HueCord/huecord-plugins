@@ -5,6 +5,7 @@ import { listQuests } from './quests'
 import { Reasons, runQuest } from './runner'
 import { parseStanding } from './standing'
 import type { AccountState } from './block'
+import type { DesktopApi } from './desktop'
 import type { QuestApi, Reply } from './discord'
 import type { PremiumCache } from './premium'
 import type { Quest, QuestOrder } from './quests'
@@ -13,10 +14,15 @@ import type { RunResult } from './runner'
 export interface Settings {
     auto: boolean
     order: QuestOrder
+    pcQuests: boolean
     premiumCache?: PremiumCache
 }
 
-export const DefaultSettings: Settings = { auto: false, order: 'orbs' }
+export const DefaultSettings: Settings = {
+    auto: false,
+    order: 'orbs',
+    pcQuests: false,
+}
 
 export interface RunningQuest {
     quest: Quest
@@ -49,6 +55,7 @@ export interface Clock {
 
 interface Options {
     api: QuestApi
+    desktop?: DesktopApi
     settings(): Settings
     saveSettings(change: Partial<Settings>): void
     isPremium(userId: string): Promise<boolean>
@@ -110,6 +117,9 @@ export function createController(options: Options) {
         for (const listener of listeners) listener()
     }
 
+    const pcEnabled = () =>
+        options.settings().pcQuests === true && !!options.desktop
+
     function followAccount() {
         const user = options.userId()
         if (owner !== undefined && user !== owner) {
@@ -149,6 +159,7 @@ export function createController(options: Options) {
             const { quests, elsewhere, blockedUntil } = listQuests(
                 reply.body,
                 clock.now(),
+                { desktop: pcEnabled() },
             )
             halted = false
             lastRefresh = clock.now()
@@ -193,7 +204,7 @@ export function createController(options: Options) {
         })
     }
 
-    function guardApi(controller: AbortController, runOwner: string): QuestApi {
+    function guardApi(controller: AbortController, runOwner: string) {
         const changed = () => options.userId() !== runOwner
         const guard =
             <A extends unknown[]>(call: (...args: A) => Promise<Reply>) =>
@@ -206,8 +217,8 @@ export function createController(options: Options) {
                 if (changed()) controller.abort()
                 return reply
             }
-        const { api } = options
-        return {
+        const { api, desktop } = options
+        const guarded: QuestApi = {
             fetchQuests: guard(() => api.fetchQuests()),
             fetchStanding: guard(() => api.fetchStanding()),
             enroll: guard(quest => api.enroll(quest)),
@@ -217,6 +228,15 @@ export function createController(options: Options) {
             consoleStart: guard(quest => api.consoleStart(quest)),
             consoleStop: guard(quest => api.consoleStop(quest)),
         }
+        const pc: DesktopApi | undefined =
+            desktop && pcEnabled()
+                ? {
+                      heartbeat: guard((quest, terminal: boolean) =>
+                          desktop.heartbeat(quest, terminal),
+                      ),
+                  }
+                : undefined
+        return { api: guarded, desktop: pc }
     }
 
     async function start(questId: string) {
@@ -226,6 +246,7 @@ export function createController(options: Options) {
         if (halted || state.running || !runOwner) return
         const quest = state.quests.find(q => q.id === questId)
         if (!quest || quest.status === 'completed') return
+        if (quest.kind === 'desktop' && !pcEnabled()) return
 
         const controller = new AbortController()
         abort = controller
@@ -241,7 +262,7 @@ export function createController(options: Options) {
         let result: RunResult
         try {
             result = await runQuest(quest, {
-                api: guardApi(controller, runOwner),
+                ...guardApi(controller, runOwner),
                 now: clock.now,
                 random: clock.random,
                 sleep: clock.sleep,
@@ -347,7 +368,8 @@ export function createController(options: Options) {
         const next = pickNext(
             state.quests.filter(
                 quest =>
-                    quest.kind === 'video' &&
+                    (quest.kind === 'video' ||
+                        (quest.kind === 'desktop' && pcEnabled())) &&
                     quest.status !== 'completed' &&
                     canAutoStart(state.account, quest.enrolledAt !== null, now),
             ),

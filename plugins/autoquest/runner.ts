@@ -1,4 +1,5 @@
 import { taskProgress } from './quests'
+import type { DesktopApi } from './desktop'
 import type { QuestApi, Reply } from './discord'
 import type { Quest } from './quests'
 
@@ -10,6 +11,7 @@ export interface RunContext {
     signal: AbortSignal
     onProgress(value: number): void
     onNote(text: string): void
+    desktop?: DesktopApi
 }
 
 export interface RunResult {
@@ -25,6 +27,9 @@ const ConsolePollSpreadMs = 15_000
 const ConsoleIdlePolls = 20
 const MaxVideoRejections = 12
 const MaxVideoStuck = 20
+const MaxHeartbeatStuck = 8
+const HeartbeatMs = 24_000
+const HeartbeatSpreadMs = 3_000
 const MaxHttpErrors = 6
 const MaxRateLimits = 30
 const ErrorSuspended = 260024
@@ -38,6 +43,7 @@ export const Reasons = {
     gone: 'A missão ficou indisponível ou expirou',
     expired: 'A missão expirou',
     stuck: 'O progresso parou de avançar',
+    desktopOff: 'Ative as Missões de PC para fazer esta missão',
     consoleIdle:
         'O Discord não viu você jogando no console por mais de 20 minutos',
     unconfirmed: 'O Discord não marcou a missão como concluída',
@@ -147,6 +153,10 @@ export async function runQuest(
         return true
     }
 
+    const desktop = ctx.desktop
+    if (quest.kind === 'desktop' && !desktop)
+        return { completed: false, progress, reason: Reasons.desktopOff }
+
     if (quest.enrolledAt === null) {
         const reply = await api.enroll(quest)
         if (reply.status !== 200) {
@@ -203,6 +213,40 @@ export async function runQuest(
                 track(server.value)
             } else if (++stuck >= MaxVideoStuck) fail(Reasons.stuck)
         }
+    } else if (quest.kind === 'desktop' && desktop) {
+        let stuck = 0
+        let opened = false
+        const close = () =>
+            desktop.heartbeat(quest, true).catch(() => undefined)
+
+        while (progress < quest.target && active()) {
+            const reply = await desktop.heartbeat(quest, false)
+            if (reply.status !== 200) {
+                if (!(await recover(reply, false))) break
+                continue
+            }
+
+            opened = true
+            httpErrors = 0
+            rateLimits = 0
+            const server = taskProgress(reply.body, quest.taskTypes)
+            if (server.done || (server.value ?? 0) >= quest.target) {
+                completed = true
+                track(quest.target)
+                await close()
+                break
+            }
+            if (server.value !== null && server.value > progress) {
+                stuck = 0
+                track(server.value)
+            } else if (++stuck >= MaxHeartbeatStuck) {
+                fail(Reasons.stuck)
+                break
+            }
+            await pause(jitter(HeartbeatMs, HeartbeatSpreadMs))
+        }
+
+        if (!completed && opened && !fatal) await close()
     } else {
         const platform = platformOf(quest)
         const started = await api.consoleStart(quest)

@@ -2,6 +2,7 @@ import { Stores } from '@huecord/discord/flux'
 import { lookupModule } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { createController, DefaultSettings } from './controller'
+import { createDesktopApi } from './desktop'
 import { createQuestApi } from './discord'
 import { instance } from './instance'
 import { createPremiumClient, PremiumApiUrl } from './premium'
@@ -9,6 +10,7 @@ import Screen, { notify, premiumContext } from './ui/Screen'
 import type { Settings } from './controller'
 import type { NativeHttp } from './discord'
 
+type AuthenticationStore = { getToken(): string | null | undefined }
 type UserStore = {
     getCurrentUser():
         | { id: string; username: string; globalName?: string }
@@ -51,6 +53,15 @@ export default plugin<{ jsonStorage: Settings }>({
 
         const controller = createController({
             api: createQuestApi(nativeHttp),
+            desktop: createDesktopApi({
+                token: () =>
+                    (
+                        Stores.AuthenticationStore as unknown as
+                            | AuthenticationStore
+                            | undefined
+                    )?.getToken(),
+                fetch: (input, init) => fetch(input, init),
+            }),
             settings: () => ({ ...DefaultSettings, ...jsonStorage.cache }),
             saveSettings: change => void jsonStorage.set(change),
             isPremium: premiumClient.isPremium,

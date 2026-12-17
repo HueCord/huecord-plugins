@@ -75,8 +75,22 @@ function setup({
         ]),
     ) as unknown as QuestApi
 
+    const desktop = {
+        heartbeat: async (_q: unknown, terminal: boolean) => {
+            calls.push(terminal ? 'heartbeat-terminal' : 'heartbeat')
+            return {
+                status: 200,
+                body: {
+                    progress: { PLAY_ON_DESKTOP: { value: 30 } },
+                    completed_at: 'x',
+                },
+            }
+        },
+    }
+
     const controller = createController({
         api: wrapped,
+        desktop,
         settings: () => ({ ...DefaultSettings, ...settings }),
         saveSettings: () => {},
         isPremium: async () => {
@@ -341,6 +355,52 @@ describe('controller', () => {
         })
         await Promise.all([controller.autoTick(), controller.autoTick()])
         expect(premiumChecks.count).toBe(1)
+    })
+
+    test('missões de PC só aparecem com a opção ligada', async () => {
+        const quests = list(raw('pc', 'PLAY_ON_DESKTOP'))
+        const off = setup({ api: { fetchQuests: async () => quests } })
+        await off.controller.refresh()
+        expect(off.controller.getState().quests).toEqual([])
+        expect(off.controller.getState().elsewhere).toBe(1)
+
+        const on = setup({
+            settings: { pcQuests: true },
+            api: { fetchQuests: async () => quests },
+        })
+        await on.controller.refresh()
+        expect(on.controller.getState().quests.map(q => q.kind)).toEqual([
+            'desktop',
+        ])
+        await on.controller.start('pc')
+        expect(on.calls).toContain('heartbeat')
+        expect(on.controller.getState().lastResult?.completed).toBe(true)
+    })
+
+    test('desligar a opção no meio impede começar missão de PC', async () => {
+        const settings: Partial<Settings> = { pcQuests: true }
+        const { controller, calls } = setup({
+            settings,
+            api: {
+                fetchQuests: async () => list(raw('pc', 'PLAY_ON_DESKTOP')),
+            },
+        })
+        await controller.refresh()
+        settings.pcQuests = false
+        calls.length = 0
+        await controller.start('pc')
+        expect(calls).not.toContain('heartbeat')
+    })
+
+    test('o automático faz PC só com a opção ligada', async () => {
+        const quests = list(raw('pc', 'PLAY_ON_DESKTOP'))
+        const on = setup({
+            settings: { auto: true, pcQuests: true },
+            api: { fetchQuests: async () => quests },
+        })
+        await on.controller.refresh()
+        await on.controller.autoTick()
+        expect(on.calls).toContain('heartbeat')
     })
 
     test('desligar o plugin cancela a missão em andamento', async () => {
