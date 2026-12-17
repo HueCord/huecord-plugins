@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "huecord.autoquest",
+  "name": "AutoQuest",
+  "description": "Faz as missões do Discord por você: escolha a missão e acompanhe o progresso. Com o Premium, faz as missões novas sozinho.",
+  "author": "HueCord",
+  "icon": "QuestsIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}
