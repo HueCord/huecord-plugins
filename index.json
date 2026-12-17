@@ -418,8 +418,14 @@
       "description": "Personaliza a interface do Discord com círculos ou quadrados",
       "author": "cocobo1 <767650984175992833> (https://cocobo1.dev \"Website\") (https://github.com/c0c0b01 \"GitHub\") (https://github.com/sponsors/c0c0b01 \"Donate\")",
       "icon": "ServerGridIcon",
+      "i18n": {
+        "en": {
+          "name": "ShapeCord",
+          "description": "Customizes Discord's interface with circles or squares."
+        }
+      },
       "channels": {
-        "latest": "1.0.1"
+        "latest": "1.0.2"
       },
       "versions": {
         "1.0.0": {
@@ -445,6 +451,25 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.shapecord@1.0.1.zip",
           "sha256": "b688a269bcf85b18fb198d12d67e0ccc863bca46a5cad496aecffcd83d0a8eae",
           "size": 8789,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            },
+            "dev.cocobo1.painter-lib": {
+              "version": ">=1 <2"
+            }
+          }
+        },
+        "1.0.2": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.shapecord@1.0.2.zip",
+          "sha256": "3de750520a27d8583086e3c080a85d9686be37ca92758ccc2ddb04cacdd3c524",
+          "size": 8841,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -1930,8 +1955,14 @@
       "description": "Substitui a gg sans do Discord pela Google Sans Flex.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "GoogleNeutralIcon",
+      "i18n": {
+        "en": {
+          "name": "Google Sans Flex",
+          "description": "Replaces Discord's gg sans font with Google Sans Flex."
+        }
+      },
       "channels": {
-        "latest": "1.0.1"
+        "latest": "1.0.2"
       },
       "versions": {
         "1.0.0": {
@@ -1954,6 +1985,22 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.google-sans-flex@1.0.1.zip",
           "sha256": "8ad9198cd3ed8946a6b130711aa012152020683f2568e97853934bed648e1dad",
           "size": 2424266,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.2": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.google-sans-flex@1.0.2.zip",
+          "sha256": "e14f80f5cdaa4bf2ceffcbca63fbb0e0f683f8694c88ca909030095d0aea1b0a",
+          "size": 2424306,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
