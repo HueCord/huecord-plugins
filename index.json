@@ -338,7 +338,7 @@
       ],
       "icon": "ChatCheckIcon",
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.1.0"
       },
       "versions": {
         "1.0.2": {
@@ -364,6 +364,22 @@
             },
             "discord": {
               "version": "*"
+            }
+          }
+        },
+        "1.1.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.nexza.read-all-notifications@1.1.0.zip",
+          "sha256": "7d90785ca39c46695e99b23f7514d610db1f8720f460c8ba7dfc56482d3e584b",
+          "size": 1409,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
             }
           }
         }
@@ -616,7 +632,7 @@
       "author": "HueCord",
       "icon": "QuestsIcon",
       "channels": {
-        "latest": "2.1.0"
+        "latest": "2.2.0"
       },
       "versions": {
         "1.0.0": {
@@ -670,16 +686,33 @@
               "version": ">=350.2"
             }
           }
+        },
+        "2.2.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.2.0.zip",
+          "sha256": "03a9de9e34c7a81d9e93fb38e107bb0866e995624aeb55dcde7a97384c527119",
+          "size": 12504,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {}
+          }
         }
       }
     },
     "huecord.minigerente": {
       "name": "MiniGerente",
-      "description": "Faxina da conta por comandos: feche DMs, apague suas mensagens, saia de servidores e organize amigos e bloqueados.",
+      "description": "Faxina da conta num botão na barra lateral: feche DMs, saia de servidores, organize amigos e bloqueados e, segurando uma conversa, apague suas mensagens.",
       "author": "HueCord",
       "icon": "TrashIcon",
       "channels": {
-        "latest": "1.0.0"
+        "latest": "2.0.0"
       },
       "versions": {
         "1.0.0": {
@@ -695,6 +728,26 @@
             },
             "dev.cocobo1.command-lib": {
               "version": ">=2 <3"
+            }
+          }
+        },
+        "2.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.minigerente@2.0.0.zip",
+          "sha256": "33e5f202faeb479abbcca1a0a3668afbff217c6e831bd5c582f0918d4aef8cd9",
+          "size": 9578,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {},
+            "dev.tralwdwd.action-sheet-patcher": {
+              "version": ">=1.0.0"
             }
           }
         }
@@ -794,6 +847,34 @@
               "version": ">=1 <2"
             },
             "huecord.settings.plugins": {}
+          }
+        }
+      }
+    },
+    "huecord.sidebar": {
+      "name": "Botões da barra lateral",
+      "description": "Biblioteca que deixa os plugins colocarem botões na barra de servidores, abaixo das suas DMs.",
+      "author": "HueCord",
+      "contributors": [
+        "unalivin (https://github.com/unalivin \"GitHub\")",
+        "kemo (https://github.com/kem0x \"GitHub\")"
+      ],
+      "icon": "AppsIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.sidebar@1.0.0.zip",
+          "sha256": "efc5c0d2143c314fca0f2ac389ba624c0115d1afb7d651ce8e021bb331392dc7",
+          "size": 3016,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
           }
         }
       }
