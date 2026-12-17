@@ -3,12 +3,18 @@
   "id": "huecord.settings.themes",
   "name": "Temas",
   "description": "Temas de cores e pacotes de fontes, ícones e emojis.",
+  "i18n": {
+    "en": {
+      "name": "Themes",
+      "description": "Color themes, font packs, icon packs, and emoji packs."
+    }
+  },
   "author": "HueCord",
   "contributors": [
     "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
   ],
   "icon": "PaintPaletteIcon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

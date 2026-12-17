@@ -142,6 +142,7 @@ function writeArtifact(
     fileName: string,
     id: string,
     version: string,
+    extra: Record<string, unknown> = {},
 ): string {
     const manifest = {
         format: 1,
@@ -149,6 +150,7 @@ function writeArtifact(
         name: 'Demo',
         version,
         dependencies: { 'huecord.api': { version: '>=1.0.0' }, discord: {} },
+        ...extra,
     }
     const path = join(dir, fileName)
     writeFileSync(
@@ -248,6 +250,43 @@ describe('Pool integrity', () => {
         expect(
             Object.keys(index.plugins['com.example.demo']?.versions ?? {}),
         ).toEqual(['1.0.0'])
+    })
+
+    test('carries the translations of the newest manifest', () => {
+        const dir = emptyPool()
+        const old = writeArtifact(
+            dir,
+            'com.example.demo@1.0.0.zip',
+            'com.example.demo',
+            '1.0.0',
+            { i18n: { en: { name: 'Old' } } },
+        )
+        const path = writeArtifact(
+            dir,
+            'com.example.demo@1.1.0.zip',
+            'com.example.demo',
+            '1.1.0',
+            { i18n: { en: { name: 'Demo EN', description: 'In English' } } },
+        )
+        const index = generateIndex([...artifacts(old), ...artifacts(path)])
+        expect(index.plugins['com.example.demo']?.i18n).toEqual({
+            en: { name: 'Demo EN', description: 'In English' },
+        })
+    })
+
+    test('leaves the translations out when there are none', () => {
+        const dir = emptyPool()
+        const path = writeArtifact(
+            dir,
+            'com.example.demo@1.0.0.zip',
+            'com.example.demo',
+            '1.0.0',
+        )
+        expect(
+            'i18n' in
+                (generateIndex(artifacts(path)).plugins['com.example.demo'] ??
+                    {}),
+        ).toBe(false)
     })
 
     test('reports a name that disagrees with the manifest inside', () => {

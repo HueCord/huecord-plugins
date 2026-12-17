@@ -3,12 +3,18 @@
   "id": "bleelblep.hide-call-buttons",
   "name": "Ocultar botões de chamada",
   "description": "Oculta os botões de chamada e de vídeo nos perfis, no topo das DMs, na lista de amigos e nos canais de voz.",
+  "i18n": {
+    "en": {
+      "name": "Hide Call Buttons",
+      "description": "Hide call and video buttons on profiles, at the top of DMs, in the friends list and in voice channels."
+    }
+  },
   "author": "bleelblep <119043674385547264>",
   "contributors": [
     "John <780819226839220265> (https://github.com/janisslsm \"GitHub\")"
   ],
   "icon": "PhoneCallIcon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

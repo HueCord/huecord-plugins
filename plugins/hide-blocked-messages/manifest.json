@@ -3,9 +3,15 @@
   "id": "palmdevs.hide-blocked-messages",
   "name": "Ocultar mensagens bloqueadas",
   "description": "Oculta mensagens de usuários bloqueados ou ignorados, remove opcionalmente as respostas a eles e os oculta do indicador de digitação.",
+  "i18n": {
+    "en": {
+      "name": "Hide Blocked Messages",
+      "description": "Hides messages from blocked or ignored users, optionally removes replies to them, and hides them from the typing indicator."
+    }
+  },
   "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
   "icon": "DenyIcon",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

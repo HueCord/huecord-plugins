@@ -3,9 +3,15 @@
   "id": "huecord.rotating-status",
   "name": "Status rotativo",
   "description": "Troca o seu status personalizado entre várias frases de tempos em tempos.",
+  "i18n": {
+    "en": {
+      "name": "Rotating Status",
+      "description": "Cycles your custom status through several phrases from time to time."
+    }
+  },
   "author": "HueCord",
   "icon": "RetryIcon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

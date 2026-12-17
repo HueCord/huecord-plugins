@@ -101,7 +101,15 @@ interface Manifest {
     icon?: string
     version: string
     dependencies?: Record<string, { version?: string; optional?: boolean }>
+    i18n?: Translations
 }
+
+type Translations = Record<string, { name?: string; description?: string }>
+
+const hasTranslations = (
+    i18n: Translations | undefined,
+): i18n is Translations =>
+    !!i18n && typeof i18n === 'object' && Object.keys(i18n).length > 0
 
 function validateManifest(manifest: Manifest, source: string): void {
     if (manifest.format !== MANIFEST_FORMAT)
@@ -236,6 +244,7 @@ interface IndexPlugin {
     author: string
     contributors?: string[]
     icon?: string
+    i18n?: Translations
     channels: Record<string, string>
     versions: Record<string, IndexVersion>
 }
@@ -377,6 +386,7 @@ export function generateIndex(artifacts: Artifact[], config: RepoConfig = {}) {
                 ? { contributors: manifest.contributors }
                 : {}),
             ...(manifest.icon ? { icon: manifest.icon } : {}),
+            ...(hasTranslations(manifest.i18n) ? { i18n: manifest.i18n } : {}),
             channels,
             versions: plugin.versions,
         }

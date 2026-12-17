@@ -3,13 +3,19 @@
   "id": "thororen.nsfw-blur",
   "name": "Desfoque NSFW",
   "description": "Desfoca imagens e desativa mídias incorporadas em canais NSFW.",
+  "i18n": {
+    "en": {
+      "name": "NSFW Blur",
+      "description": "Blur images and disable embed media in NSFW channels."
+    }
+  },
   "author": "thororen <848339671629299742> (https://www.thororen.com \"Website\") (https://github.com/thororen1234 \"GitHub\")",
   "contributors": [
     "sylv256 <209015289990348800>",
     "siguma <737597276339437578>"
   ],
   "icon": "ImageIcon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

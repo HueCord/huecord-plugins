@@ -3,9 +3,15 @@
   "id": "huecord.minigerente",
   "name": "MiniGerente",
   "description": "Faxina da conta num botão na barra lateral: feche DMs, saia de servidores, organize amigos e bloqueados e, segurando uma conversa, apague suas mensagens.",
+  "i18n": {
+    "en": {
+      "name": "MiniManager",
+      "description": "Account cleanup from a sidebar button: close DMs, leave servers, tidy up friends and blocked users and, by holding a conversation, delete your messages."
+    }
+  },
   "author": "HueCord",
   "icon": "TrashIcon",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

@@ -3,6 +3,12 @@
   "id": "huecord.api.themes",
   "name": "API de temas",
   "description": "Permite que plugins de tema ofereçam temas de cores e pacotes de fontes, ícones e emojis.",
+  "i18n": {
+    "en": {
+      "name": "Themes API",
+      "description": "Lets theme plugins provide color themes, font packs, icon packs, and emoji packs."
+    }
+  },
   "author": "HueCord",
   "contributors": [
     "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
@@ -10,7 +16,7 @@
     "cocobo1 <767650984175992833> (https://github.com/C0C0B01 \"GitHub\")"
   ],
   "icon": "PaintPaletteIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

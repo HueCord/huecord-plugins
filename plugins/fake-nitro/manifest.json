@@ -3,6 +3,12 @@
   "id": "palmdevs.fake-nitro",
   "name": "Nitro falso",
   "description": "Use alguns recursos do Nitro sem ter Nitro.",
+  "i18n": {
+    "en": {
+      "name": "Fake Nitro",
+      "description": "Use some Nitro features without Nitro."
+    }
+  },
   "author": "Palm <629368283354628116> (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
   "contributors": [
     "contrabags <780075200950566933> (https://github.com/contrabag \"GitHub\")",
@@ -11,7 +17,7 @@
     "Dziurwa <1001086404203389018>"
   ],
   "icon": "NitroWheelIcon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

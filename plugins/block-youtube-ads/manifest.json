@@ -3,9 +3,15 @@
   "id": "palmdevs.block-youtube-ads",
   "name": "Bloquear anúncios do YouTube",
   "description": "Bloqueia anúncios em vídeos do YouTube reproduzidos dentro do app, usando o script do AdGuard.",
+  "i18n": {
+    "en": {
+      "name": "Block YouTube Ads",
+      "description": "Blocks ads in YouTube videos played inside the app, using AdGuard's script."
+    }
+  },
   "author": "Palm <629368283354628116> (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
   "icon": "YoutubeNeutralIcon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

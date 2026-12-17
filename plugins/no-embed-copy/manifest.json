@@ -3,12 +3,18 @@
   "id": "thororen.no-embed-copy",
   "name": "Sem cópia de incorporações",
   "description": "Faz com que tocar em uma incorporação não copie mais o conteúdo dela.",
+  "i18n": {
+    "en": {
+      "name": "No Embed Copy",
+      "description": "Makes pressing on an embed no longer copy its content."
+    }
+  },
   "author": "thororen <848339671629299742> (https://www.thororen.com \"Website\") (https://github.com/thororen1234 \"GitHub\")",
   "contributors": [
     "redstonekasi <265064055490871297> (https://github.com/redstonekasi \"GitHub\")"
   ],
   "icon": "CopyIcon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

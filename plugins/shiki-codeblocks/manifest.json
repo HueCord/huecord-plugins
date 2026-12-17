@@ -3,9 +3,15 @@
   "id": "palmdevs.shiki-codeblocks",
   "name": "Blocos de código Shiki",
   "description": "Blocos de código com destaque de sintaxe e texto selecionável no chat, com Shiki e temas personalizados.",
+  "i18n": {
+    "en": {
+      "name": "Shiki Codeblocks",
+      "description": "Highlighted and selectable code blocks in chat with Shiki and custom themes."
+    }
+  },
   "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
   "icon": "PollsIcon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

@@ -3,9 +3,15 @@
   "id": "palmdevs.message-link-preview",
   "name": "Prévia de links de mensagens",
   "description": "Veja a prévia e interaja com as mensagens para as quais você recebeu links.",
+  "i18n": {
+    "en": {
+      "name": "Message Link Preview",
+      "description": "Preview and interact with messages that you've got linked to."
+    }
+  },
   "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
   "icon": "ChatIcon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

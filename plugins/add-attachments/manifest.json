@@ -3,12 +3,18 @@
   "id": "wolfie.add-attachments",
   "name": "Adicionar anexos",
   "description": "Adicione, veja e remova anexos ao editar mensagens.",
+  "i18n": {
+    "en": {
+      "name": "Add Attachments",
+      "description": "Add, view, and remove attachments when editing messages."
+    }
+  },
   "author": "Wolfie <347096063569559553> (https://wolfies.org/ \"Website\") (https://github.com/Wolfkid200444 \"GitHub\")",
   "contributors": [
     "hieuxyz <994819569795485747> (https://github.com/hieuxyz00 \"GitHub\")"
   ],
   "icon": "PencilSparkleIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

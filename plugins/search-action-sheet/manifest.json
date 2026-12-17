@@ -3,8 +3,14 @@
   "id": "dev.tralwdwdd.search-action-sheet",
   "name": "Menu de ações na pesquisa",
   "description": "Faz os resultados da pesquisa abrirem o menu de ações ao manter pressionado.",
+  "i18n": {
+    "en": {
+      "name": "Search Action Sheet",
+      "description": "Makes search results open the action sheet on long press."
+    }
+  },
   "author": "tralwdwdd <1278723517436788897> (https://github.com/tralwdwd \"GitHub\")",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "icon": "icon-search",
   "dependencies": {
     "huecord.api": {

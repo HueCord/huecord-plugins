@@ -3,11 +3,17 @@
   "id": "dev.cocobo1.painter-lib",
   "name": "Painter",
   "description": "Fornece uma biblioteca para facilitar temas dinâmicos",
+  "i18n": {
+    "en": {
+      "name": "Painter",
+      "description": "Provides a library that makes dynamic theming easier."
+    }
+  },
   "author": "cocobo1 <767650984175992833> (https://cocobo1.dev \"Website\") (https://github.com/c0c0b01 \"GitHub\") (https://github.com/sponsors/c0c0b01 \"Donate\")",
   "contributors": [
     "kmmiio99o <879393496627306587> (https://github.com/kmmiio99o \"GitHub\")"
   ],
-  "version": "1.0.1",
+  "version": "1.0.2",
   "icon": "PaintbrushThinIcon",
   "dependencies": {
     "huecord.api": {

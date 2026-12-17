@@ -3,9 +3,15 @@
   "id": "palmdevs.silent-typing",
   "name": "Digitação silenciosa",
   "description": "Desativa o indicador de digitação quando você digita.",
+  "i18n": {
+    "en": {
+      "name": "Silent Typing",
+      "description": "Disables the typing indicator when you type."
+    }
+  },
   "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
   "icon": "KeyboardIcon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

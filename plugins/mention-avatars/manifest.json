@@ -3,9 +3,15 @@
   "id": "palmdevs.mention-avatars",
   "name": "Avatares nas menções",
   "description": "Avatares nas menções de usuários, ícones de cargo nas menções de cargos e ícones de grupo nos links de DMs em grupo.",
+  "i18n": {
+    "en": {
+      "name": "Mention Avatars",
+      "description": "Avatars in user mentions, role icons in role mentions, and group icons in group DM links."
+    }
+  },
   "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
   "icon": "AtIcon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

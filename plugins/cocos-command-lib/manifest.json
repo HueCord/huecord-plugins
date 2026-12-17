@@ -3,11 +3,17 @@
   "id": "dev.cocobo1.command-lib",
   "name": "Biblioteca de comandos do Coco",
   "description": "Oferece uma biblioteca que facilita a criação de comandos",
+  "i18n": {
+    "en": {
+      "name": "Coco's Command Lib",
+      "description": "Provides a library that makes creating commands easier."
+    }
+  },
   "author": "cocobo1 <767650984175992833> (https://cocobo1.dev \"Website\") (https://github.com/c0c0b01 \"GitHub\") (https://github.com/sponsors/c0c0b01 \"Donate\")",
   "contributors": [
     "kmmiio99o <879393496627306587> (https://github.com/kmmiio99o \"GitHub\")"
   ],
-  "version": "2.0.1",
+  "version": "2.0.2",
   "icon": "AppsIcon",
   "dependencies": {
     "huecord.api": {
