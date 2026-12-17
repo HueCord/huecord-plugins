@@ -699,13 +699,26 @@
       "author": "HueCord",
       "icon": "QuestsIcon",
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.1.0"
       },
       "versions": {
         "1.0.0": {
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@1.0.0.zip",
           "sha256": "0e4b1e70bcd7f0ec1ef345e5dc1c47e7430b616e276c5d74040a1cf85e40cce4",
           "size": 8875,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        },
+        "1.1.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@1.1.0.zip",
+          "sha256": "4826ac07803533777adf7616f08c278391dfe720a993c517d1a1ab0a47304fe6",
+          "size": 11522,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
