@@ -693,62 +693,6 @@
         }
       }
     },
-    "huecord.developer-kit": {
-      "name": "Kit de desenvolvedor",
-      "description": "Ferramentas para ajudar quem desenvolve o HueCord.",
-      "author": "HueCord",
-      "contributors": [
-        "Palm <629368283354628116> (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
-      ],
-      "icon": "WrenchIcon",
-      "channels": {
-        "latest": "1.0.1"
-      },
-      "versions": {
-        "1.0.0": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.developer-kit@1.0.0.zip",
-          "sha256": "bd3280e11d861a50a337257d18d74a667a4234b75b42c74462a890af65f9fa2a",
-          "size": 21983,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": ">=350.4"
-            },
-            "huecord.settings": {
-              "version": "*",
-              "optional": true
-            },
-            "huecord.api.hidden": {
-              "version": "*",
-              "optional": true
-            }
-          }
-        },
-        "1.0.1": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.developer-kit@1.0.1.zip",
-          "sha256": "5a5facda72ae570139f50efba0dfc95fe2596f9eed7be53f042828113ae286ce",
-          "size": 22184,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": ">=350.4"
-            },
-            "huecord.settings": {
-              "version": "*",
-              "optional": true
-            },
-            "huecord.api.hidden": {
-              "version": "*",
-              "optional": true
-            }
-          }
-        }
-      }
-    },
     "huecord.settings.themes": {
       "name": "Temas",
       "description": "Temas de cores e pacotes de fontes, ícones e emojis.",
