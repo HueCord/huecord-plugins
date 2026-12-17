@@ -693,6 +693,30 @@
         }
       }
     },
+    "huecord.autoquest": {
+      "name": "AutoQuest",
+      "description": "Faz as missões do Discord por você: escolha a missão e acompanhe o progresso. Com o Premium, faz as missões novas sozinho.",
+      "author": "HueCord",
+      "icon": "QuestsIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@1.0.0.zip",
+          "sha256": "0e4b1e70bcd7f0ec1ef345e5dc1c47e7430b616e276c5d74040a1cf85e40cce4",
+          "size": 8875,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        }
+      }
+    },
     "huecord.no-nitro-ads": {
       "name": "Sem propaganda do Nitro",
       "description": "Esconde as ofertas de Nitro, o botão de presente, a Loja e os avisos de exclusivo do Nitro.",
