@@ -730,6 +730,33 @@
         }
       }
     },
+    "huecord.minigerente": {
+      "name": "MiniGerente",
+      "description": "Faxina da conta por comandos: feche DMs, apague suas mensagens, saia de servidores e organize amigos e bloqueados.",
+      "author": "HueCord",
+      "icon": "TrashIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.minigerente@1.0.0.zip",
+          "sha256": "e87407bad3980fbe8f0c4d1d17ee6f7b59ae2e9d8f0e757dedf69a60258d29a7",
+          "size": 9036,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "dev.cocobo1.command-lib": {
+              "version": ">=2 <3"
+            }
+          }
+        }
+      }
+    },
     "huecord.no-nitro-ads": {
       "name": "Sem propaganda do Nitro",
       "description": "Esconde as ofertas de Nitro, o botão de presente, a Loja e os avisos de exclusivo do Nitro.",
