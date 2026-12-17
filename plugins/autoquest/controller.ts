@@ -1,10 +1,14 @@
 import { FailureCooldownMs, pickNext } from './auto'
+import { canAutoStart } from './block'
+import { catalogQuests, parseStanding } from './catalog'
 import { isPremiumCacheValid } from './premium'
-import { parseQuests } from './quests'
-import { runQuest } from './runner'
+import { Reasons, runQuest } from './runner'
+import type { AccountState } from './block'
+import type { CatalogEntry } from './catalog'
+import type { DiscordApi } from './discord'
 import type { PremiumCache } from './premium'
 import type { Quest, QuestOrder } from './quests'
-import type { QuestApi, RunResult } from './runner'
+import type { RunResult } from './runner'
 
 export interface Settings {
     auto: boolean
@@ -27,6 +31,8 @@ export interface QuestResult {
 
 export interface State {
     quests: Quest[]
+    entries: CatalogEntry[]
+    account: AccountState
     loading: boolean
     error: string | null
     running: RunningQuest | null
@@ -35,7 +41,7 @@ export interface State {
 }
 
 interface Options {
-    api: QuestApi
+    api: DiscordApi
     settings(): Settings
     saveSettings(change: Partial<Settings>): void
     isPremium(userId: string): Promise<boolean>
@@ -47,6 +53,7 @@ interface Options {
 const AutoTickMs = 60_000
 const AutoRefreshMs = 10 * 60 * 1000
 const PremiumRecheckMs = 30 * 60 * 1000
+const StandingRecheckMs = 30 * 60 * 1000
 
 const sleep = (ms: number, signal: AbortSignal) =>
     new Promise<void>(resolve => {
@@ -66,6 +73,8 @@ export function createController(options: Options) {
     const cooling = new Map<string, number>()
     let state: State = {
         quests: [],
+        entries: [],
+        account: { blockedUntil: null, standing: null, suspended: false },
         loading: false,
         error: null,
         running: null,
@@ -75,6 +84,7 @@ export function createController(options: Options) {
     let abort: AbortController | null = null
     let lastRefresh = 0
     let lastPremiumCheck = 0
+    let lastStandingCheck = 0
     let disposed = false
 
     const set = (change: Partial<State>) => {
@@ -91,12 +101,42 @@ export function createController(options: Options) {
                 throw new Error(
                     `O Discord respondeu HTTP ${reply.status} ao listar as missões`,
                 )
-            const quests = parseQuests(reply.body, Date.now())
+            const { entries, blockedUntil } = catalogQuests(
+                reply.body,
+                Date.now(),
+            )
             lastRefresh = Date.now()
-            set({ quests, loading: false })
+            set({
+                entries,
+                quests: entries.flatMap(entry =>
+                    entry.quest &&
+                    (entry.status === 'todo' || entry.status === 'progress')
+                        ? [entry.quest]
+                        : [],
+                ),
+                account: { ...state.account, blockedUntil },
+                loading: false,
+            })
         } catch (error: any) {
             set({ loading: false, error: error?.message ?? String(error) })
         }
+        await checkStanding()
+    }
+
+    async function checkStanding(force = false) {
+        if (!force && Date.now() - lastStandingCheck < StandingRecheckMs) return
+        lastStandingCheck = Date.now()
+        try {
+            const reply = await options.api.fetchStanding()
+            if (reply.status !== 200 || !reply.body) return
+            const standing = parseStanding(reply.body, Date.now())
+            set({
+                account: {
+                    ...state.account,
+                    standing,
+                },
+            })
+        } catch {}
     }
 
     async function start(questId: string) {
@@ -129,6 +169,8 @@ export function createController(options: Options) {
         }
 
         abort = null
+        if (result.reason === Reasons.suspended)
+            set({ account: { ...state.account, suspended: true } })
         if (!result.completed)
             cooling.set(quest.id, Date.now() + FailureCooldownMs)
         set({
@@ -148,6 +190,7 @@ export function createController(options: Options) {
                 : `Missão não concluída: ${quest.name}`,
             result.completed,
         )
+        if (!disposed) void refresh()
     }
 
     async function checkPremium(force = false) {
@@ -184,7 +227,15 @@ export function createController(options: Options) {
         const { auto, order } = options.settings()
         if (!auto || !state.premium || state.running) return
         if (Date.now() - lastRefresh >= AutoRefreshMs) await refresh()
-        const next = pickNext(state.quests, order, cooling, Date.now())
+        const now = Date.now()
+        const next = pickNext(
+            state.quests.filter(quest =>
+                canAutoStart(state.account, quest.enrolledAt !== null, now),
+            ),
+            order,
+            cooling,
+            now,
+        )
         if (next) await start(next.id)
     }
 
@@ -197,6 +248,7 @@ export function createController(options: Options) {
             return () => listeners.delete(listener)
         },
         refresh,
+        checkStanding,
         start,
         cancel: () => abort?.abort(),
         checkPremium,

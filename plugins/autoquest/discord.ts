@@ -55,13 +55,15 @@ async function timedFetch(url: string, init: RequestInit): Promise<Reply> {
     }
 }
 
+export type DiscordApi = QuestApi & { fetchStanding(): Promise<Reply> }
+
 export function createQuestApi({
     token,
     http,
 }: {
     token: () => string
     http: () => NativeHttp
-}): QuestApi {
+}): DiscordApi {
     const desktop = (method: string, path: string, body?: unknown) =>
         timedFetch(`${ApiBase}${path}`, {
             method,
@@ -196,6 +198,7 @@ export function createQuestApi({
                 heartbeatBody(quest, terminal),
             ),
         fetchQuests: () => desktop('GET', '/quests/@me'),
+        fetchStanding: () => desktop('GET', '/safety-hub/@me'),
         achievement,
     }
 }

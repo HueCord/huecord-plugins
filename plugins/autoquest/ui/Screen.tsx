@@ -1,20 +1,22 @@
-import { getAssetIdByName } from '@huecord/assets'
 import Page from '@huecord/components/Page'
 import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { ToastActionCreators } from '@huecord/discord/actions'
 import { Design } from '@huecord/discord/design'
-import { useSyncExternalStore } from 'react'
-import { ScrollView } from 'react-native'
+import { useState, useSyncExternalStore } from 'react'
+import { ScrollView, View } from 'react-native'
+import { accountWarning } from '../block'
+import { groupCatalog } from '../catalog'
 import { DefaultSettings } from '../controller'
 import { instance } from '../instance'
-import { taskLabel } from '../quests'
+import AccountBanner from './AccountBanner'
 import PaymentSheet from './PaymentSheet'
-import ProgressBar from './ProgressBar'
+import QuestCard from './QuestCard'
 import type { PluginSettingsComponent } from '@huecord/plugins/types'
 import type { ComponentProps } from 'react'
+import type { CatalogGroup, GroupKey } from '../catalog'
 import type { Controller, Settings, State } from '../controller'
 import type { createPremiumClient } from '../premium'
-import type { Quest, QuestOrder } from '../quests'
+import type { QuestOrder } from '../quests'
 
 const {
     Button,
@@ -35,8 +37,15 @@ const Orders: [QuestOrder, string][] = [
     ['fastest', 'As mais rápidas primeiro'],
 ]
 
+const CollapsedByDefault: ReadonlySet<GroupKey> = new Set([
+    'completed',
+    'unavailable',
+])
+
 const emptyState: State = {
     quests: [],
+    entries: [],
+    account: { blockedUntil: null, standing: null, suspended: false },
     loading: false,
     error: null,
     running: null,
@@ -45,11 +54,18 @@ const emptyState: State = {
 }
 const noop = () => () => {}
 
-const formatDate = (ms: number) =>
-    new Date(ms).toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: '2-digit',
-    })
+export const premiumContext: {
+    client?: ReturnType<typeof createPremiumClient>
+    currentUser?: () => { id: string; username: string } | undefined
+} = {}
+
+const useStyles = Design.createStyles({
+    sectionHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+})
 
 function useControllerState(controller: Controller | undefined) {
     return useSyncExternalStore(
@@ -58,79 +74,82 @@ function useControllerState(controller: Controller | undefined) {
     )
 }
 
-export const premiumContext: {
-    client?: ReturnType<typeof createPremiumClient>
-    currentUser?: () => { id: string; username: string } | undefined
-} = {}
-
-function RunningCard({
-    controller,
+function QuestGroup({
+    group,
     state,
+    controller,
+    blocked,
 }: {
-    controller: Controller
+    group: CatalogGroup
     state: State
+    controller: Controller
+    blocked: boolean
 }) {
-    const running = state.running!
-    const { quest, progress } = running
+    const styles = useStyles()
+    const [open, setOpen] = useState(!CollapsedByDefault.has(group.key))
     return (
-        <Card>
-            <Stack spacing={10}>
-                <Text variant="heading-md/semibold">{quest.name}</Text>
-                <Text variant="text-sm/medium" color="text-muted">
-                    {taskLabel(quest.taskType, quest.target)} ·{' '}
-                    {quest.reward.text}
+        <Stack spacing={10}>
+            <View style={styles.sectionHeader}>
+                <Text variant="heading-md/semibold">
+                    {group.title} ({group.entries.length})
                 </Text>
-                <ProgressBar value={progress} max={quest.target} />
-                <Text variant="text-xs/medium" color="text-muted">
-                    {Math.min(
-                        100,
-                        Math.floor(
-                            (progress / Math.max(1, quest.target)) * 100,
-                        ),
-                    )}
-                    % · mantenha o HueCord aberto
-                </Text>
-                <Button
-                    text="Cancelar"
-                    variant="destructive"
-                    size="sm"
-                    onPress={() => controller.cancel()}
-                />
-            </Stack>
-        </Card>
+                {CollapsedByDefault.has(group.key) && (
+                    <Button
+                        text={open ? 'Esconder' : 'Mostrar'}
+                        variant="secondary"
+                        size="sm"
+                        onPress={() => setOpen(!open)}
+                    />
+                )}
+            </View>
+            {open &&
+                group.entries.map(entry => {
+                    const running =
+                        state.running?.quest.id === entry.id
+                            ? state.running
+                            : null
+                    return (
+                        <QuestCard
+                            key={entry.id}
+                            entry={entry}
+                            running={running}
+                            disabled={!!state.running || blocked}
+                            onStart={() => void controller.start(entry.id)}
+                            onCancel={() => controller.cancel()}
+                        />
+                    )
+                })}
+        </Stack>
     )
 }
 
-function QuestCard({
-    quest,
+function PremiumSection({
+    state,
     controller,
-    busy,
 }: {
-    quest: Quest
+    state: State
     controller: Controller
-    busy: boolean
 }) {
+    const user = premiumContext.currentUser?.()
+    if (state.premium)
+        return (
+            <Card>
+                <Stack spacing={6}>
+                    <Text variant="heading-md/semibold">Premium ativo</Text>
+                    <Text variant="text-sm/medium" color="text-muted">
+                        O modo automático está liberado na sua conta.
+                    </Text>
+                </Stack>
+            </Card>
+        )
+    if (!premiumContext.client || !user) return null
     return (
-        <Card>
-            <Stack spacing={8}>
-                <Text variant="text-md/semibold">{quest.name}</Text>
-                <Text variant="text-sm/medium" color="text-muted">
-                    {taskLabel(quest.taskType, quest.target)} ·{' '}
-                    {quest.reward.text} · até {formatDate(quest.expiresAt)}
-                </Text>
-                {quest.progress > 0 && (
-                    <ProgressBar value={quest.progress} max={quest.target} />
-                )}
-                <Button
-                    text="Fazer"
-                    variant="primary"
-                    size="sm"
-                    icon={getAssetIdByName('PlayIcon')}
-                    disabled={busy}
-                    onPress={() => void controller.start(quest.id)}
-                />
-            </Stack>
-        </Card>
+        <PaymentSheet
+            client={premiumContext.client}
+            userId={user.id}
+            username={user.username}
+            onPaid={() => void controller.checkPremium(true)}
+        />
     )
 }
 
@@ -138,7 +157,7 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
     const controller = instance.controller
     const state = useControllerState(controller)
     const settings = { ...DefaultSettings, ...storage.use() }
-    const user = premiumContext.currentUser?.()
+    const styles = useStyles()
 
     if (!controller)
         return (
@@ -149,44 +168,28 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
             </Page>
         )
 
+    const now = Date.now()
+    const warning = accountWarning(state.account, now)
+    const blocked = warning?.level === 'critical'
+    const groups = groupCatalog(state.entries, state.running?.quest.id ?? null)
+
     return (
         <ScrollView>
             <Page>
                 <Stack spacing={24}>
-                    {state.premium ? (
-                        <Card>
-                            <Stack spacing={6}>
-                                <Text variant="heading-md/semibold">
-                                    Premium ativo
-                                </Text>
-                                <Text
-                                    variant="text-sm/medium"
-                                    color="text-muted"
-                                >
-                                    O modo automático está liberado na sua
-                                    conta.
-                                </Text>
-                            </Stack>
-                        </Card>
-                    ) : (
-                        premiumContext.client &&
-                        user && (
-                            <PaymentSheet
-                                client={premiumContext.client}
-                                userId={user.id}
-                                username={user.username}
-                                onPaid={() =>
-                                    void controller.checkPremium(true)
-                                }
-                            />
-                        )
-                    )}
+                    {warning && <AccountBanner warning={warning} />}
+
+                    <PremiumSection state={state} controller={controller} />
 
                     <TableRowGroup title="Modo automático (Premium)">
                         <TableSwitchRow
                             icon={<TableRowAssetIcon name="RetryIcon" />}
                             label="Fazer missões automaticamente"
-                            subLabel="Faz as missões novas sozinho, uma por vez, enquanto o HueCord está aberto."
+                            subLabel={
+                                blocked
+                                    ? 'Parado enquanto a conta estiver bloqueada.'
+                                    : 'Faz as missões novas sozinho, uma por vez, enquanto o HueCord está aberto.'
+                            }
                             value={settings.auto && state.premium}
                             disabled={!state.premium}
                             onValueChange={auto => {
@@ -214,10 +217,6 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
                         </TableRadioGroup>
                     )}
 
-                    {state.running && (
-                        <RunningCard controller={controller} state={state} />
-                    )}
-
                     {state.lastResult && !state.running && (
                         <Text
                             variant="text-sm/medium"
@@ -233,57 +232,44 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
                         </Text>
                     )}
 
-                    <Stack spacing={12}>
-                        <Stack
-                            direction="horizontal"
-                            spacing={8}
-                            style={{
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
+                    <View style={styles.sectionHeader}>
+                        <Text variant="heading-lg/bold">Missões</Text>
+                        <Button
+                            text="Atualizar"
+                            variant="secondary"
+                            size="sm"
+                            loading={state.loading}
+                            disabled={state.loading}
+                            onPress={() => {
+                                void controller.refresh()
+                                void controller.checkStanding(true)
                             }}
+                        />
+                    </View>
+
+                    {state.error && (
+                        <Text
+                            variant="text-sm/medium"
+                            color="text-feedback-critical"
                         >
-                            <Text variant="heading-md/semibold">
-                                Missões disponíveis
-                            </Text>
-                            <Button
-                                text="Atualizar"
-                                variant="secondary"
-                                size="sm"
-                                loading={state.loading}
-                                onPress={() => void controller.refresh()}
-                            />
-                        </Stack>
-                        {state.error && (
-                            <Text
-                                variant="text-sm/medium"
-                                color="text-feedback-critical"
-                            >
-                                {state.error}
-                            </Text>
-                        )}
-                        {!state.loading &&
-                            !state.quests.length &&
-                            !state.error && (
-                                <Text
-                                    variant="text-sm/medium"
-                                    color="text-muted"
-                                >
-                                    Nenhuma missão disponível agora.
-                                </Text>
-                            )}
-                        {state.quests
-                            .filter(
-                                quest => quest.id !== state.running?.quest.id,
-                            )
-                            .map(quest => (
-                                <QuestCard
-                                    key={quest.id}
-                                    quest={quest}
-                                    controller={controller}
-                                    busy={!!state.running}
-                                />
-                            ))}
-                    </Stack>
+                            {state.error}
+                        </Text>
+                    )}
+                    {!state.loading && !groups.length && !state.error && (
+                        <Text variant="text-sm/medium" color="text-muted">
+                            Nenhuma missão disponível agora.
+                        </Text>
+                    )}
+
+                    {groups.map(group => (
+                        <QuestGroup
+                            key={group.key}
+                            group={group}
+                            state={state}
+                            controller={controller}
+                            blocked={blocked}
+                        />
+                    ))}
                 </Stack>
             </Page>
         </ScrollView>
