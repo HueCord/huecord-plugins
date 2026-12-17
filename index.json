@@ -280,52 +280,6 @@
         }
       }
     },
-    "dev.cocobo1.petpet": {
-      "name": "PetPet",
-      "description": "faça carinho em qualquer um com /petpet",
-      "author": "cocobo1 <767650984175992833> (https://cocobo1.dev \"Website\") (https://github.com/c0c0b01 \"GitHub\") (https://github.com/sponsors/c0c0b01 \"Donate\")",
-      "contributors": [
-        "Wolfie <347096063569559553>"
-      ],
-      "icon": "EmojiSmilingFaceWithHeartsIcon",
-      "channels": {
-        "latest": "1.0.3"
-      },
-      "versions": {
-        "1.0.2": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.petpet@1.0.2.zip",
-          "sha256": "7bc4dc734e1de40d0301414d7bba12561e2839f1c8f0543dc8acda564889b8dd",
-          "size": 2081,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": "*"
-            },
-            "dev.cocobo1.command-lib": {
-              "version": ">=2 <3"
-            }
-          }
-        },
-        "1.0.3": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.petpet@1.0.3.zip",
-          "sha256": "6e8ca4fc7ed79b305cf632c1193d98f6b2d01a8b59d5f8bdf0f59ee7889bfbd0",
-          "size": 2161,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": "*"
-            },
-            "dev.cocobo1.command-lib": {
-              "version": ">=2 <3"
-            }
-          }
-        }
-      }
-    },
     "dev.cocobo1.shapecord": {
       "name": "ShapeCord",
       "description": "Personaliza a interface do Discord com círculos ou quadrados",
@@ -370,43 +324,6 @@
             },
             "dev.cocobo1.painter-lib": {
               "version": ">=1 <2"
-            }
-          }
-        }
-      }
-    },
-    "dev.loki-vtx.selectablebios": {
-      "name": "Bios selecionáveis",
-      "description": "Torna selecionável o texto 'Sobre mim' dos perfis, permitindo copiá-lo e compartilhá-lo.",
-      "author": "Loki-vtx <918437723755384832> (https://github.com/Loki-vtx \"GitHub\")",
-      "icon": "PencilIcon",
-      "channels": {
-        "latest": "1.0.1"
-      },
-      "versions": {
-        "1.0.0": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/dev.loki-vtx.selectablebios@1.0.0.zip",
-          "sha256": "0356cd76db3d269dab2eb71e5db77768d6e47dc79769d6551aded90d83c69bd2",
-          "size": 897,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": "*"
-            }
-          }
-        },
-        "1.0.1": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/dev.loki-vtx.selectablebios@1.0.1.zip",
-          "sha256": "2c15434feaa2b2de14d35eb56529704e782d4e07928a76286e053c6cfadf738b",
-          "size": 910,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": "*"
             }
           }
         }
@@ -1722,83 +1639,6 @@
         }
       }
     },
-    "palmdevs.tenor-gif-search": {
-      "name": "Pesquisa de GIFs do Tenor",
-      "description": "Traz de volta a pesquisa de GIFs do Tenor ao Discord.",
-      "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
-      "contributors": [
-        "Livie <755950362342457384>"
-      ],
-      "icon": "GifIcon",
-      "channels": {
-        "latest": "1.0.1"
-      },
-      "versions": {
-        "1.0.0": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.tenor-gif-search@1.0.0.zip",
-          "sha256": "b83ce2967872f6b8880e398b81b2c30abbf0e3a3214dbb567b1b5d98fb81e559",
-          "size": 2317,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": "*"
-            }
-          }
-        },
-        "1.0.1": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.tenor-gif-search@1.0.1.zip",
-          "sha256": "bdbf1338891791e3fcd9b7590fd39c49a1c2ecba0dfb29019063535e2adc5ce5",
-          "size": 2343,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": "*"
-            }
-          }
-        }
-      }
-    },
-    "palmdevs.who-reacted": {
-      "name": "Quem reagiu",
-      "description": "Mostra os avatares de até 5 pessoas que reagiram em cada reação no chat.",
-      "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
-      "icon": "ReactionIcon",
-      "channels": {
-        "latest": "1.0.1"
-      },
-      "versions": {
-        "1.0.0": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.who-reacted@1.0.0.zip",
-          "sha256": "1f7c471646deec3f38839d712a8b2caa613306f7a39ce51470f68200d513f767",
-          "size": 28160,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": ">=352.2"
-            }
-          }
-        },
-        "1.0.1": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.who-reacted@1.0.1.zip",
-          "sha256": "cd394b51a94fc9c45a616e8da332cf06bac8bd1cf1525213aa0cd0faaac9d188",
-          "size": 28225,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": ">=352.2"
-            }
-          }
-        }
-      }
-    },
     "purpleeyez.youbar-plus": {
       "name": "YouBar+",
       "description": "Adiciona botões de configurações, DMs e favoritos à YouBar.",
@@ -1825,47 +1665,6 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/purpleeyez.youbar-plus@1.0.1.zip",
           "sha256": "69a22da151032a459e72679f8676ddf490a338e2d8fbab6def5810bd807ed580",
           "size": 1709,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": "*"
-            }
-          }
-        }
-      }
-    },
-    "theunrealzaka.favorite-anything": {
-      "name": "Favoritar qualquer coisa",
-      "description": "Favorite qualquer imagem ou vídeo, não só GIFs, e faça os favoritos salvos continuarem carregando.",
-      "author": "TheUnrealZaka <1268335382118924406> (https://www.theunrealzaka.me \"Website\")",
-      "contributors": [
-        "nin0dev",
-        "davri"
-      ],
-      "icon": "StarIcon",
-      "channels": {
-        "latest": "1.0.1"
-      },
-      "versions": {
-        "1.0.0": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/theunrealzaka.favorite-anything@1.0.0.zip",
-          "sha256": "b259a13f0a6e4e57c9c37101355217ccf671f8d3d4557598a2516e60062548f7",
-          "size": 3024,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": "*"
-            }
-          }
-        },
-        "1.0.1": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/theunrealzaka.favorite-anything@1.0.1.zip",
-          "sha256": "aca7c102b49a9273d5ec2a58c255d420e4ae8dbc62e2052f7c3a0d720e8e2f5e",
-          "size": 3058,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -1998,46 +1797,6 @@
         }
       }
     },
-    "thororen.tenor-gif-fix": {
-      "name": "Correção de GIFs do Tenor",
-      "description": "Baixe e compartilhe links do Tenor como GIFs em vez de MP4s.",
-      "author": "thororen <848339671629299742> (https://www.thororen.com \"Website\") (https://github.com/thororen1234 \"GitHub\")",
-      "contributors": [
-        "nexpid <853550207039832084> (https://github.com/nexpid \"GitHub\")"
-      ],
-      "icon": "GifIcon",
-      "channels": {
-        "latest": "1.0.1"
-      },
-      "versions": {
-        "1.0.0": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/thororen.tenor-gif-fix@1.0.0.zip",
-          "sha256": "9c7e899642f07c3e54d88c0dc134c421b3f778d39090e231fac7a8aab06d3ed7",
-          "size": 984,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": "*"
-            }
-          }
-        },
-        "1.0.1": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/thororen.tenor-gif-fix@1.0.1.zip",
-          "sha256": "7972682367069ffc733324a24124654b36f198ad010df5367f872432809465b7",
-          "size": 1000,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": "*"
-            }
-          }
-        }
-      }
-    },
     "wolfie.add-attachments": {
       "name": "Adicionar anexos",
       "description": "Adicione, veja e remova anexos ao editar mensagens.",
@@ -2073,46 +1832,6 @@
             },
             "discord": {
               "version": "*"
-            }
-          }
-        }
-      }
-    },
-    "wolfie.global-badges": {
-      "name": "Insígnias globais",
-      "description": "Mostra insígnias de perfil de outros clientes do Discord e do BadgeVault.",
-      "author": "Wolfie <347096063569559553> (https://wolfies.org/ \"Website\") (https://github.com/Wolfkid200444 \"GitHub\")",
-      "contributors": [
-        "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
-      ],
-      "icon": "AwardIcon",
-      "channels": {
-        "latest": "1.0.1"
-      },
-      "versions": {
-        "1.0.0": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/wolfie.global-badges@1.0.0.zip",
-          "sha256": "9e4a0d1f49901e429e363bc4dc1d7f3a57e22075414d9eb2b042289b8ae6d0b4",
-          "size": 4348,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": ">=351.1"
-            }
-          }
-        },
-        "1.0.1": {
-          "url": "https://huecord.github.io/huecord-plugins/pool/wolfie.global-badges@1.0.1.zip",
-          "sha256": "f4f4b6ceb0d1ecf7b95a472e458f45de09a35ad5c12ddc457a437a1d73e62633",
-          "size": 4465,
-          "dependencies": {
-            "huecord.api": {
-              "version": ">=1 <2"
-            },
-            "discord": {
-              "version": ">=351.1"
             }
           }
         }
