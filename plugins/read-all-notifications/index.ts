@@ -1,40 +1,26 @@
-import { before } from '@huecord/patcher'
-import { ReactJSXRuntime } from '@huecord/react'
-import { createEntryPatcher } from './button'
-import {
-    augmentGuildsBarListProps,
-    isGuildsBarListProps,
-    resetLayoutBridge,
-} from './layout'
+import { markAllAsRead } from './unread'
 
-function patchGuildsBarList<Args extends [unknown, unknown?, ...unknown[]]>(
-    args: Args,
-): Args {
-    const props = args[1]
-    if (!isGuildsBarListProps(props)) return args
-
-    args[1] = augmentGuildsBarListProps(props)
-    return args
+interface SidebarApi {
+    addButton(button: {
+        id: string
+        icon: string
+        label: string
+        order?: number
+        onPress(): void
+    }): () => void
 }
 
 export default plugin({
-    start({ cleanup, plugin }) {
-        if (plugin.startedLate) {
-            plugin.requireReload()
-            return
-        }
-
-        const patchEntry = createEntryPatcher()
-
-        cleanup(
-            before(ReactJSXRuntime, 'jsx', patchEntry),
-            before(ReactJSXRuntime, 'jsxs', patchEntry),
-            before(ReactJSXRuntime, 'jsx', patchGuildsBarList),
-            before(ReactJSXRuntime, 'jsxs', patchGuildsBarList),
-            resetLayoutBridge,
+    start(api) {
+        const { sidebar } = api as unknown as { sidebar: SidebarApi }
+        api.cleanup(
+            sidebar.addButton({
+                id: 'read-all-notifications',
+                icon: 'ChatCheckIcon',
+                label: 'Marcar tudo como lido',
+                order: 0,
+                onPress: markAllAsRead,
+            }),
         )
-    },
-    stop({ plugin }) {
-        plugin.requireReload()
     },
 })

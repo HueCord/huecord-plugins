@@ -12,7 +12,7 @@ const Reasons: Record<Exclude<JobEnd, null | 'stopped'>, string> = {
     error: 'muitos erros seguidos, parei por segurança',
     auth: 'a sessão mudou ou expirou',
     nosearch:
-        'a pesquisa do Discord não está disponível aqui, use o comando dentro de cada canal',
+        'a pesquisa do Discord não está disponível aqui, limpe cada canal separadamente',
     unreadable: 'não consegui ler as mensagens desta conversa',
 }
 
@@ -31,9 +31,9 @@ function details({ info, job }: Task) {
 
 export function resultText(task: Task, end: JobEnd) {
     const { title } = task.info
-    if (end === null) return `**${title}** concluído: ${details(task)}.`
-    if (end === 'stopped') return `**${title}** parado: ${details(task)}.`
-    return `**${title}** interrompido: ${Reasons[end]}. ${details(task)}.`
+    if (end === null) return `${title} concluído: ${details(task)}.`
+    if (end === 'stopped') return `${title} parado: ${details(task)}.`
+    return `${title} interrompido: ${Reasons[end]}. ${details(task)}.`
 }
 
 export function statusText(task: Task | null) {
@@ -48,8 +48,5 @@ export function statusText(task: Task | null) {
         : job.waitingMs
           ? ' · esperando o Discord liberar'
           : ''
-    return `**${info.title}**: ${progress}${state}.`
+    return `${info.title}: ${progress}${state}.`
 }
-
-export const startText = (task: Task) =>
-    `**${task.info.title}** começou. Use /gerente para ver o progresso e /gerente-parar para parar.`

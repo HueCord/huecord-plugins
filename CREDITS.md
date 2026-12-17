@@ -17,5 +17,6 @@ Os autores de cada plugin e tema continuam no campo `author` (e `contributors`, 
 - `plugins/nsfw-blur` (`NOTICE`)
 - `plugins/read-all-notifications` (`NOTICE`)
 - `plugins/show-tag` (`LICENSE` e `NOTICE`)
+- `plugins/sidebar` (`NOTICE`)
 
 O pacote `packages/types` é gerado a partir do [HueCord](https://github.com/HueCord/huecord); veja os créditos dele em [CREDITS.md](https://github.com/HueCord/huecord/blob/main/CREDITS.md).

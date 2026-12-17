@@ -1,0 +1,3 @@
+Botões da barra lateral usa o código de layout do plugin Read All Notifications, que é uma adaptação do plugin ReadAllNotificationsButton do kemo (https://github.com/kem0x) para o Vencord.
+Código original: https://github.com/Vendicated/Vencord/tree/main/src/plugins/readAllNotificationsButton
+Ele é distribuído sob a GNU General Public License v3.0 ou posterior.

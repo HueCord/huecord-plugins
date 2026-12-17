@@ -5,14 +5,18 @@
   "description": "Faz as missões do Discord por você: vídeo, Xbox e PlayStation, e também jogo, transmissão e atividade de PC (experimental). Com o Premium, faz sozinho.",
   "author": "HueCord",
   "icon": "QuestsIcon",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"
     },
     "discord": {
       "version": ">=350.2"
-    }
+    },
+    "huecord.sidebar": {
+      "version": ">=1 <2"
+    },
+    "huecord.settings.plugins": {}
   },
   "dist": {
     "script": "index.js"

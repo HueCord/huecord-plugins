@@ -9,7 +9,6 @@ export interface TaskInfo {
 export interface Task {
     info: TaskInfo
     job: Job
-    channelId: string
 }
 
 export function createTasks() {
@@ -35,14 +34,13 @@ export function createTasks() {
         start(
             kind: JobKind,
             info: TaskInfo,
-            channelId: string,
             work: (job: Job) => Promise<JobEnd>,
             finish: (task: Task, end: JobEnd) => void,
         ) {
             if (current || isClosed) return false
             const job = createJob(kind)
             job.changed = notify
-            const task: Task = { info, job, channelId }
+            const task: Task = { info, job }
             current = task
             running = (async () => {
                 let end: JobEnd

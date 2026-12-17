@@ -6,13 +6,16 @@
   "author": "unalivin (https://github.com/unalivin \"GitHub\")",
   "contributors": ["kemo (https://github.com/kem0x \"GitHub\")"],
   "icon": "ChatCheckIcon",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"
     },
     "discord": {
       "version": "*"
+    },
+    "huecord.sidebar": {
+      "version": ">=1 <2"
     }
   },
   "dist": {

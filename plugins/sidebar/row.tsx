@@ -4,7 +4,7 @@ import type { AnyComponent, AnyProps } from './guards'
 
 export type EntryKind = 'favorites' | 'dms'
 
-const RowKindProp = '__readAllRowKind'
+const RowKindProp = '__huecordSidebarRowKind'
 
 const RowKindContext = createContext<EntryKind | undefined>(undefined)
 const wrappers = new WeakMap<object, AnyComponent>()
@@ -17,7 +17,7 @@ function getRowWrapper(Original: AnyComponent): AnyComponent {
     const existing = wrappers.get(Original)
     if (existing) return existing
 
-    function ReadAllRow(props: AnyProps) {
+    function SidebarRow(props: AnyProps) {
         const { [RowKindProp]: kind, ...rest } = props
 
         return (
@@ -27,8 +27,8 @@ function getRowWrapper(Original: AnyComponent): AnyComponent {
         )
     }
 
-    wrappers.set(Original, ReadAllRow)
-    return ReadAllRow
+    wrappers.set(Original, SidebarRow)
+    return SidebarRow
 }
 
 export function decorateRow(element: unknown, kind: EntryKind): unknown {

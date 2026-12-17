@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "huecord.sidebar",
+  "name": "Botões da barra lateral",
+  "description": "Biblioteca que deixa os plugins colocarem botões na barra de servidores, abaixo das suas DMs.",
+  "author": "HueCord",
+  "contributors": [
+    "unalivin (https://github.com/unalivin \"GitHub\")",
+    "kemo (https://github.com/kem0x \"GitHub\")"
+  ],
+  "icon": "AppsIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": "*"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

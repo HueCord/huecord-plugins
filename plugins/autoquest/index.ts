@@ -1,14 +1,31 @@
 import { Stores } from '@huecord/discord/flux'
 import { lookupModule } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
+import { useSyncExternalStore } from 'react'
 import { createController, DefaultSettings } from './controller'
 import { createDesktopApi } from './desktop'
 import { createQuestApi } from './discord'
 import { instance } from './instance'
 import { createPremiumClient, PremiumApiUrl } from './premium'
+import { pendingCount } from './sidebar'
 import Screen, { notify, premiumContext } from './ui/Screen'
 import type { Settings } from './controller'
 import type { NativeHttp } from './discord'
+
+interface SidebarApi {
+    addButton(button: {
+        id: string
+        icon: string
+        label: string
+        order?: number
+        onPress(): void
+        useBadge?(): number | null
+    }): () => void
+}
+
+interface PluginSettingsApi {
+    openPluginSettings(id: string): void
+}
 
 type AuthenticationStore = { getToken(): string | null | undefined }
 type UserStore = {
@@ -37,7 +54,8 @@ export default plugin<{ jsonStorage: Settings }>({
         load: true,
         default: DefaultSettings,
     },
-    start({ jsonStorage, plugin }) {
+    start(api) {
+        const { jsonStorage, plugin, cleanup } = api
         const premiumClient = createPremiumClient(PremiumApiUrl)
 
         premiumContext.client = premiumClient
@@ -73,6 +91,26 @@ export default plugin<{ jsonStorage: Settings }>({
         instance.controller = controller
         void controller.checkPremium()
         void controller.refresh()
+
+        const { sidebar, pluginSettings } = api as unknown as {
+            sidebar?: SidebarApi
+            pluginSettings?: PluginSettingsApi
+        }
+        if (sidebar)
+            cleanup(
+                sidebar.addButton({
+                    id: 'autoquest',
+                    icon: 'QuestsIcon',
+                    label: 'AutoQuest',
+                    order: 10,
+                    onPress: () =>
+                        pluginSettings?.openPluginSettings(plugin.manifest.id),
+                    useBadge: () =>
+                        useSyncExternalStore(controller.subscribe, () =>
+                            pendingCount(controller.getState()),
+                        ),
+                }),
+            )
     },
     stop() {
         instance.controller?.dispose()
