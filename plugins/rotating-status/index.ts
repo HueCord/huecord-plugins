@@ -1,0 +1,97 @@
+import { getModuleWithImportedPath } from '@huecord/discord/utils/modules/finders'
+import { getErrorStack } from '@huecord/utils/error'
+import {
+    customStatusOf,
+    DefaultSettings,
+    isDue,
+    nextIndex,
+    usablePhrases,
+} from './rotation'
+import SettingsComponent from './settings'
+import type { CustomStatus, Settings } from './rotation'
+
+interface UserSettingsActionCreators {
+    updateAsync(
+        group: 'status',
+        update: (status: { customStatus?: CustomStatus }) => void,
+        delaySeconds: number,
+    ): unknown
+}
+
+interface UserSettingsActionCreatorsModule {
+    PreloadedUserSettingsActionCreators?: UserSettingsActionCreators
+}
+
+const CheckEveryMs = 30_000
+const EditGraceMs = 20_000
+
+export default plugin<{ jsonStorage: Settings }>({
+    jsonStorage: {
+        load: true,
+        default: DefaultSettings,
+    },
+    start({ cleanup, jsonStorage, plugin }) {
+        let actions: UserSettingsActionCreators | undefined
+        let quietUntil = 0
+
+        const rotate = () => {
+            const settings = { ...DefaultSettings, ...jsonStorage.cache }
+            const phrases = usablePhrases(settings.phrases)
+            const now = Date.now()
+
+            if (
+                !actions ||
+                now < quietUntil ||
+                settings.paused ||
+                !phrases.length ||
+                !isDue(settings.lastChangedAt, settings.intervalMinutes, now)
+            )
+                return
+
+            const index = nextIndex(
+                settings.lastIndex,
+                phrases.length,
+                settings.order,
+            )
+            const customStatus = customStatusOf(phrases[index]!, now)
+
+            jsonStorage.set({ lastIndex: index, lastChangedAt: now })
+            Promise.resolve()
+                .then(() =>
+                    actions!.updateAsync(
+                        'status',
+                        status => {
+                            status.customStatus = customStatus
+                        },
+                        0,
+                    ),
+                )
+                .catch(e =>
+                    plugin.reportError(
+                        `Não foi possível trocar o status: ${getErrorStack(e)}`,
+                    ),
+                )
+        }
+
+        const timer = setInterval(rotate, CheckEveryMs)
+
+        cleanup(
+            () => clearInterval(timer),
+            jsonStorage.subscribe(() => {
+                quietUntil = Date.now() + EditGraceMs
+            }),
+            getModuleWithImportedPath<UserSettingsActionCreatorsModule>(
+                'modules/user_settings/UserSettingsProtoActionCreators.tsx',
+                module => {
+                    actions = module.PreloadedUserSettingsActionCreators
+                    if (actions) rotate()
+                    else
+                        plugin.reportError(
+                            'Não foi possível encontrar as configurações de status do Discord',
+                        )
+                },
+            ),
+        )
+    },
+    SettingsComponent,
+})

@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "huecord.no-nitro-ads",
+  "name": "Sem propaganda do Nitro",
+  "description": "Esconde as ofertas de Nitro, o botão de presente, a Loja e os avisos de exclusivo do Nitro.",
+  "author": "HueCord",
+  "icon": "NitroWheelIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

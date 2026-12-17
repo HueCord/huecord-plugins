@@ -35,6 +35,11 @@ jobs:
       - name: Lint the workflow scripts
         run: shellcheck .github/scripts/*.sh
 
+      - run: bun install --frozen-lockfile
+
+      - name: Test plugin logic
+        run: bun test plugins
+
       - name: Build all plugins
         run: ./gradlew --no-daemon packageAllPlugins
         env:
