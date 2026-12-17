@@ -72,8 +72,8 @@ O índice dos plugins fica em `https://huecord.github.io/huecord-plugins/index.j
 
 | Name | Description | Authors | Version |
 | --- | --- | --- | --- |
-| [Google Sans Flex](themes/google-sans-flex) | Substitui a gg sans do Discord pela Google Sans Flex. | Palm <629368283354628116> (https://github.com/sponsors/PalmDevs "Donations") (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub") | 1.0.1 |
-| [ShapeCord](themes/shapecord) | Personaliza a interface do Discord com círculos ou quadrados | cocobo1 <767650984175992833> (https://cocobo1.dev "Website") (https://github.com/c0c0b01 "GitHub") (https://github.com/sponsors/c0c0b01 "Donate") | 1.0.1 |
+| [Google Sans Flex](themes/google-sans-flex) | Substitui a gg sans do Discord pela Google Sans Flex. | Palm <629368283354628116> (https://github.com/sponsors/PalmDevs "Donations") (https://palmdevs.me "Website") (https://github.com/PalmDevs "GitHub") | 1.0.2 |
+| [ShapeCord](themes/shapecord) | Personaliza a interface do Discord com círculos ou quadrados | cocobo1 <767650984175992833> (https://cocobo1.dev "Website") (https://github.com/c0c0b01 "GitHub") (https://github.com/sponsors/c0c0b01 "Donate") | 1.0.2 |
 
 <!-- THEMES_TABLE_END -->
 
