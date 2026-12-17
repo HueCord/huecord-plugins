@@ -2,21 +2,21 @@ import Page from '@huecord/components/Page'
 import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { ToastActionCreators } from '@huecord/discord/actions'
 import { Design } from '@huecord/discord/design'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { ScrollView, View } from 'react-native'
 import { accountWarning } from '../block'
-import { groupCatalog } from '../catalog'
-import { DefaultSettings } from '../controller'
+import { DefaultSettings, EmptyState } from '../controller'
+import { groupQuests } from '../groups'
 import { instance } from '../instance'
 import AccountBanner from './AccountBanner'
 import PaymentSheet from './PaymentSheet'
 import QuestCard from './QuestCard'
 import type { PluginSettingsComponent } from '@huecord/plugins/types'
 import type { ComponentProps } from 'react'
-import type { CatalogGroup, GroupKey } from '../catalog'
 import type { Controller, Settings, State } from '../controller'
+import type { QuestGroup as Group } from '../groups'
 import type { createPremiumClient } from '../premium'
-import type { QuestOrder } from '../quests'
+import type { QuestOrder, QuestStatus } from '../quests'
 
 const {
     Button,
@@ -37,21 +37,8 @@ const Orders: [QuestOrder, string][] = [
     ['fastest', 'As mais rápidas primeiro'],
 ]
 
-const CollapsedByDefault: ReadonlySet<GroupKey> = new Set([
-    'completed',
-    'unavailable',
-])
+const CollapsedByDefault: ReadonlySet<QuestStatus> = new Set(['completed'])
 
-const emptyState: State = {
-    quests: [],
-    entries: [],
-    account: { blockedUntil: null, standing: null, suspended: false },
-    loading: false,
-    error: null,
-    running: null,
-    lastResult: null,
-    premium: false,
-}
 const noop = () => () => {}
 
 export const premiumContext: {
@@ -70,7 +57,7 @@ const useStyles = Design.createStyles({
 function useControllerState(controller: Controller | undefined) {
     return useSyncExternalStore(
         controller?.subscribe ?? noop,
-        controller?.getState ?? (() => emptyState),
+        controller?.getState ?? (() => EmptyState),
     )
 }
 
@@ -80,7 +67,7 @@ function QuestGroup({
     controller,
     blocked,
 }: {
-    group: CatalogGroup
+    group: Group
     state: State
     controller: Controller
     blocked: boolean
@@ -91,7 +78,7 @@ function QuestGroup({
         <Stack spacing={10}>
             <View style={styles.sectionHeader}>
                 <Text variant="heading-md/semibold">
-                    {group.title} ({group.entries.length})
+                    {group.title} ({group.quests.length})
                 </Text>
                 {CollapsedByDefault.has(group.key) && (
                     <Button
@@ -103,22 +90,20 @@ function QuestGroup({
                 )}
             </View>
             {open &&
-                group.entries.map(entry => {
-                    const running =
-                        state.running?.quest.id === entry.id
-                            ? state.running
-                            : null
-                    return (
-                        <QuestCard
-                            key={entry.id}
-                            entry={entry}
-                            running={running}
-                            disabled={!!state.running || blocked}
-                            onStart={() => void controller.start(entry.id)}
-                            onCancel={() => controller.cancel()}
-                        />
-                    )
-                })}
+                group.quests.map(quest => (
+                    <QuestCard
+                        key={quest.id}
+                        quest={quest}
+                        running={
+                            state.running?.quest.id === quest.id
+                                ? state.running
+                                : null
+                        }
+                        disabled={!!state.running || blocked}
+                        onStart={() => void controller.start(quest.id)}
+                        onCancel={() => controller.cancel()}
+                    />
+                ))}
         </Stack>
     )
 }
@@ -159,6 +144,12 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
     const settings = { ...DefaultSettings, ...storage.use() }
     const styles = useStyles()
 
+    useEffect(() => {
+        const current = controller?.getState()
+        if (current && !current.loading && !current.quests.length)
+            void controller?.refresh()
+    }, [controller])
+
     if (!controller)
         return (
             <Page>
@@ -171,7 +162,7 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
     const now = Date.now()
     const warning = accountWarning(state.account, now)
     const blocked = warning?.level === 'critical'
-    const groups = groupCatalog(state.entries, state.running?.quest.id ?? null)
+    const groups = groupQuests(state.quests, state.running?.quest.id ?? null)
 
     return (
         <ScrollView>
@@ -188,7 +179,7 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
                             subLabel={
                                 blocked
                                     ? 'Parado enquanto a conta estiver bloqueada.'
-                                    : 'Faz as missões novas sozinho, uma por vez, enquanto o HueCord está aberto.'
+                                    : 'Faz as missões de vídeo sozinho, uma por vez, enquanto o HueCord está aberto.'
                             }
                             value={settings.auto && state.premium}
                             disabled={!state.premium}
@@ -270,6 +261,14 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
                             blocked={blocked}
                         />
                     ))}
+
+                    {state.elsewhere > 0 && (
+                        <Text variant="text-xs/medium" color="text-muted">
+                            {state.elsewhere === 1
+                                ? '1 missão só pode ser feita no Discord do PC ou dentro do jogo, por isso não aparece aqui.'
+                                : `${state.elsewhere} missões só podem ser feitas no Discord do PC ou dentro do jogo, por isso não aparecem aqui.`}
+                        </Text>
+                    )}
                 </Stack>
             </Page>
         </ScrollView>

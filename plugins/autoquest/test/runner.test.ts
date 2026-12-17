@@ -1,253 +1,458 @@
 import { describe, expect, test } from 'bun:test'
-import { runQuest } from '../runner'
+import { Reasons, runQuest } from '../runner'
+import type { QuestApi, Reply } from '../discord'
 import type { Quest } from '../quests'
-import type { QuestApi, Reply } from '../runner'
 
-const start = 1_000_000
+const start = 1_000_000_000
 
 function quest(overrides: Partial<Quest> = {}): Quest {
     return {
         id: 'q1',
         name: 'Missão',
+        game: 'Jogo',
+        kind: 'video',
         taskType: 'WATCH_VIDEO',
+        taskTypes: ['WATCH_VIDEO'],
         target: 60,
         progress: 0,
-        applicationId: '900',
-        expiresAt: start + 3_600_000,
+        status: 'todo',
+        expiresAt: start + 86_400_000,
         enrolledAt: start,
         reward: { type: 4, text: '700 Orbs', orbs: 700 },
         trafficMetadataSealed: null,
+        heroUrl: null,
+        iconUrl: null,
+        colors: null,
         ...overrides,
     }
 }
 
+const consoleQuest = (overrides: Partial<Quest> = {}) =>
+    quest({
+        kind: 'console',
+        taskType: 'PLAY_ON_XBOX',
+        taskTypes: ['PLAY_ON_XBOX'],
+        target: 900,
+        ...overrides,
+    })
+
+type Handler = (...args: any[]) => Reply | Promise<Reply>
+
 function harness(
-    api: Partial<QuestApi>,
-    { abortAt }: { abortAt?: number } = {},
+    handlers: Partial<Record<keyof QuestApi, Handler>>,
+    { abortAfter }: { abortAfter?: number } = {},
 ) {
     let now = start
     const controller = new AbortController()
     const progress: number[] = []
-    const calls: { kind: string; args: unknown[]; at: number }[] = []
-    const track =
-        (kind: string, fn: (...args: any[]) => Promise<Reply>) =>
-        (...args: any[]) => {
-            calls.push({ kind, args, at: now })
-            return fn(...args)
-        }
-
-    const full: QuestApi = {
-        enroll: track(
-            'enroll',
-            api.enroll ??
-                (async () => ({
-                    status: 200,
-                    body: { enrolled_at: new Date(now).toISOString() },
-                })),
-        ),
-        videoProgress: track(
-            'video',
-            api.videoProgress ?? (async () => ({ status: 200, body: {} })),
-        ),
-        heartbeat: track(
-            'heartbeat',
-            api.heartbeat ?? (async () => ({ status: 200, body: {} })),
-        ),
-        fetchQuests: track(
-            'fetch',
-            api.fetchQuests ??
-                (async () => ({ status: 200, body: { quests: [] } })),
-        ),
-        achievement: api.achievement ?? (async () => ({ ok: true })),
+    const notes: string[] = []
+    const calls: { kind: keyof QuestApi; args: unknown[]; at: number }[] = []
+    const fallback: Record<keyof QuestApi, Handler> = {
+        fetchQuests: () => ({ status: 200, body: { quests: [] } }),
+        fetchStanding: () => ({ status: 200, body: {} }),
+        enroll: () => ({
+            status: 200,
+            body: { enrolled_at: new Date(now).toISOString() },
+        }),
+        videoProgress: (_q, t: number) => ({
+            status: 200,
+            body: { progress: { WATCH_VIDEO: { value: t } } },
+        }),
+        consoleStart: () => ({ status: 200, body: { started: true } }),
+        consoleStop: () => ({ status: 204, body: null }),
     }
+    const api = Object.fromEntries(
+        (Object.keys(fallback) as (keyof QuestApi)[]).map(kind => [
+            kind,
+            async (...args: unknown[]) => {
+                calls.push({ kind, args, at: now })
+                if (abortAfter !== undefined && calls.length >= abortAfter)
+                    controller.abort()
+                return (handlers[kind] ?? fallback[kind])(...args)
+            },
+        ]),
+    ) as unknown as QuestApi
 
-    const ctx = {
-        api: full,
-        now: () => now,
-        random: () => 0.5,
-        signal: controller.signal,
-        onProgress: (value: number) => progress.push(value),
-        sleep: async (ms: number) => {
-            now += ms
-            if (abortAt !== undefined && now >= abortAt) controller.abort()
-        },
+    return {
+        calls,
+        progress,
+        notes,
+        of: (kind: keyof QuestApi) => calls.filter(c => c.kind === kind),
+        clock: () => now,
+        run: (q: Quest) =>
+            runQuest(q, {
+                api,
+                now: () => now,
+                random: () => 0.5,
+                sleep: async ms => {
+                    now += ms
+                },
+                signal: controller.signal,
+                onProgress: value => progress.push(value),
+                onNote: text => notes.push(text),
+            }),
     }
-    return { ctx, calls, progress, now: () => now }
 }
 
+const progressReply = (type: string, value: number, done = false): Reply => ({
+    status: 200,
+    body: {
+        progress: { [type]: { value } },
+        ...(done ? { completed_at: '2026-12-17T00:00:00Z' } : {}),
+    },
+})
+
+const list = (): Reply => ({ status: 200, body: { quests: [] } })
+
+const completedList = (id: string): Reply => ({
+    status: 200,
+    body: {
+        quests: [{ id, user_status: { completed_at: '2026-12-17T00:00:00Z' } }],
+    },
+})
+
 describe('vídeo', () => {
-    test('envia o tempo do vídeo sem passar de 10 s à frente do tempo real e conclui', async () => {
-        let server = 0
+    test('assiste no ritmo real e termina quando o Discord confirma', async () => {
         const h = harness({
-            videoProgress: async (_q, timestamp: number) => {
-                server = timestamp
-                return {
-                    status: 200,
-                    body:
-                        timestamp >= 60
-                            ? { completed_at: 'x' }
-                            : {
-                                  progress: {
-                                      WATCH_VIDEO: { value: timestamp },
-                                  },
-                              },
-                }
-            },
+            videoProgress: (_q, timestamp: number) =>
+                progressReply('WATCH_VIDEO', timestamp, timestamp >= 60),
         })
-        const result = await runQuest(quest(), h.ctx)
+        const result = await h.run(quest())
 
         expect(result).toEqual({ completed: true, progress: 60, reason: null })
-        const videoCalls = h.calls.filter(c => c.kind === 'video')
-        for (const call of videoCalls)
-            expect(call.args[1] as number).toBeLessThanOrEqual(
-                (call.at - start) / 1000 + 10,
+        const sends = h.of('videoProgress')
+        for (const send of sends) {
+            const timestamp = send.args[1] as number
+            expect(timestamp).toBeLessThanOrEqual((send.at - start) / 1000)
+        }
+        for (let i = 1; i < sends.length; i++)
+            expect(sends[i]!.at - sends[i - 1]!.at).toBeGreaterThanOrEqual(
+                10_000,
             )
-        expect(server).toBe(60)
-        expect(h.progress.at(-1)).toBe(60)
+        expect(sends.at(-1)?.args[1]).toBe(60)
+        expect(h.of('enroll').length).toBe(0)
     })
 
-    test('se inscreve antes quando ainda não está inscrito', async () => {
+    test('se inscreve antes quando ainda não aceitou a missão', async () => {
         const h = harness({
-            videoProgress: async () => ({
-                status: 200,
-                body: { completed_at: 'x' },
-            }),
+            videoProgress: (_q, t: number) =>
+                progressReply('WATCH_VIDEO', t, t >= 60),
         })
-        await runQuest(quest({ enrolledAt: null }), h.ctx)
+        const result = await h.run(quest({ enrolledAt: null }))
+        expect(result.completed).toBe(true)
         expect(h.calls[0]?.kind).toBe('enroll')
     })
 
-    test('para quando o Discord suspende as missões da conta', async () => {
+    test('para quando não consegue se inscrever', async () => {
         const h = harness({
-            videoProgress: async () => ({
-                status: 403,
-                body: { code: 260024 },
-            }),
+            enroll: () => ({ status: 400, body: { message: 'nope' } }),
         })
-        const result = await runQuest(quest(), h.ctx)
+        const result = await h.run(quest({ enrolledAt: null }))
         expect(result.completed).toBe(false)
-        expect(result.reason).toContain('suspendeu')
+        expect(result.reason).toContain('Não foi possível aceitar a missão')
+        expect(h.of('videoProgress').length).toBe(0)
     })
 
-    test('para quando a missão expira ou some', async () => {
+    test('continua de onde parou sem pular na frente do tempo real', async () => {
         const h = harness({
-            videoProgress: async () => ({ status: 404, body: {} }),
+            videoProgress: (_q, t: number) =>
+                progressReply('WATCH_VIDEO', t, t >= 600),
         })
-        expect((await runQuest(quest(), h.ctx)).reason).toContain(
-            'indisponível',
-        )
+        await h.run(quest({ target: 600, progress: 300, enrolledAt: 0 }))
+        const sends = h.of('videoProgress')
+        let previous = { timestamp: 300, at: start }
+        for (const send of sends) {
+            const timestamp = send.args[1] as number
+            expect(timestamp - previous.timestamp).toBeLessThanOrEqual(
+                (send.at - previous.at) / 1000,
+            )
+            previous = { timestamp, at: send.at }
+        }
+        expect(sends[0]!.args[1] as number).toBeGreaterThan(300)
     })
 
-    test('espera o retry_after quando o Discord pede calma', async () => {
+    test('respeita o retry_after do Discord', async () => {
         let first = true
         const h = harness({
-            videoProgress: async () => {
+            videoProgress: (_q, t: number) => {
                 if (first) {
                     first = false
-                    return { status: 429, body: { retry_after: 30 } }
+                    return { status: 429, body: { retry_after: 120 } }
                 }
-                return { status: 200, body: { completed_at: 'x' } }
+                return progressReply('WATCH_VIDEO', t, t >= 60)
             },
         })
-        expect((await runQuest(quest(), h.ctx)).completed).toBe(true)
-        const [a, b] = h.calls.filter(c => c.kind === 'video')
-        expect(b!.at - a!.at).toBeGreaterThanOrEqual(30_000)
-    })
-})
-
-describe('heartbeat', () => {
-    test('manda heartbeats até completar e fecha com um terminal', async () => {
-        let value = 0
-        const h = harness({
-            heartbeat: async (_q, terminal: boolean) => {
-                if (!terminal) value += 30
-                return {
-                    status: 200,
-                    body: { progress: { PLAY_ON_DESKTOP: { value } } },
-                }
-            },
-        })
-        const result = await runQuest(
-            quest({ taskType: 'PLAY_ON_DESKTOP', target: 90 }),
-            h.ctx,
-        )
-
+        const result = await h.run(quest())
+        const [a, b] = h.of('videoProgress')
+        expect(b!.at - a!.at).toBeGreaterThanOrEqual(120_000)
         expect(result.completed).toBe(true)
-        const beats = h.calls
-            .filter(c => c.kind === 'heartbeat')
-            .map(c => c.args[1])
-        expect(beats).toEqual([false, false, false, true])
     })
 
-    test('cancelar no meio manda o heartbeat terminal', async () => {
-        const h = harness(
-            {
-                heartbeat: async () => ({
-                    status: 200,
-                    body: { progress: { PLAY_ON_DESKTOP: { value: 1 } } },
-                }),
-            },
-            { abortAt: start + 60_000 },
-        )
-        const result = await runQuest(
-            quest({ taskType: 'PLAY_ON_DESKTOP', target: 900 }),
-            h.ctx,
-        )
-        expect(result).toMatchObject({
-            completed: false,
-            reason: 'Você cancelou a missão',
+    test('para na hora com 401 e não faz mais nenhum pedido', async () => {
+        const h = harness({
+            videoProgress: () => ({ status: 401, body: { code: 0 } }),
         })
-        expect(
-            h.calls.filter(c => c.kind === 'heartbeat').at(-1)?.args[1],
-        ).toBe(true)
+        const result = await h.run(quest())
+        expect(result.reason).toBe(Reasons.auth)
+        expect(h.calls.map(c => c.kind)).toEqual(['videoProgress'])
+    })
+
+    test('para na hora com 403', async () => {
+        const h = harness({
+            videoProgress: () => ({ status: 403, body: {} }),
+        })
+        expect((await h.run(quest())).reason).toBe(Reasons.auth)
+        expect(h.calls.length).toBe(1)
+    })
+
+    test('para quando o Discord suspende as missões', async () => {
+        const h = harness({
+            videoProgress: () => ({ status: 400, body: { code: 260024 } }),
+        })
+        expect((await h.run(quest())).reason).toBe(Reasons.suspended)
+        expect(h.calls.length).toBe(1)
+    })
+
+    test('para quando a missão some', async () => {
+        const h = harness({
+            videoProgress: () => ({ status: 404, body: {} }),
+        })
+        expect((await h.run(quest())).reason).toBe(Reasons.gone)
+    })
+
+    test('desiste depois de vários erros de rede seguidos', async () => {
+        const h = harness({
+            videoProgress: () => ({ status: 0, body: { message: 'offline' } }),
+        })
+        const result = await h.run(quest())
+        expect(result.completed).toBe(false)
+        expect(result.reason).toContain('HTTP 0')
+        expect(h.of('videoProgress').length).toBeLessThanOrEqual(6)
     })
 
     test('desiste quando o progresso para de andar', async () => {
         const h = harness({
-            heartbeat: async () => ({
-                status: 200,
-                body: { progress: { PLAY_ON_DESKTOP: { value: 5 } } },
-            }),
+            videoProgress: () => progressReply('WATCH_VIDEO', 5),
         })
-        const result = await runQuest(
-            quest({ taskType: 'PLAY_ON_DESKTOP', target: 900, progress: 5 }),
-            h.ctx,
+        const result = await h.run(quest({ target: 6000 }))
+        expect(result.reason).toBe(Reasons.stuck)
+    })
+
+    test('confere no Discord quando chega no fim sem confirmação', async () => {
+        const h = harness({
+            videoProgress: (_q, t: number) => progressReply('WATCH_VIDEO', t),
+            fetchQuests: () => completedList('q1'),
+        })
+        const result = await h.run(quest())
+        expect(result).toEqual({ completed: true, progress: 60, reason: null })
+        expect(h.of('fetchQuests').length).toBe(1)
+    })
+
+    test('resposta sem progresso não conta como avanço', async () => {
+        const h = harness({
+            videoProgress: () => ({ status: 200, body: {} }),
+        })
+        const result = await h.run(quest({ target: 6000 }))
+        expect(result.reason).toBe(Reasons.stuck)
+        expect(h.progress).toEqual([])
+    })
+
+    test('confere de novo depois de esperar quando o Discord demora a marcar', async () => {
+        let checks = 0
+        const h = harness({
+            videoProgress: (_q, t: number) => progressReply('WATCH_VIDEO', t),
+            fetchQuests: () => {
+                checks++
+                return checks >= 2 ? completedList('q1') : list()
+            },
+        })
+        const result = await h.run(quest())
+        expect(result.completed).toBe(true)
+        const [first, second] = h.of('fetchQuests')
+        expect(second!.at - first!.at).toBeGreaterThanOrEqual(5_000)
+    })
+
+    test('avisa quando o Discord não marca como concluída', async () => {
+        const h = harness({
+            videoProgress: (_q, t: number) => progressReply('WATCH_VIDEO', t),
+        })
+        const result = await h.run(quest())
+        expect(result.completed).toBe(false)
+        expect(result.reason).toBe(Reasons.unconfirmed)
+    })
+
+    test('cancelar para sem mandar mais progresso', async () => {
+        const h = harness(
+            {
+                videoProgress: (_q, t: number) =>
+                    progressReply('WATCH_VIDEO', t),
+            },
+            { abortAfter: 2 },
         )
-        expect(result.reason).toContain('parou de avançar')
+        const result = await h.run(quest({ target: 6000 }))
+        expect(result.reason).toBe(Reasons.cancelled)
+        expect(h.of('videoProgress').length).toBe(2)
+        expect(h.of('fetchQuests').length).toBe(0)
+    })
+
+    test('para quando a missão expira', async () => {
+        const h = harness({
+            videoProgress: (_q, t: number) => progressReply('WATCH_VIDEO', t),
+        })
+        const result = await h.run(
+            quest({ target: 6000, expiresAt: start + 60_000 }),
+        )
+        expect(result.reason).toBe(Reasons.expired)
     })
 })
 
-describe('conquista', () => {
-    test('roda a conquista e confirma a conclusão com o Discord', async () => {
+describe('console', () => {
+    const consoleList = (value: number, done = false): Reply => ({
+        status: 200,
+        body: {
+            quests: [
+                {
+                    id: 'q1',
+                    user_status: {
+                        progress: { PLAY_ON_XBOX: { value } },
+                        ...(done
+                            ? { completed_at: '2026-12-17T00:00:00Z' }
+                            : {}),
+                    },
+                },
+            ],
+        },
+    })
+
+    test('começa no console e acompanha até concluir', async () => {
+        let value = 0
         const h = harness({
-            fetchQuests: async () => ({
+            fetchQuests: () => {
+                value += 300
+                return consoleList(value, value >= 900)
+            },
+        })
+        const result = await h.run(consoleQuest({ enrolledAt: null }))
+        expect(result).toEqual({ completed: true, progress: 900, reason: null })
+        expect(h.calls.slice(0, 2).map(c => c.kind)).toEqual([
+            'enroll',
+            'consoleStart',
+        ])
+        expect(h.of('videoProgress').length).toBe(0)
+        expect(h.of('consoleStop').length).toBe(0)
+        expect(h.notes.length).toBeGreaterThan(0)
+        const polls = h.of('fetchQuests')
+        for (let i = 1; i < polls.length; i++)
+            expect(polls[i]!.at - polls[i - 1]!.at).toBeGreaterThanOrEqual(
+                60_000,
+            )
+    })
+
+    test('mostra o aviso do Discord quando não dá para começar', async () => {
+        const h = harness({
+            consoleStart: () => ({
                 status: 200,
                 body: {
-                    quests: [{ id: 'q1', user_status: { completed_at: 'x' } }],
+                    started: false,
+                    error_hints_v2: [
+                        {
+                            type: 'no_game_offline',
+                            message: 'Abra o jogo no Xbox',
+                        },
+                    ],
                 },
             }),
         })
-        const result = await runQuest(
-            quest({ taskType: 'ACHIEVEMENT_IN_ACTIVITY', target: 1 }),
-            h.ctx,
-        )
-        expect(result).toEqual({ completed: true, progress: 1, reason: null })
+        const result = await h.run(consoleQuest())
+        expect(result.completed).toBe(false)
+        expect(result.reason).toBe('Abra o jogo no Xbox')
+        expect(h.of('consoleStop').length).toBe(0)
+        expect(h.of('fetchQuests').length).toBe(0)
     })
 
-    test('repassa o motivo quando a conquista falha', async () => {
+    test('explica quando o Discord recusa sem dizer o motivo', async () => {
         const h = harness({
-            achievement: async () => ({
-                ok: false,
-                reason: 'a Atividade recusou',
-            }),
+            consoleStart: () => ({ status: 200, body: { started: false } }),
         })
-        const result = await runQuest(
-            quest({ taskType: 'ACHIEVEMENT_IN_ACTIVITY', target: 1 }),
-            h.ctx,
+        expect((await h.run(consoleQuest())).reason).toContain('Xbox')
+    })
+
+    test('cancelar avisa o Discord para parar de contar', async () => {
+        const h = harness(
+            { fetchQuests: () => consoleList(100) },
+            { abortAfter: 3 },
         )
-        expect(result).toMatchObject({
-            completed: false,
-            reason: 'a Atividade recusou',
+        const result = await h.run(consoleQuest())
+        expect(result.reason).toBe(Reasons.cancelled)
+        expect(h.of('consoleStop').length).toBe(1)
+    })
+
+    test('desiste se o Discord não vê você jogando por muito tempo', async () => {
+        const h = harness({ fetchQuests: () => consoleList(0) })
+        const result = await h.run(consoleQuest())
+        expect(result.reason).toBe(Reasons.consoleIdle)
+        expect(h.of('consoleStop').length).toBe(1)
+    })
+
+    test('conta o progresso do PlayStation numa missão de Xbox ou PlayStation', async () => {
+        let value = 0
+        const h = harness({
+            fetchQuests: () => {
+                value += 450
+                return {
+                    status: 200,
+                    body: {
+                        quests: [
+                            {
+                                id: 'q1',
+                                user_status: {
+                                    progress: {
+                                        PLAY_ON_PLAYSTATION: {
+                                            value,
+                                            completed_at:
+                                                value >= 900 ? 'x' : null,
+                                        },
+                                    },
+                                },
+                            },
+                        ],
+                    },
+                }
+            },
         })
+        const result = await h.run(
+            consoleQuest({
+                taskTypes: ['PLAY_ON_XBOX', 'PLAY_ON_PLAYSTATION'],
+            }),
+        )
+        expect(result.completed).toBe(true)
+        expect(h.progress).toContain(450)
+        expect(h.notes[0]).toContain('Xbox ou PlayStation')
+    })
+
+    test('cancelar durante a inscrição não começa no console', async () => {
+        const h = harness({}, { abortAfter: 1 })
+        const result = await h.run(consoleQuest({ enrolledAt: null }))
+        expect(result.reason).toBe(Reasons.cancelled)
+        expect(h.calls.map(c => c.kind)).toEqual(['enroll'])
+    })
+
+    test('401 para tudo sem mais pedidos', async () => {
+        const h = harness({
+            fetchQuests: () => ({ status: 401, body: {} }),
+        })
+        const result = await h.run(consoleQuest())
+        expect(result.reason).toBe(Reasons.auth)
+        expect(h.calls.map(c => c.kind)).toEqual([
+            'consoleStart',
+            'fetchQuests',
+        ])
+    })
+
+    test('para quando a missão some da lista', async () => {
+        const h = harness({
+            fetchQuests: () => ({ status: 200, body: { quests: [] } }),
+        })
+        expect((await h.run(consoleQuest())).reason).toBe(Reasons.gone)
     })
 })

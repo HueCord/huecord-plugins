@@ -1,15 +1,15 @@
+import { parseTime } from './time'
+
 export const TaskPriority = [
-    'PLAY_ON_DESKTOP',
-    'PLAY_ON_DESKTOP_V2',
-    'WATCH_VIDEO',
     'WATCH_VIDEO_ON_MOBILE',
-    'STREAM_ON_DESKTOP',
-    'PLAY_ACTIVITY',
-    'ACHIEVEMENT_IN_ACTIVITY',
+    'WATCH_VIDEO',
+    'PLAY_ON_XBOX',
+    'PLAY_ON_PLAYSTATION',
 ] as const
 
 export type TaskType = (typeof TaskPriority)[number]
-
+export type QuestKind = 'video' | 'console'
+export type QuestStatus = 'todo' | 'progress' | 'completed'
 export type QuestOrder = 'orbs' | 'expiring' | 'fastest'
 
 export interface Reward {
@@ -21,58 +21,63 @@ export interface Reward {
 export interface Quest {
     id: string
     name: string
+    game: string | null
+    kind: QuestKind
     taskType: TaskType
+    taskTypes: TaskType[]
     target: number
     progress: number
-    applicationId: string | null
+    status: QuestStatus
     expiresAt: number
     enrolledAt: number | null
     reward: Reward
     trafficMetadataSealed: string | null
+    heroUrl: string | null
+    iconUrl: string | null
+    colors: [string, string] | null
 }
 
-export const HeartbeatTasks: ReadonlySet<TaskType> = new Set([
-    'PLAY_ON_DESKTOP',
-    'PLAY_ON_DESKTOP_V2',
-    'STREAM_ON_DESKTOP',
-    'PLAY_ACTIVITY',
-])
+export interface QuestList {
+    quests: Quest[]
+    elsewhere: number
+    blockedUntil: number | null
+}
 
-const NoDurationTasks: ReadonlySet<TaskType> = new Set([
-    'ACHIEVEMENT_IN_ACTIVITY',
-])
+export const EnrollLocation = 12
+
+const Cdn = 'https://cdn.discordapp.com'
+const FeatureDoNotDisplay = 21
+
+const KindOf: Record<TaskType, QuestKind> = {
+    WATCH_VIDEO_ON_MOBILE: 'video',
+    WATCH_VIDEO: 'video',
+    PLAY_ON_XBOX: 'console',
+    PLAY_ON_PLAYSTATION: 'console',
+}
 
 const TaskText: Record<TaskType, string> = {
-    WATCH_VIDEO: 'Vídeo de',
     WATCH_VIDEO_ON_MOBILE: 'Vídeo de',
-    PLAY_ON_DESKTOP: 'Jogar por',
-    PLAY_ON_DESKTOP_V2: 'Jogar por',
-    STREAM_ON_DESKTOP: 'Transmitir por',
-    PLAY_ACTIVITY: 'Atividade no Discord por',
-    ACHIEVEMENT_IN_ACTIVITY: 'Conquista em atividade',
+    WATCH_VIDEO: 'Vídeo de',
+    PLAY_ON_XBOX: 'Jogar no Xbox por',
+    PLAY_ON_PLAYSTATION: 'Jogar no PlayStation por',
 }
 
-const FeatureDoNotDisplay = 21
-const QuestHomeDesktop = 11
-const QuestHomeMobile = 12
+const isRecord = (value: unknown): value is Record<string, any> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const time = (value: unknown) => {
-    const parsed = Date.parse(String(value ?? ''))
-    return Number.isFinite(parsed) ? parsed : null
+export function assetUrl(questId: string, value: unknown): string | null {
+    if (typeof value !== 'string' || !value) return null
+    if (/^https?:\/\//.test(value)) return value
+    if (value.includes('/')) return `${Cdn}/${value.replace(/^\/+/, '')}`
+    return `${Cdn}/assets/quests/${questId}/${value}`
 }
-
-const isTaskType = (type: string): type is TaskType =>
-    (TaskPriority as readonly string[]).includes(type)
-
-export const isMobileTask = (taskType: TaskType) =>
-    taskType === 'WATCH_VIDEO_ON_MOBILE'
 
 export function rewardText(reward: any): string {
-    if (!reward) return 'Prêmio desconhecido'
+    if (!isRecord(reward)) return 'Prêmio desconhecido'
     const name = reward.messages?.name
-    switch (reward.type) {
+    switch (Number(reward.type)) {
         case 4:
-            return `${reward.orb_quantity} Orbs`
+            return `${Number(reward.orb_quantity) || 0} Orbs`
         case 3:
             return name || 'Decoração de avatar'
         case 2:
@@ -99,85 +104,127 @@ export function duration(seconds: number) {
     return rest ? `${minutes}min ${rest}s` : `${minutes} minutos`
 }
 
-export const taskLabel = (taskType: TaskType, target: number) =>
-    NoDurationTasks.has(taskType)
-        ? TaskText[taskType]
-        : `${TaskText[taskType]} ${duration(target)}`
-
-function bestTask(tasks: Record<string, any>) {
-    for (const type of TaskPriority)
-        if (tasks[type]) return { type, data: tasks[type] }
+export function taskLabel(taskTypes: readonly TaskType[], target: number) {
+    const text =
+        taskTypes.length > 1 && KindOf[taskTypes[0]!] === 'console'
+            ? 'Jogar no Xbox ou PlayStation por'
+            : TaskText[taskTypes[0] ?? 'WATCH_VIDEO']
+    return `${text} ${duration(target)}`
 }
 
-export function parseQuests(data: any, now: number): Quest[] {
-    const excluded = new Set(
-        (data?.excluded_quests ?? []).map((q: any) => String(q?.id)),
+function pickTask(taskConfig: any) {
+    const tasks = isRecord(taskConfig?.tasks) ? taskConfig.tasks : {}
+    const names = Object.keys(tasks)
+    if (
+        String(taskConfig?.join_operator).toLowerCase() === 'and' &&
+        names.length > 1
     )
-    const quests: Quest[] = []
+        return null
+    const usable = TaskPriority.filter(type => {
+        const target = Number(tasks[type]?.target)
+        return names.includes(type) && Number.isFinite(target) && target > 0
+    })
+    const first = usable[0]
+    if (first) {
+        const types = usable.filter(type => KindOf[type] === KindOf[first])
+        return { types, target: Number(tasks[first].target) }
+    }
+    return names.some(
+        name => !(TaskPriority as readonly string[]).includes(name),
+    )
+        ? null
+        : undefined
+}
 
-    for (const raw of data?.quests ?? []) {
+export function listQuests(data: any, now: number): QuestList {
+    const excluded = new Set<string>(
+        (Array.isArray(data?.excluded_quests) ? data.excluded_quests : []).map(
+            (q: any) => String(q?.id),
+        ),
+    )
+    const blocked = parseTime(data?.quest_enrollment_blocked_until)
+    const blockedUntil = blocked !== null && blocked > now ? blocked : null
+    const quests: Quest[] = []
+    let elsewhere = 0
+
+    for (const raw of Array.isArray(data?.quests) ? data.quests : []) {
         const config = raw?.config
-        if (!config || raw.id == null || raw.preview) continue
+        if (!isRecord(config) || raw.id == null || raw.preview) continue
 
         const id = String(raw.id)
-        const expiresAt = time(config.expires_at)
-        const startsAt = time(config.starts_at)
-        const status = raw.user_status
-        const taskConfig = config.task_config_v2
-        const tasks = Object.fromEntries(
-            Object.entries(taskConfig?.tasks ?? {}).filter(([type]) =>
-                isTaskType(type),
-            ),
-        )
+        const status = isRecord(raw.user_status) ? raw.user_status : null
+        const expiresAt = parseTime(config.expires_at)
+        const startsAt = parseTime(config.starts_at)
+        const enrolledAt = parseTime(status?.enrolled_at)
+        const completed = parseTime(status?.completed_at) !== null
 
-        if (excluded.has(id) || expiresAt === null || expiresAt <= now) continue
+        if (excluded.has(id) || status?.claimed_at) continue
+        if (expiresAt === null || expiresAt <= now) continue
         if (startsAt !== null && startsAt > now) continue
         if (
-            (config.features ?? []).some(
+            (Array.isArray(config.features) ? config.features : []).some(
                 (f: unknown) => Number(f) === FeatureDoNotDisplay,
             )
         )
             continue
-        if (status?.completed_at) continue
-        if (
-            String(taskConfig?.join_operator).toLowerCase() === 'and' &&
-            Object.keys(taskConfig?.tasks ?? {}).length > 1
-        )
+        if (blockedUntil !== null && enrolledAt === null && !completed) continue
+
+        const task = pickTask(config.task_config_v2)
+        if (!task) {
+            if (task === null && !completed) elsewhere++
             continue
+        }
 
-        const task = bestTask(tasks)
-        if (!task) continue
-
+        const progress = completed
+            ? task.target
+            : Math.min(
+                  task.target,
+                  Math.max(0, taskProgress(status, task.types).value ?? 0),
+              )
         const reward = config.rewards_config?.rewards?.[0]
+        const assets = isRecord(config.assets) ? config.assets : {}
+        const primary = config.colors?.primary
+        const secondary = config.colors?.secondary
+
         quests.push({
             id,
             name:
                 config.messages?.quest_name ||
                 config.application?.name ||
                 'Missão',
-            taskType: task.type,
-            target:
-                Number(task.data?.target) ||
-                (NoDurationTasks.has(task.type) ? 1 : 0),
-            progress: Number(status?.progress?.[task.type]?.value) || 0,
-            applicationId:
-                String(
-                    task.data?.applications?.[0]?.id ??
-                        config.application?.id ??
-                        '',
-                ) || null,
+            game:
+                config.messages?.game_title || config.application?.name || null,
+            kind: KindOf[task.types[0]!],
+            taskType: task.types[0]!,
+            taskTypes: task.types,
+            target: task.target,
+            progress,
+            status: completed
+                ? 'completed'
+                : enrolledAt !== null && progress > 0
+                  ? 'progress'
+                  : 'todo',
             expiresAt,
-            enrolledAt: time(status?.enrolled_at),
+            enrolledAt,
             reward: {
                 type: Number(reward?.type) || 0,
                 text: rewardText(reward),
                 orbs: Number(reward?.orb_quantity) || 0,
             },
-            trafficMetadataSealed: raw.traffic_metadata_sealed ?? null,
+            trafficMetadataSealed:
+                typeof raw.traffic_metadata_sealed === 'string'
+                    ? raw.traffic_metadata_sealed
+                    : null,
+            heroUrl: assetUrl(id, assets.hero),
+            iconUrl: assetUrl(id, assets.game_tile_dark || assets.game_tile),
+            colors:
+                typeof primary === 'string' && typeof secondary === 'string'
+                    ? [primary, secondary]
+                    : null,
         })
     }
 
-    return quests
+    return { quests, elsewhere, blockedUntil }
 }
 
 const Comparators: Record<QuestOrder, (a: Quest, b: Quest) => number> = {
@@ -189,23 +236,21 @@ const Comparators: Record<QuestOrder, (a: Quest, b: Quest) => number> = {
 export const sortQuests = (quests: Quest[], order: QuestOrder) =>
     [...quests].sort(Comparators[order])
 
-export const enrollBody = (
-    quest: Pick<Quest, 'taskType' | 'trafficMetadataSealed'>,
-) => ({
-    location: isMobileTask(quest.taskType) ? QuestHomeMobile : QuestHomeDesktop,
+export const enrollBody = (quest: Pick<Quest, 'trafficMetadataSealed'>) => ({
+    location: EnrollLocation,
     metadata_sealed: null,
     traffic_metadata_sealed: quest.trafficMetadataSealed ?? null,
 })
 
-export function taskProgress(data: any, taskType: TaskType) {
-    const block = data?.progress?.[taskType]
-    const value = Number(block?.value)
-    return {
-        value: Number.isFinite(value) && block?.value != null ? value : null,
-        done: Boolean(
-            data?.completed_at ||
-                data?.user_status?.completed_at ||
-                block?.completed_at,
-        ),
+export function taskProgress(data: any, taskTypes: readonly TaskType[]) {
+    let value: number | null = null
+    let done = Boolean(data?.completed_at || data?.user_status?.completed_at)
+    for (const type of taskTypes) {
+        const block = data?.progress?.[type]
+        const current = Number(block?.value)
+        if (block?.value != null && Number.isFinite(current))
+            value = Math.max(value ?? current, current)
+        if (block?.completed_at) done = true
     }
+    return { value, done }
 }

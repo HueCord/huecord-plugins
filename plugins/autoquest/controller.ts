@@ -1,11 +1,11 @@
 import { FailureCooldownMs, pickNext } from './auto'
 import { canAutoStart } from './block'
-import { catalogQuests, parseStanding } from './catalog'
 import { isPremiumCacheValid } from './premium'
+import { listQuests } from './quests'
 import { Reasons, runQuest } from './runner'
+import { parseStanding } from './standing'
 import type { AccountState } from './block'
-import type { CatalogEntry } from './catalog'
-import type { DiscordApi } from './discord'
+import type { QuestApi, Reply } from './discord'
 import type { PremiumCache } from './premium'
 import type { Quest, QuestOrder } from './quests'
 import type { RunResult } from './runner'
@@ -21,6 +21,7 @@ export const DefaultSettings: Settings = { auto: false, order: 'orbs' }
 export interface RunningQuest {
     quest: Quest
     progress: number
+    note: string | null
 }
 
 export interface QuestResult {
@@ -31,7 +32,7 @@ export interface QuestResult {
 
 export interface State {
     quests: Quest[]
-    entries: CatalogEntry[]
+    elsewhere: number
     account: AccountState
     loading: boolean
     error: string | null
@@ -40,14 +41,22 @@ export interface State {
     premium: boolean
 }
 
+export interface Clock {
+    now(): number
+    random(): number
+    sleep(ms: number, signal: AbortSignal): Promise<void>
+}
+
 interface Options {
-    api: DiscordApi
+    api: QuestApi
     settings(): Settings
     saveSettings(change: Partial<Settings>): void
     isPremium(userId: string): Promise<boolean>
     userId(): string | undefined
     notify(text: string, ok: boolean): void
     reportError(message: string): void
+    clock?: Clock
+    autoTickMs?: number
 }
 
 const AutoTickMs = 60_000
@@ -55,36 +64,45 @@ const AutoRefreshMs = 10 * 60 * 1000
 const PremiumRecheckMs = 30 * 60 * 1000
 const StandingRecheckMs = 30 * 60 * 1000
 
-const sleep = (ms: number, signal: AbortSignal) =>
-    new Promise<void>(resolve => {
-        const timer = setTimeout(resolve, ms)
-        signal.addEventListener(
-            'abort',
-            () => {
+export const EmptyState: State = {
+    quests: [],
+    elsewhere: 0,
+    account: { blockedUntil: null, standing: null, suspended: false },
+    loading: false,
+    error: null,
+    running: null,
+    lastResult: null,
+    premium: false,
+}
+
+const realClock: Clock = {
+    now: Date.now,
+    random: Math.random,
+    sleep: (ms, signal) =>
+        new Promise<void>(resolve => {
+            if (signal.aborted) return resolve()
+            const timer = setTimeout(done, ms)
+            function done() {
                 clearTimeout(timer)
+                signal.removeEventListener('abort', done)
                 resolve()
-            },
-            { once: true },
-        )
-    })
+            }
+            signal.addEventListener('abort', done, { once: true })
+        }),
+}
 
 export function createController(options: Options) {
+    const clock = options.clock ?? realClock
     const listeners = new Set<() => void>()
     const cooling = new Map<string, number>()
-    let state: State = {
-        quests: [],
-        entries: [],
-        account: { blockedUntil: null, standing: null, suspended: false },
-        loading: false,
-        error: null,
-        running: null,
-        lastResult: null,
-        premium: false,
-    }
+    let state: State = EmptyState
     let abort: AbortController | null = null
+    let owner: string | undefined
     let lastRefresh = 0
     let lastPremiumCheck = 0
     let lastStandingCheck = 0
+    let halted = false
+    let ticking = false
     let disposed = false
 
     const set = (change: Partial<State>) => {
@@ -92,75 +110,149 @@ export function createController(options: Options) {
         for (const listener of listeners) listener()
     }
 
-    async function refresh() {
-        if (state.loading) return
-        set({ loading: true, error: null })
-        try {
-            const reply = await options.api.fetchQuests()
-            if (reply.status !== 200)
-                throw new Error(
-                    `O Discord respondeu HTTP ${reply.status} ao listar as missões`,
-                )
-            const { entries, blockedUntil } = catalogQuests(
-                reply.body,
-                Date.now(),
-            )
-            lastRefresh = Date.now()
+    function followAccount() {
+        const user = options.userId()
+        if (owner !== undefined && user !== owner) {
+            abort?.abort()
+            cooling.clear()
+            halted = false
+            lastStandingCheck = 0
             set({
-                entries,
-                quests: entries.flatMap(entry =>
-                    entry.quest &&
-                    (entry.status === 'todo' || entry.status === 'progress')
-                        ? [entry.quest]
-                        : [],
-                ),
+                quests: [],
+                elsewhere: 0,
+                account: EmptyState.account,
+                premium: false,
+            })
+        }
+        owner = user
+    }
+
+    async function refresh() {
+        if (disposed) return
+        followAccount()
+        if (!owner) {
+            set({ error: 'Entre na sua conta do Discord para ver as missões' })
+            return
+        }
+        if (state.loading) return
+        const forUser = owner
+        set({ loading: true, error: null })
+        const reply = await options.api.fetchQuests()
+        if (disposed) return
+        if (options.userId() !== forUser) {
+            set({ loading: false })
+            followAccount()
+            return
+        }
+
+        if (reply.status === 200) {
+            const { quests, elsewhere, blockedUntil } = listQuests(
+                reply.body,
+                clock.now(),
+            )
+            halted = false
+            lastRefresh = clock.now()
+            set({
+                quests,
+                elsewhere,
                 account: { ...state.account, blockedUntil },
                 loading: false,
             })
-        } catch (error: any) {
-            set({ loading: false, error: error?.message ?? String(error) })
+            await checkStanding()
+            return
         }
-        await checkStanding()
+
+        if (reply.status === 401 || reply.status === 403) halted = true
+        set({
+            loading: false,
+            error: halted
+                ? `O Discord recusou o pedido (HTTP ${reply.status}). O AutoQuest ficou parado; toque em Atualizar depois de conferir sua conta`
+                : `O Discord respondeu HTTP ${reply.status} ao listar as missões. Tente de novo em instantes`,
+        })
     }
 
     async function checkStanding(force = false) {
-        if (!force && Date.now() - lastStandingCheck < StandingRecheckMs) return
-        lastStandingCheck = Date.now()
-        try {
-            const reply = await options.api.fetchStanding()
-            if (reply.status !== 200 || !reply.body) return
-            const standing = parseStanding(reply.body, Date.now())
-            set({
-                account: {
-                    ...state.account,
-                    standing,
-                },
-            })
-        } catch {}
+        if (disposed || halted) return
+        if (!force && clock.now() - lastStandingCheck < StandingRecheckMs)
+            return
+        lastStandingCheck = clock.now()
+        const forUser = owner
+        const reply = await options.api.fetchStanding()
+        if (
+            disposed ||
+            options.userId() !== forUser ||
+            reply.status !== 200 ||
+            !reply.body
+        )
+            return
+        set({
+            account: {
+                ...state.account,
+                standing: parseStanding(reply.body, clock.now()),
+            },
+        })
+    }
+
+    function guardApi(controller: AbortController, runOwner: string): QuestApi {
+        const changed = () => options.userId() !== runOwner
+        const guard =
+            <A extends unknown[]>(call: (...args: A) => Promise<Reply>) =>
+            async (...args: A): Promise<Reply> => {
+                if (changed()) {
+                    controller.abort()
+                    return { status: 0, body: { message: 'A conta mudou' } }
+                }
+                const reply = await call(...args)
+                if (changed()) controller.abort()
+                return reply
+            }
+        const { api } = options
+        return {
+            fetchQuests: guard(() => api.fetchQuests()),
+            fetchStanding: guard(() => api.fetchStanding()),
+            enroll: guard(quest => api.enroll(quest)),
+            videoProgress: guard((quest, timestamp: number) =>
+                api.videoProgress(quest, timestamp),
+            ),
+            consoleStart: guard(quest => api.consoleStart(quest)),
+            consoleStop: guard(quest => api.consoleStop(quest)),
+        }
     }
 
     async function start(questId: string) {
-        if (state.running) return
+        if (disposed) return
+        followAccount()
+        const runOwner = owner
+        if (halted || state.running || !runOwner) return
         const quest = state.quests.find(q => q.id === questId)
-        if (!quest) return
+        if (!quest || quest.status === 'completed') return
 
-        abort = new AbortController()
-        set({ running: { quest, progress: quest.progress }, lastResult: null })
+        const controller = new AbortController()
+        abort = controller
+        set({
+            running: { quest, progress: quest.progress, note: null },
+            lastResult: null,
+        })
+        const update = (change: Partial<RunningQuest>) => {
+            if (abort === controller && state.running)
+                set({ running: { ...state.running, ...change } })
+        }
 
         let result: RunResult
         try {
             result = await runQuest(quest, {
-                api: options.api,
-                now: Date.now,
-                random: Math.random,
-                sleep,
-                signal: abort.signal,
-                onProgress: progress => set({ running: { quest, progress } }),
+                api: guardApi(controller, runOwner),
+                now: clock.now,
+                random: clock.random,
+                sleep: clock.sleep,
+                signal: controller.signal,
+                onProgress: progress => update({ progress }),
+                onNote: note => update({ note }),
             })
         } catch (error: any) {
             result = {
                 completed: false,
-                progress: 0,
+                progress: quest.progress,
                 reason: `Erro inesperado: ${error?.message ?? error}`,
             }
             options.reportError(
@@ -168,11 +260,15 @@ export function createController(options: Options) {
             )
         }
 
-        abort = null
+        if (abort === controller) abort = null
+        if (disposed) return
+
+        if (result.reason === Reasons.auth) halted = true
         if (result.reason === Reasons.suspended)
             set({ account: { ...state.account, suspended: true } })
         if (!result.completed)
-            cooling.set(quest.id, Date.now() + FailureCooldownMs)
+            cooling.set(quest.id, clock.now() + FailureCooldownMs)
+
         set({
             running: null,
             lastResult: {
@@ -180,9 +276,16 @@ export function createController(options: Options) {
                 completed: result.completed,
                 reason: result.reason,
             },
-            quests: result.completed
-                ? state.quests.filter(q => q.id !== quest.id)
-                : state.quests,
+            quests: state.quests.map(q =>
+                q.id !== quest.id
+                    ? q
+                    : result.completed
+                      ? { ...q, status: 'completed', progress: q.target }
+                      : {
+                            ...q,
+                            progress: Math.max(q.progress, result.progress),
+                        },
+            ),
         })
         options.notify(
             result.completed
@@ -190,31 +293,32 @@ export function createController(options: Options) {
                 : `Missão não concluída: ${quest.name}`,
             result.completed,
         )
-        if (!disposed) void refresh()
+        if (!halted) await refresh()
     }
 
     async function checkPremium(force = false) {
         const userId = options.userId()
-        if (!userId) return
+        if (disposed || !userId) return
         const cache = options.settings().premiumCache
         if (
             !force &&
-            isPremiumCacheValid(cache, userId, Date.now()) &&
-            Date.now() - lastPremiumCheck < PremiumRecheckMs
+            isPremiumCacheValid(cache, userId, clock.now()) &&
+            clock.now() - lastPremiumCheck < PremiumRecheckMs
         ) {
             set({ premium: cache!.premium })
             return
         }
-        lastPremiumCheck = Date.now()
+        lastPremiumCheck = clock.now()
         try {
             const premium = await options.isPremium(userId)
+            if (disposed) return
             options.saveSettings({
-                premiumCache: { userId, premium, checkedAt: Date.now() },
+                premiumCache: { userId, premium, checkedAt: clock.now() },
             })
             set({ premium })
         } catch {
             set({
-                premium: isPremiumCacheValid(cache, userId, Date.now())
+                premium: isPremiumCacheValid(cache, userId, clock.now())
                     ? cache!.premium
                     : false,
             })
@@ -222,15 +326,30 @@ export function createController(options: Options) {
     }
 
     async function autoTick() {
-        if (disposed) return
+        if (disposed || ticking) return
+        ticking = true
+        try {
+            await tick()
+        } finally {
+            ticking = false
+        }
+    }
+
+    async function tick() {
+        followAccount()
+        if (halted || !owner) return
         await checkPremium()
         const { auto, order } = options.settings()
-        if (!auto || !state.premium || state.running) return
-        if (Date.now() - lastRefresh >= AutoRefreshMs) await refresh()
-        const now = Date.now()
+        if (disposed || halted || !auto || !state.premium || state.running)
+            return
+        if (clock.now() - lastRefresh >= AutoRefreshMs) await refresh()
+        const now = clock.now()
         const next = pickNext(
-            state.quests.filter(quest =>
-                canAutoStart(state.account, quest.enrolledAt !== null, now),
+            state.quests.filter(
+                quest =>
+                    quest.kind === 'video' &&
+                    quest.status !== 'completed' &&
+                    canAutoStart(state.account, quest.enrolledAt !== null, now),
             ),
             order,
             cooling,
@@ -239,13 +358,16 @@ export function createController(options: Options) {
         if (next) await start(next.id)
     }
 
-    const timer = setInterval(() => void autoTick(), AutoTickMs)
+    const tickMs = options.autoTickMs ?? AutoTickMs
+    const timer = tickMs > 0 ? setInterval(() => void autoTick(), tickMs) : null
 
     return {
         getState: () => state,
         subscribe(listener: () => void) {
             listeners.add(listener)
-            return () => listeners.delete(listener)
+            return () => {
+                listeners.delete(listener)
+            }
         },
         refresh,
         checkStanding,
@@ -255,7 +377,7 @@ export function createController(options: Options) {
         autoTick,
         dispose() {
             disposed = true
-            clearInterval(timer)
+            if (timer) clearInterval(timer)
             abort?.abort()
             listeners.clear()
         },

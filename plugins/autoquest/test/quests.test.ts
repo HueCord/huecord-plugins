@@ -1,16 +1,19 @@
 import { describe, expect, test } from 'bun:test'
 import {
+    assetUrl,
+    EnrollLocation,
     enrollBody,
-    parseQuests,
+    listQuests,
     rewardText,
     sortQuests,
     taskLabel,
     taskProgress,
 } from '../quests'
+import type { Quest } from '../quests'
 
 const now = Date.parse('2026-12-17T12:00:00Z')
 
-function quest(id: string, overrides: Record<string, any> = {}) {
+function raw(id: string, overrides: Record<string, any> = {}) {
     return {
         id,
         preview: false,
@@ -20,11 +23,13 @@ function quest(id: string, overrides: Record<string, any> = {}) {
             expires_at: '2026-12-31T00:00:00Z',
             features: [],
             application: { id: '900', name: 'Jogo' },
-            messages: { quest_name: `Missão ${id}` },
+            messages: { quest_name: `Missão ${id}`, game_title: 'Jogo' },
+            colors: { primary: '#111111', secondary: '#222222' },
+            assets: { hero: 'hero.png', game_tile_dark: 'tile.png' },
             rewards_config: { rewards: [{ type: 4, orb_quantity: 700 }] },
             task_config_v2: {
                 join_operator: 'or',
-                tasks: { WATCH_VIDEO: { target: 900 } },
+                tasks: { WATCH_VIDEO: { type: 'WATCH_VIDEO', target: 900 } },
             },
             ...overrides.config,
         },
@@ -32,12 +37,18 @@ function quest(id: string, overrides: Record<string, any> = {}) {
     }
 }
 
-describe('parseQuests', () => {
-    test('lê a missão com a tarefa, o prêmio e a inscrição', () => {
-        const [q] = parseQuests(
+const tasks = (value: Record<string, unknown>, join = 'or') => ({
+    config: { task_config_v2: { join_operator: join, tasks: value } },
+})
+
+const ids = (data: unknown) => listQuests(data, now).quests.map(q => q.id)
+
+describe('listQuests', () => {
+    test('lê a missão com tudo que a tela e o executor precisam', () => {
+        const [quest] = listQuests(
             {
                 quests: [
-                    quest('1', {
+                    raw('1', {
                         user_status: {
                             enrolled_at: '2026-12-17T11:00:00Z',
                             progress: { WATCH_VIDEO: { value: 120 } },
@@ -46,61 +57,218 @@ describe('parseQuests', () => {
                 ],
             },
             now,
-        )
-        expect(q).toEqual({
+        ).quests
+        expect(quest).toEqual({
             id: '1',
             name: 'Missão 1',
+            game: 'Jogo',
+            kind: 'video',
             taskType: 'WATCH_VIDEO',
+            taskTypes: ['WATCH_VIDEO'],
             target: 900,
             progress: 120,
-            applicationId: '900',
+            status: 'progress',
             expiresAt: Date.parse('2026-12-31T00:00:00Z'),
             enrolledAt: Date.parse('2026-12-17T11:00:00Z'),
             reward: { type: 4, text: '700 Orbs', orbs: 700 },
             trafficMetadataSealed: 'sealed-1',
+            heroUrl: 'https://cdn.discordapp.com/assets/quests/1/hero.png',
+            iconUrl: 'https://cdn.discordapp.com/assets/quests/1/tile.png',
+            colors: ['#111111', '#222222'],
         })
     })
 
-    test('descarta concluídas, expiradas, futuras, prévias, ocultas e excluídas', () => {
-        const parsed = parseQuests(
-            {
+    test('mostra só as missões disponíveis para a conta agora', () =>
+        expect(
+            ids({
                 quests: [
-                    quest('ok'),
-                    quest('feita', {
-                        user_status: { completed_at: '2026-12-10T00:00:00Z' },
+                    raw('ok'),
+                    raw('resgatada', {
+                        user_status: {
+                            completed_at: '2026-12-10T00:00:00Z',
+                            claimed_at: '2026-12-10T01:00:00Z',
+                        },
                     }),
-                    quest('velha', {
+                    raw('velha', {
                         config: { expires_at: '2026-12-01T00:00:00Z' },
                     }),
-                    quest('futura', {
+                    raw('futura', {
                         config: { starts_at: '2027-01-01T00:00:00Z' },
                     }),
-                    { ...quest('previa'), preview: true },
-                    quest('oculta', { config: { features: [21] } }),
-                    quest('excluida'),
+                    { ...raw('previa'), preview: true },
+                    raw('oculta', { config: { features: [21] } }),
+                    raw('excluida'),
+                    raw('sem-validade', { config: { expires_at: null } }),
+                    { id: 'quebrada' },
+                    null,
                 ],
                 excluded_quests: [{ id: 'excluida' }],
-            },
-            now,
-        )
-        expect(parsed.map(q => q.id)).toEqual(['ok'])
-    })
+            }),
+        ).toEqual(['ok']))
 
-    test('escolhe a tarefa mais rápida de fazer e usa o app dela', () => {
-        const [q] = parseQuests(
+    test('mantém concluídas sem resgate para lembrar do prêmio', () => {
+        const [quest] = listQuests(
             {
                 quests: [
-                    quest('1', {
+                    raw('feita', {
+                        user_status: {
+                            enrolled_at: '2026-12-09T00:00:00Z',
+                            completed_at: '2026-12-10T00:00:00Z',
+                            progress: { WATCH_VIDEO: { value: 900 } },
+                        },
+                    }),
+                ],
+            },
+            now,
+        ).quests
+        expect(quest?.status).toBe('completed')
+    })
+
+    test('separa para fazer e em andamento', () => {
+        const statuses = listQuests(
+            {
+                quests: [
+                    raw('nova'),
+                    raw('aceita', {
+                        user_status: { enrolled_at: '2026-12-17T10:00:00Z' },
+                    }),
+                    raw('andando', {
+                        user_status: {
+                            enrolled_at: '2026-12-17T10:00:00Z',
+                            progress: { WATCH_VIDEO: { value: 30 } },
+                        },
+                    }),
+                ],
+            },
+            now,
+        ).quests.map(q => [q.id, q.status])
+        expect(statuses).toEqual([
+            ['nova', 'todo'],
+            ['aceita', 'todo'],
+            ['andando', 'progress'],
+        ])
+    })
+
+    test('aceita vídeo, vídeo no celular e console', () => {
+        const kinds = listQuests(
+            {
+                quests: [
+                    raw('video', tasks({ WATCH_VIDEO: { target: 60 } })),
+                    raw(
+                        'mobile',
+                        tasks({ WATCH_VIDEO_ON_MOBILE: { target: 60 } }),
+                    ),
+                    raw('xbox', tasks({ PLAY_ON_XBOX: { target: 900 } })),
+                    raw('ps', tasks({ PLAY_ON_PLAYSTATION: { target: 900 } })),
+                ],
+            },
+            now,
+        ).quests.map(q => [q.id, q.kind, q.taskType])
+        expect(kinds).toEqual([
+            ['video', 'video', 'WATCH_VIDEO'],
+            ['mobile', 'video', 'WATCH_VIDEO_ON_MOBILE'],
+            ['xbox', 'console', 'PLAY_ON_XBOX'],
+            ['ps', 'console', 'PLAY_ON_PLAYSTATION'],
+        ])
+    })
+
+    test('prefere o vídeo do celular quando a missão aceita os dois', () => {
+        const [quest] = listQuests(
+            {
+                quests: [
+                    raw(
+                        '1',
+                        tasks({
+                            WATCH_VIDEO: { target: 60 },
+                            WATCH_VIDEO_ON_MOBILE: { target: 45 },
+                        }),
+                    ),
+                ],
+            },
+            now,
+        ).quests
+        expect([quest?.taskType, quest?.target]).toEqual([
+            'WATCH_VIDEO_ON_MOBILE',
+            45,
+        ])
+        expect(quest?.taskTypes).toEqual([
+            'WATCH_VIDEO_ON_MOBILE',
+            'WATCH_VIDEO',
+        ])
+    })
+
+    test('console com Xbox e PlayStation guarda os dois e lê o maior progresso', () => {
+        const [quest] = listQuests(
+            {
+                quests: [
+                    raw('1', {
+                        ...tasks({
+                            PLAY_ON_XBOX: { target: 900 },
+                            PLAY_ON_PLAYSTATION: { target: 900 },
+                        }),
+                        user_status: {
+                            enrolled_at: '2026-12-17T10:00:00Z',
+                            progress: { PLAY_ON_PLAYSTATION: { value: 300 } },
+                        },
+                    }),
+                ],
+            },
+            now,
+        ).quests
+        expect(quest?.taskTypes).toEqual([
+            'PLAY_ON_XBOX',
+            'PLAY_ON_PLAYSTATION',
+        ])
+        expect(quest?.progress).toBe(300)
+        expect(quest?.status).toBe('progress')
+    })
+
+    test('não mistura vídeo com console na mesma missão', () => {
+        const [quest] = listQuests(
+            {
+                quests: [
+                    raw(
+                        '1',
+                        tasks({
+                            WATCH_VIDEO: { target: 60 },
+                            PLAY_ON_XBOX: { target: 900 },
+                        }),
+                    ),
+                ],
+            },
+            now,
+        ).quests
+        expect(quest?.taskTypes).toEqual(['WATCH_VIDEO'])
+    })
+
+    test('esconde as que só funcionam no PC ou no jogo e conta quantas são', () => {
+        const list = listQuests(
+            {
+                quests: [
+                    raw('video'),
+                    raw('pc', tasks({ PLAY_ON_DESKTOP: { target: 900 } })),
+                    raw('live', tasks({ STREAM_ON_DESKTOP: { target: 900 } })),
+                    raw('atividade', tasks({ PLAY_ACTIVITY: { target: 900 } })),
+                    raw(
+                        'conquista',
+                        tasks({ ACHIEVEMENT_IN_GAME: { target: 1 } }),
+                    ),
+                    raw(
+                        'as-duas',
+                        tasks(
+                            {
+                                WATCH_VIDEO: { target: 60 },
+                                PLAY_ON_DESKTOP: { target: 60 },
+                            },
+                            'and',
+                        ),
+                    ),
+                    raw('pc-expirada', {
                         config: {
+                            expires_at: '2026-12-01T00:00:00Z',
                             task_config_v2: {
                                 join_operator: 'or',
-                                tasks: {
-                                    STREAM_ON_DESKTOP: { target: 600 },
-                                    PLAY_ON_DESKTOP: {
-                                        target: 900,
-                                        applications: [{ id: '777' }],
-                                    },
-                                },
+                                tasks: { PLAY_ON_DESKTOP: { target: 900 } },
                             },
                         },
                     }),
@@ -108,158 +276,231 @@ describe('parseQuests', () => {
             },
             now,
         )
-        expect(q?.taskType).toBe('PLAY_ON_DESKTOP')
-        expect(q?.applicationId).toBe('777')
+        expect(list.quests.map(q => q.id)).toEqual(['video'])
+        expect(list.elsewhere).toBe(5)
     })
 
-    test('ignora missões que exigem todas as tarefas ou só tarefas de console', () => {
-        const parsed = parseQuests(
+    test('usa a tarefa possível quando a missão aceita qualquer uma', () => {
+        const [quest] = listQuests(
             {
                 quests: [
-                    quest('e', {
-                        config: {
-                            task_config_v2: {
-                                join_operator: 'and',
-                                tasks: {
-                                    WATCH_VIDEO: { target: 1 },
-                                    PLAY_ON_DESKTOP: { target: 1 },
-                                },
-                            },
+                    raw(
+                        '1',
+                        tasks({
+                            PLAY_ON_DESKTOP: { target: 900 },
+                            WATCH_VIDEO: { target: 60 },
+                        }),
+                    ),
+                ],
+            },
+            now,
+        ).quests
+        expect(quest?.taskType).toBe('WATCH_VIDEO')
+    })
+
+    test('bloqueio de inscrição esconde só as que ainda não foram aceitas', () => {
+        const list = listQuests(
+            {
+                quests: [
+                    raw('nova'),
+                    raw('aceita', {
+                        user_status: { enrolled_at: '2026-12-17T10:00:00Z' },
+                    }),
+                ],
+                quest_enrollment_blocked_until: '2026-12-20T00:00:00Z',
+            },
+            now,
+        )
+        expect(list.quests.map(q => q.id)).toEqual(['aceita'])
+        expect(list.blockedUntil).toBe(Date.parse('2026-12-20T00:00:00Z'))
+    })
+
+    test('ignora bloqueio que já passou', () => {
+        const list = listQuests(
+            {
+                quests: [raw('nova')],
+                quest_enrollment_blocked_until: '2026-12-01T00:00:00Z',
+            },
+            now,
+        )
+        expect(list.quests.length).toBe(1)
+        expect(list.blockedUntil).toBeNull()
+    })
+
+    test('limita o progresso ao alvo e ignora valores inválidos', () => {
+        const list = listQuests(
+            {
+                quests: [
+                    raw('passou', {
+                        user_status: {
+                            enrolled_at: '2026-12-17T10:00:00Z',
+                            progress: { WATCH_VIDEO: { value: 5000 } },
                         },
                     }),
-                    quest('xbox', {
-                        config: {
-                            task_config_v2: {
-                                join_operator: 'or',
-                                tasks: { PLAY_ON_XBOX: { target: 1 } },
-                            },
+                    raw('lixo', {
+                        user_status: {
+                            enrolled_at: '2026-12-17T10:00:00Z',
+                            progress: { WATCH_VIDEO: { value: 'abc' } },
                         },
                     }),
+                    raw('sem-alvo', tasks({ WATCH_VIDEO: { target: 0 } })),
                 ],
             },
             now,
         )
-        expect(parsed).toEqual([])
+        expect(list.quests.map(q => [q.id, q.progress])).toEqual([
+            ['passou', 900],
+            ['lixo', 0],
+        ])
+        expect(list.elsewhere).toBe(0)
     })
 
-    test('aceita resposta vazia ou quebrada', () => {
-        expect(parseQuests(null, now)).toEqual([])
-        expect(parseQuests({ quests: [{ id: 'x' }] }, now)).toEqual([])
+    test('aceita resposta vazia ou estranha', () => {
+        for (const data of [null, undefined, {}, { quests: 'x' }, 42])
+            expect(listQuests(data, now)).toEqual({
+                quests: [],
+                elsewhere: 0,
+                blockedUntil: null,
+            })
     })
 })
 
-describe('rewardText', () => {
-    test('descreve cada tipo de prêmio', () => {
-        expect(rewardText({ type: 4, orb_quantity: 500 })).toBe('500 Orbs')
-        expect(rewardText({ type: 3, messages: { name: 'Decoração X' } })).toBe(
-            'Decoração X',
+describe('assetUrl', () => {
+    test('monta a url do CDN das missões', () => {
+        expect(assetUrl('1', 'a.png')).toBe(
+            'https://cdn.discordapp.com/assets/quests/1/a.png',
         )
-        expect(rewardText({ type: 3 })).toBe('Decoração de avatar')
+        expect(assetUrl('1', 'quests/1/a.png')).toBe(
+            'https://cdn.discordapp.com/quests/1/a.png',
+        )
+        expect(assetUrl('1', 'https://x.test/a.png')).toBe(
+            'https://x.test/a.png',
+        )
+        expect(assetUrl('1', null)).toBeNull()
+    })
+})
+
+describe('textos', () => {
+    test('descreve o prêmio', () => {
+        expect(rewardText({ type: 4, orb_quantity: 700 })).toBe('700 Orbs')
+        expect(rewardText({ type: 3, messages: { name: 'Moldura' } })).toBe(
+            'Moldura',
+        )
         expect(rewardText({ type: 5, quantity: 3 })).toBe('3 dias de Nitro')
-        expect(rewardText(undefined)).toBe('Prêmio desconhecido')
+        expect(rewardText(null)).toBe('Prêmio desconhecido')
     })
-})
 
-describe('taskLabel', () => {
-    test('descreve a tarefa com a duração', () => {
-        expect(taskLabel('WATCH_VIDEO', 900)).toBe('Vídeo de 15 minutos')
-        expect(taskLabel('PLAY_ON_DESKTOP', 90)).toBe('Jogar por 1min 30s')
-        expect(taskLabel('STREAM_ON_DESKTOP', 45)).toBe(
-            'Transmitir por 45 segundos',
+    test('descreve a tarefa', () => {
+        expect(taskLabel(['WATCH_VIDEO'], 900)).toBe('Vídeo de 15 minutos')
+        expect(taskLabel(['WATCH_VIDEO_ON_MOBILE'], 75)).toBe(
+            'Vídeo de 1min 15s',
         )
-        expect(taskLabel('ACHIEVEMENT_IN_ACTIVITY', 1)).toBe(
-            'Conquista em atividade',
+        expect(taskLabel(['PLAY_ON_XBOX'], 900)).toBe(
+            'Jogar no Xbox por 15 minutos',
+        )
+        expect(taskLabel(['PLAY_ON_PLAYSTATION'], 1800)).toBe(
+            'Jogar no PlayStation por 30 minutos',
+        )
+        expect(taskLabel(['PLAY_ON_XBOX', 'PLAY_ON_PLAYSTATION'], 900)).toBe(
+            'Jogar no Xbox ou PlayStation por 15 minutos',
         )
     })
 })
 
 describe('sortQuests', () => {
-    const base = parseQuests(
-        { quests: [quest('a'), quest('b'), quest('c')] },
-        now,
-    )
-    const [a, b, c] = base as [any, any, any]
-    const list = [
-        { ...a, reward: { ...a.reward, orbs: 100 }, expiresAt: 3, target: 60 },
-        { ...b, reward: { ...b.reward, orbs: 900 }, expiresAt: 2, target: 900 },
-        {
-            ...c,
-            reward: { type: 3, text: 'X', orbs: 0 },
-            expiresAt: 1,
-            target: 300,
-        },
-    ]
+    const q = (id: string, orbs: number, expiresAt: number, left: number) =>
+        ({
+            id,
+            reward: { type: 4, text: '', orbs },
+            expiresAt,
+            target: 100,
+            progress: 100 - left,
+        }) as Quest
 
-    test('orbs primeiro', () =>
-        expect(sortQuests(list, 'orbs').map(q => q.id)).toEqual([
-            'b',
-            'a',
-            'c',
-        ]))
-    test('as que vencem primeiro', () =>
-        expect(sortQuests(list, 'expiring').map(q => q.id)).toEqual([
+    const list = [q('a', 100, 30, 50), q('b', 900, 20, 90), q('c', 500, 10, 10)]
+
+    test('ordena por orbs, validade ou rapidez', () => {
+        expect(sortQuests(list, 'orbs').map(x => x.id)).toEqual(['b', 'c', 'a'])
+        expect(sortQuests(list, 'expiring').map(x => x.id)).toEqual([
             'c',
             'b',
             'a',
-        ]))
-    test('as mais rápidas', () =>
-        expect(sortQuests(list, 'fastest').map(q => q.id)).toEqual([
-            'a',
+        ])
+        expect(sortQuests(list, 'fastest').map(x => x.id)).toEqual([
             'c',
+            'a',
             'b',
-        ]))
-    test('não altera a lista original', () => {
-        sortQuests(list, 'orbs')
-        expect(list.map(q => q.id)).toEqual(['a', 'b', 'c'])
+        ])
     })
 })
 
 describe('enrollBody', () => {
-    test('vídeo de celular se inscreve pela tela de missões do celular', () =>
-        expect(
-            enrollBody({
-                taskType: 'WATCH_VIDEO_ON_MOBILE',
-                trafficMetadataSealed: 's',
-            }),
-        ).toEqual({
+    test('se inscreve como a tela de missões do celular', () => {
+        expect(EnrollLocation).toBe(12)
+        expect(enrollBody({ trafficMetadataSealed: 'abc' })).toEqual({
             location: 12,
             metadata_sealed: null,
-            traffic_metadata_sealed: 's',
-        }))
-
-    test('as outras pela tela de missões do PC', () =>
-        expect(
-            enrollBody({
-                taskType: 'PLAY_ON_DESKTOP',
-                trafficMetadataSealed: null,
-            }).location,
-        ).toBe(11))
+            traffic_metadata_sealed: 'abc',
+        })
+    })
 })
 
 describe('taskProgress', () => {
-    test('lê o valor e a conclusão da resposta do Discord', () => {
+    test('lê o progresso devolvido pelo Discord', () => {
+        expect(
+            taskProgress({ progress: { WATCH_VIDEO: { value: 42 } } }, [
+                'WATCH_VIDEO',
+            ]),
+        ).toEqual({ value: 42, done: false })
         expect(
             taskProgress(
-                { progress: { WATCH_VIDEO: { value: 30 } } },
-                'WATCH_VIDEO',
+                { completed_at: '2026-12-17T00:00:00Z', progress: {} },
+                ['WATCH_VIDEO'],
             ),
-        ).toEqual({ value: 30, done: false })
-        expect(taskProgress({ completed_at: 'x' }, 'WATCH_VIDEO')).toEqual({
-            value: null,
-            done: true,
-        })
+        ).toEqual({ value: null, done: true })
         expect(
             taskProgress(
-                { progress: { WATCH_VIDEO: { value: 9, completed_at: 'y' } } },
-                'WATCH_VIDEO',
+                {
+                    progress: {
+                        PLAY_ON_XBOX: {
+                            value: 900,
+                            completed_at: '2026-12-17T00:00:00Z',
+                        },
+                    },
+                },
+                ['PLAY_ON_XBOX'],
             ),
-        ).toEqual({
-            value: 9,
-            done: true,
-        })
-        expect(taskProgress(null, 'WATCH_VIDEO')).toEqual({
+        ).toEqual({ value: 900, done: true })
+        expect(taskProgress(null, ['WATCH_VIDEO'])).toEqual({
             value: null,
             done: false,
         })
+    })
+
+    test('usa o maior progresso entre as tarefas aceitas', () => {
+        expect(
+            taskProgress(
+                {
+                    progress: {
+                        PLAY_ON_XBOX: { value: 10 },
+                        PLAY_ON_PLAYSTATION: { value: 300 },
+                    },
+                },
+                ['PLAY_ON_XBOX', 'PLAY_ON_PLAYSTATION'],
+            ),
+        ).toEqual({ value: 300, done: false })
+        expect(
+            taskProgress(
+                {
+                    progress: {
+                        PLAY_ON_PLAYSTATION: {
+                            value: 900,
+                            completed_at: '2026-12-17T00:00:00Z',
+                        },
+                    },
+                },
+                ['PLAY_ON_XBOX', 'PLAY_ON_PLAYSTATION'],
+            ),
+        ).toEqual({ value: 900, done: true })
     })
 })

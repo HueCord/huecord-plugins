@@ -1,0 +1,129 @@
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { createQuestApi } from '../discord'
+import type { NativeHttp } from '../discord'
+import type { Quest } from '../quests'
+
+const quest = { id: '77', trafficMetadataSealed: 'sealed' } as Quest
+
+function fakeHttp(reply: () => Promise<{ status: number; body: any }>) {
+    const calls: { method: string; options: any }[] = []
+    const http: NativeHttp = {
+        get: options => (calls.push({ method: 'get', options }), reply()),
+        post: options => (calls.push({ method: 'post', options }), reply()),
+    }
+    return { http, calls }
+}
+
+const ok = async () => ({ status: 200, body: { ok: true } })
+const realFetch = globalThis.fetch
+let fetchCalls = 0
+
+beforeEach(() => {
+    fetchCalls = 0
+    globalThis.fetch = (async () => {
+        fetchCalls++
+        throw new Error('fetch não pode ser usado')
+    }) as unknown as typeof fetch
+})
+
+afterEach(() => {
+    globalThis.fetch = realFetch
+})
+
+describe('createQuestApi', () => {
+    test('usa só o HTTP do próprio Discord, nas rotas certas', async () => {
+        const { http, calls } = fakeHttp(ok)
+        const api = createQuestApi(() => http)
+
+        await api.fetchQuests()
+        await api.fetchStanding()
+        await api.enroll(quest)
+        await api.videoProgress(quest, 42)
+        await api.consoleStart(quest)
+        await api.consoleStop(quest)
+
+        expect(calls).toEqual([
+            { method: 'get', options: { url: '/quests/@me' } },
+            { method: 'get', options: { url: '/safety-hub/@me' } },
+            {
+                method: 'post',
+                options: {
+                    url: '/quests/77/enroll',
+                    body: {
+                        location: 12,
+                        metadata_sealed: null,
+                        traffic_metadata_sealed: 'sealed',
+                    },
+                },
+            },
+            {
+                method: 'post',
+                options: {
+                    url: '/quests/77/video-progress',
+                    body: { timestamp: 42 },
+                },
+            },
+            { method: 'post', options: { url: '/quests/77/console/start' } },
+            { method: 'post', options: { url: '/quests/77/console/stop' } },
+        ])
+        expect(fetchCalls).toBe(0)
+    })
+
+    test('nunca manda cabeçalhos próprios nem token', async () => {
+        const { http, calls } = fakeHttp(ok)
+        const api = createQuestApi(() => http)
+        await api.fetchQuests()
+        await api.videoProgress(quest, 1)
+        for (const { options } of calls) {
+            expect(options.headers).toBeUndefined()
+            expect(JSON.stringify(options)).not.toMatch(/authorization/i)
+        }
+    })
+
+    test('devolve a resposta do Discord', async () => {
+        const { http } = fakeHttp(async () => ({
+            status: 200,
+            body: { quests: [] },
+        }))
+        expect(await createQuestApi(() => http).fetchQuests()).toEqual({
+            status: 200,
+            body: { quests: [] },
+        })
+    })
+
+    test('transforma erro HTTP em resposta', async () => {
+        const { http } = fakeHttp(() =>
+            Promise.reject({ status: 429, body: { retry_after: 3 } }),
+        )
+        expect(await createQuestApi(() => http).fetchQuests()).toEqual({
+            status: 429,
+            body: { retry_after: 3 },
+        })
+    })
+
+    test('transforma falha de rede em status 0', async () => {
+        const { http } = fakeHttp(() => Promise.reject(new Error('offline')))
+        expect(await createQuestApi(() => http).enroll(quest)).toEqual({
+            status: 0,
+            body: { message: 'offline' },
+        })
+    })
+
+    test('desiste de pedido que nunca responde', async () => {
+        const { http } = fakeHttp(() => new Promise(() => {}))
+        const reply = await createQuestApi(() => http, 20).fetchQuests()
+        expect(reply.status).toBe(0)
+        expect(reply.body.message).toContain('demorou')
+    })
+
+    test('não quebra quando o módulo HTTP some', async () => {
+        const api = createQuestApi(() => {
+            throw new Error('Módulo HTTP do Discord não encontrado')
+        })
+        expect(await api.fetchQuests()).toEqual({
+            status: 0,
+            body: { message: 'Módulo HTTP do Discord não encontrado' },
+        })
+        expect(fetchCalls).toBe(0)
+    })
+})

@@ -9,7 +9,6 @@ import Screen, { notify, premiumContext } from './ui/Screen'
 import type { Settings } from './controller'
 import type { NativeHttp } from './discord'
 
-type AuthenticationStore = { getToken(): string }
 type UserStore = {
     getCurrentUser():
         | { id: string; username: string; globalName?: string }
@@ -51,13 +50,7 @@ export default plugin<{ jsonStorage: Settings }>({
         }
 
         const controller = createController({
-            api: createQuestApi({
-                token: () =>
-                    (
-                        Stores.AuthenticationStore as unknown as AuthenticationStore
-                    ).getToken(),
-                http: nativeHttp,
-            }),
+            api: createQuestApi(nativeHttp),
             settings: () => ({ ...DefaultSettings, ...jsonStorage.cache }),
             saveSettings: change => void jsonStorage.set(change),
             isPremium: premiumClient.isPremium,

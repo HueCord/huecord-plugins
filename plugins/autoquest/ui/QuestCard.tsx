@@ -3,10 +3,11 @@ import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
 import { useState } from 'react'
 import { Image, View } from 'react-native'
-import { shortDate } from '../catalog'
 import { taskLabel } from '../quests'
+import { shortDate } from '../time'
 import ProgressBar from './ProgressBar'
-import type { CatalogEntry } from '../catalog'
+import type { RunningQuest } from '../controller'
+import type { Quest } from '../quests'
 
 const { Button, Card, Stack, Text } = Design
 
@@ -25,27 +26,31 @@ const useStyles = Design.createStyles({
         backgroundColor: Tokens.default.colors.BACKGROUND_MOD_NORMAL,
     },
     titles: { flex: 1, gap: 2 },
-    dimmed: { opacity: 0.6 },
 })
 
-const StatusLine: Partial<Record<CatalogEntry['status'], [string, string]>> = {
-    completed: [
-        'Concluída! Resgate o prêmio em Missões, no Discord',
-        'text-feedback-positive',
-    ],
-    claimed: ['Prêmio resgatado', 'text-muted'],
+const BothConsolesHint =
+    'Precisa jogar de verdade no Xbox ou no PlayStation, com a conta do console conectada ao Discord.'
+
+const ConsoleHint: Record<string, string> = {
+    PLAY_ON_XBOX:
+        'Precisa jogar de verdade no Xbox, com a conta do Xbox conectada ao Discord.',
+    PLAY_ON_PLAYSTATION:
+        'Precisa jogar de verdade no PlayStation, com a conta da PSN conectada ao Discord.',
 }
 
 interface Props {
-    entry: CatalogEntry
-    running?: { progress: number } | null
-    disabled?: boolean
-    onStart?(): void
-    onCancel?(): void
+    quest: Quest
+    running: RunningQuest | null
+    disabled: boolean
+    onStart(): void
+    onCancel(): void
 }
 
+const percent = (progress: number, target: number) =>
+    Math.min(100, Math.floor((progress / Math.max(1, target)) * 100))
+
 export default function QuestCard({
-    entry,
+    quest,
     running,
     disabled,
     onStart,
@@ -54,47 +59,48 @@ export default function QuestCard({
     const styles = useStyles()
     const [bannerFailed, setBannerFailed] = useState(false)
     const [iconFailed, setIconFailed] = useState(false)
-    const { quest } = entry
-    const progress = running?.progress ?? quest?.progress ?? 0
-    const finished = entry.status === 'completed' || entry.status === 'claimed'
-    const dimmed = entry.status === 'unavailable' || entry.status === 'claimed'
-    const status = StatusLine[entry.status]
+    const progress = running?.progress ?? quest.progress
+    const finished = quest.status === 'completed'
 
     const details = [
-        quest ? taskLabel(quest.taskType, quest.target) : null,
-        entry.reward,
-        !finished && entry.status !== 'unavailable' && entry.expiresAt
-            ? `até ${shortDate(entry.expiresAt)}`
-            : null,
+        taskLabel(quest.taskTypes, quest.target),
+        quest.reward.text,
+        finished ? null : `até ${shortDate(quest.expiresAt)}`,
     ].filter(Boolean)
 
+    const runningText = running
+        ? quest.kind === 'video'
+            ? 'mantenha o HueCord aberto'
+            : 'jogue no console; o progresso aparece aqui'
+        : null
+
     return (
-        <Card style={[styles.card, dimmed && styles.dimmed]}>
-            {entry.heroUrl && !bannerFailed ? (
+        <Card style={styles.card}>
+            {quest.heroUrl && !bannerFailed ? (
                 <Image
-                    source={{ uri: entry.heroUrl }}
+                    source={{ uri: quest.heroUrl }}
                     style={[
                         styles.banner,
-                        entry.colors && { backgroundColor: entry.colors[0] },
+                        quest.colors && { backgroundColor: quest.colors[0] },
                     ]}
                     resizeMode="cover"
                     onError={() => setBannerFailed(true)}
                 />
             ) : (
-                entry.colors && (
+                quest.colors && (
                     <View
                         style={[
                             styles.bannerFallback,
-                            { backgroundColor: entry.colors[0] },
+                            { backgroundColor: quest.colors[0] },
                         ]}
                     />
                 )
             )}
             <View style={styles.body}>
                 <View style={styles.header}>
-                    {entry.iconUrl && !iconFailed ? (
+                    {quest.iconUrl && !iconFailed ? (
                         <Image
-                            source={{ uri: entry.iconUrl }}
+                            source={{ uri: quest.iconUrl }}
                             style={styles.icon}
                             onError={() => setIconFailed(true)}
                         />
@@ -103,15 +109,15 @@ export default function QuestCard({
                     )}
                     <View style={styles.titles}>
                         <Text variant="text-md/semibold" lineClamp={2}>
-                            {entry.name}
+                            {quest.name}
                         </Text>
-                        {entry.game && entry.game !== entry.name && (
+                        {quest.game && quest.game !== quest.name && (
                             <Text
                                 variant="text-xs/medium"
                                 color="text-muted"
                                 lineClamp={1}
                             >
-                                {entry.game}
+                                {quest.game}
                             </Text>
                         )}
                     </View>
@@ -121,34 +127,41 @@ export default function QuestCard({
                     {details.join(' · ')}
                 </Text>
 
-                {quest && !finished && (running || progress > 0) && (
+                {!finished && (running || progress > 0) && (
                     <Stack spacing={4}>
                         <ProgressBar value={progress} max={quest.target} />
                         <Text variant="text-xs/medium" color="text-muted">
-                            {Math.min(
-                                100,
-                                Math.floor(
-                                    (progress / Math.max(1, quest.target)) *
-                                        100,
-                                ),
-                            )}
-                            %{running ? ' · mantenha o HueCord aberto' : ''}
+                            {percent(progress, quest.target)}%
+                            {runningText ? ` · ${runningText}` : ''}
                         </Text>
                     </Stack>
                 )}
 
-                {status && (
-                    <Text variant="text-sm/semibold" color={status[1]}>
-                        {status[0]}
-                    </Text>
-                )}
-                {entry.reason && (
-                    <Text variant="text-sm/medium" color="text-muted">
-                        {entry.reason}
+                {running?.note && (
+                    <Text
+                        variant="text-sm/medium"
+                        color="text-feedback-positive"
+                    >
+                        {running.note}
                     </Text>
                 )}
 
-                {running ? (
+                {quest.kind === 'console' && !finished && !running && (
+                    <Text variant="text-sm/medium" color="text-muted">
+                        {quest.taskTypes.length > 1
+                            ? BothConsolesHint
+                            : ConsoleHint[quest.taskType]}
+                    </Text>
+                )}
+
+                {finished ? (
+                    <Text
+                        variant="text-sm/semibold"
+                        color="text-feedback-positive"
+                    >
+                        Concluída! Resgate o prêmio em Missões, no Discord
+                    </Text>
+                ) : running ? (
                     <Button
                         text="Cancelar"
                         variant="destructive"
@@ -156,18 +169,20 @@ export default function QuestCard({
                         onPress={onCancel}
                     />
                 ) : (
-                    quest &&
-                    !finished &&
-                    onStart && (
-                        <Button
-                            text={progress > 0 ? 'Continuar' : 'Fazer'}
-                            variant="primary"
-                            size="sm"
-                            icon={getAssetIdByName('PlayIcon')}
-                            disabled={disabled}
-                            onPress={onStart}
-                        />
-                    )
+                    <Button
+                        text={
+                            quest.kind === 'console'
+                                ? 'Começar no console'
+                                : progress > 0
+                                  ? 'Continuar'
+                                  : 'Fazer'
+                        }
+                        variant="primary"
+                        size="sm"
+                        icon={getAssetIdByName('PlayIcon')}
+                        disabled={disabled}
+                        onPress={onStart}
+                    />
                 )}
             </View>
         </Card>

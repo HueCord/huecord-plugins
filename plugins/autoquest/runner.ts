@@ -1,21 +1,6 @@
-import { HeartbeatTasks, taskProgress } from './quests'
+import { taskProgress } from './quests'
+import type { QuestApi, Reply } from './discord'
 import type { Quest } from './quests'
-
-export interface Reply {
-    status: number
-    body: any
-}
-
-export interface QuestApi {
-    enroll(quest: Quest): Promise<Reply>
-    videoProgress(quest: Quest, timestamp: number): Promise<Reply>
-    heartbeat(quest: Quest, terminal: boolean): Promise<Reply>
-    fetchQuests(): Promise<Reply>
-    achievement(
-        quest: Quest,
-        signal: AbortSignal,
-    ): Promise<{ ok: boolean; reason?: string }>
-}
 
 export interface RunContext {
     api: QuestApi
@@ -24,6 +9,7 @@ export interface RunContext {
     sleep(ms: number, signal: AbortSignal): Promise<void>
     signal: AbortSignal
     onProgress(value: number): void
+    onNote(text: string): void
 }
 
 export interface RunResult {
@@ -32,34 +18,49 @@ export interface RunResult {
     reason: string | null
 }
 
-const VideoStepSeconds = 14
-const VideoMaxAheadSeconds = 10
+const VideoStepMs = 10_000
+const VideoStepSpreadMs = 4_000
+const ConsolePollMs = 60_000
+const ConsolePollSpreadMs = 15_000
+const ConsoleIdlePolls = 20
 const MaxVideoRejections = 12
 const MaxVideoStuck = 20
-const MaxHeartbeatStuck = 8
-const MaxHttpErrors = 10
-const MaxForbidden = 3
-const AchievementConfirmTries = 5
+const MaxHttpErrors = 6
+const MaxRateLimits = 30
 const ErrorSuspended = 260024
 const ErrorExpired = 260017
 
 export const Reasons = {
     cancelled: 'Você cancelou a missão',
+    auth: 'O Discord recusou o acesso. O AutoQuest parou na hora para proteger sua conta',
     suspended:
         'O Discord suspendeu o acesso desta conta às missões (código 260024)',
     gone: 'A missão ficou indisponível ou expirou',
     expired: 'A missão expirou',
     stuck: 'O progresso parou de avançar',
+    consoleIdle:
+        'O Discord não viu você jogando no console por mais de 20 minutos',
     unconfirmed: 'O Discord não marcou a missão como concluída',
 } as const
 
+const Platform: Record<string, string> = {
+    PLAY_ON_XBOX: 'Xbox',
+    PLAY_ON_PLAYSTATION: 'PlayStation',
+}
+
+const FinalChecksMs = [5_000, 10_000]
+
+const platformOf = (quest: Quest) =>
+    quest.taskTypes
+        .map(type => Platform[type])
+        .filter(Boolean)
+        .join(' ou ') || 'console'
+
 const codeOf = (reply: Reply) => Number(reply.body?.code) || null
-const isGone = (reply: Reply) =>
-    reply.status === 404 || codeOf(reply) === ErrorExpired
-const isSuspended = (reply: Reply) => codeOf(reply) === ErrorSuspended
 const retryAfterMs = (reply: Reply) =>
     Math.max(0, Number(reply.body?.retry_after) || 0) * 1000
-const describe = (reply: Reply) =>
+
+export const describe = (reply: Reply) =>
     [
         `HTTP ${reply.status}`,
         codeOf(reply) && `código ${codeOf(reply)}`,
@@ -69,205 +70,234 @@ const describe = (reply: Reply) =>
         .filter(Boolean)
         .join(' · ')
 
+function fatalReason(reply: Reply) {
+    if (reply.status === 401 || reply.status === 403) return Reasons.auth
+    if (codeOf(reply) === ErrorSuspended) return Reasons.suspended
+    if (reply.status === 404 || codeOf(reply) === ErrorExpired)
+        return Reasons.gone
+    return null
+}
+
+function hintText(body: any) {
+    const hints = [
+        ...(Array.isArray(body?.error_hints_v2) ? body.error_hints_v2 : []).map(
+            (hint: any) => hint?.message,
+        ),
+        ...(Array.isArray(body?.error_hints) ? body.error_hints : []).filter(
+            (hint: unknown) => typeof hint === 'string' && hint.includes(' '),
+        ),
+    ].filter(
+        (text: unknown): text is string =>
+            typeof text === 'string' && !!text.trim(),
+    )
+    return hints.length ? [...new Set(hints)].join(' ') : null
+}
+
 export async function runQuest(
     quest: Quest,
     ctx: RunContext,
 ): Promise<RunResult> {
     const { api, signal } = ctx
-    const jitter = (base: number, spread = base * 0.3) =>
-        base + ctx.random() * spread
     const stopped = () => signal.aborted
     const pause = (ms: number) => ctx.sleep(ms, signal)
+    const jitter = (base: number, spread = base * 0.3) =>
+        base + ctx.random() * spread
 
     let progress = quest.progress
     let completed = false
     let reason: string | null = null
+    let fatal = false
     let httpErrors = 0
+    let rejections = 0
+    let rateLimits = 0
 
     const track = (value: number) => {
-        progress = value
-        ctx.onProgress(value)
+        progress = Math.min(quest.target, value)
+        ctx.onProgress(progress)
     }
 
-    const onHttpError = async (reply: Reply, waitMs: number) => {
-        if (isSuspended(reply)) return ((reason = Reasons.suspended), false)
-        if (isGone(reply)) return ((reason = Reasons.gone), false)
-        httpErrors++
-        if (
-            httpErrors >= (reply.status === 403 ? MaxForbidden : MaxHttpErrors)
-        ) {
-            reason = `O Discord respondeu ${describe(reply)} ${httpErrors} vez(es) seguida(s)`
-            return false
+    const fail = (text: string, isFatal = false) => {
+        reason = text
+        fatal = isFatal
+        return false
+    }
+
+    const recover = async (reply: Reply, rejectable: boolean) => {
+        const hard = fatalReason(reply)
+        if (hard) return fail(hard, true)
+        if (reply.status === 429) {
+            if (++rateLimits > MaxRateLimits)
+                return fail(`O Discord limitou os pedidos (${describe(reply)})`)
+            await pause(Math.max(retryAfterMs(reply), jitter(5_000)))
+            return true
         }
-        await pause(
-            reply.status === 429
-                ? Math.max(retryAfterMs(reply), jitter(waitMs))
-                : jitter(waitMs),
-        )
+        if (rejectable && reply.status === 400) {
+            if (++rejections >= MaxVideoRejections)
+                return fail(
+                    `O Discord recusou o progresso ${rejections} vezes seguidas (${describe(reply)})`,
+                )
+            await pause(jitter(8_000))
+            return true
+        }
+        if (++httpErrors >= MaxHttpErrors)
+            return fail(
+                `O Discord respondeu ${describe(reply)} ${httpErrors} vezes seguidas`,
+            )
+        await pause(jitter(5_000 * httpErrors))
         return true
     }
 
-    let enrolledAt = quest.enrolledAt
-    if (enrolledAt === null) {
+    if (quest.enrolledAt === null) {
         const reply = await api.enroll(quest)
         if (reply.status !== 200) {
-            const message = isSuspended(reply)
-                ? Reasons.suspended
-                : isGone(reply)
-                  ? Reasons.gone
-                  : `Não foi possível entrar na missão (${describe(reply)})`
-            return { completed: false, progress, reason: message }
+            const hard = fatalReason(reply)
+            return {
+                completed: false,
+                progress,
+                reason:
+                    hard ??
+                    `Não foi possível aceitar a missão (${describe(reply)})`,
+            }
         }
-        enrolledAt = Date.parse(reply.body?.enrolled_at) || ctx.now()
+        if (stopped())
+            return { completed: false, progress, reason: Reasons.cancelled }
     }
 
     const deadline = quest.expiresAt
+    const active = () =>
+        !completed && !reason && !stopped() && ctx.now() < deadline
 
-    if (
-        quest.taskType === 'WATCH_VIDEO' ||
-        quest.taskType === 'WATCH_VIDEO_ON_MOBILE'
-    ) {
-        let rejections = 0
+    if (quest.kind === 'video') {
+        let mark = ctx.now()
         let stuck = 0
 
-        while (progress < quest.target && ctx.now() < deadline && !stopped()) {
-            const room =
-                (ctx.now() - enrolledAt) / 1000 +
-                VideoMaxAheadSeconds -
-                progress
-            if (room < VideoStepSeconds && progress + room < quest.target) {
-                await pause(Math.ceil((VideoStepSeconds - room) * 1000) + 500)
+        while (progress < quest.target && active()) {
+            await pause(jitter(VideoStepMs, VideoStepSpreadMs))
+            if (stopped()) break
+
+            const sentAt = ctx.now()
+            const timestamp = Math.min(
+                quest.target,
+                Math.floor(progress + (sentAt - mark) / 1000),
+            )
+            if (timestamp <= progress) continue
+
+            const reply = await api.videoProgress(quest, timestamp)
+            if (reply.status !== 200) {
+                if (!(await recover(reply, true))) break
                 continue
             }
 
-            const timestamp = Math.floor(
-                Math.min(
-                    quest.target,
-                    progress + Math.min(VideoStepSeconds + ctx.random(), room),
-                ),
-            )
-            const reply = await api.videoProgress(quest, timestamp)
+            httpErrors = 0
+            rejections = 0
+            rateLimits = 0
+            mark = sentAt
+            const server = taskProgress(reply.body, quest.taskTypes)
+            if (server.done) {
+                completed = true
+                track(quest.target)
+                break
+            }
+            if (server.value !== null && server.value > progress) {
+                stuck = 0
+                track(server.value)
+            } else if (++stuck >= MaxVideoStuck) fail(Reasons.stuck)
+        }
+    } else {
+        const platform = platformOf(quest)
+        const started = await api.consoleStart(quest)
 
-            if (reply.status === 200) {
+        if (started.status !== 200) {
+            const hard = fatalReason(started)
+            fail(
+                hard ??
+                    hintText(started.body) ??
+                    `Não deu para começar a missão no ${platform} (${describe(started)})`,
+                true,
+            )
+        } else if (started.body?.started !== true) {
+            fail(
+                hintText(started.body) ??
+                    `O Discord não conseguiu começar a missão. Confira se a conta do ${platform} está conectada ao Discord e se o jogo está aberto`,
+                true,
+            )
+        } else {
+            ctx.onNote(
+                `Pronto! Jogue no ${platform}: o Discord está contando o tempo`,
+            )
+            const initial = taskProgress(
+                started.body.quest_user_status,
+                quest.taskTypes,
+            )
+            if (initial.done) {
+                completed = true
+                track(quest.target)
+            } else if (initial.value !== null && initial.value > progress)
+                track(initial.value)
+
+            let idle = 0
+            while (progress < quest.target && active()) {
+                await pause(jitter(ConsolePollMs, ConsolePollSpreadMs))
+                if (stopped()) break
+
+                const reply = await api.fetchQuests()
+                if (reply.status !== 200) {
+                    if (!(await recover(reply, false))) break
+                    continue
+                }
                 httpErrors = 0
-                rejections = 0
-                const server = taskProgress(reply.body, quest.taskType)
+                rateLimits = 0
+
+                const raw = (
+                    Array.isArray(reply.body?.quests) ? reply.body.quests : []
+                ).find((q: any) => String(q?.id) === quest.id)
+                if (!raw) {
+                    fail(Reasons.gone)
+                    break
+                }
+                const server = taskProgress(raw.user_status, quest.taskTypes)
                 if (server.done) {
                     completed = true
                     track(quest.target)
                     break
                 }
-                const next =
-                    server.value !== null
-                        ? Math.max(progress, server.value)
-                        : timestamp
-                if (next > progress) {
-                    stuck = 0
-                    track(next)
-                } else if (++stuck >= MaxVideoStuck) {
-                    reason = Reasons.stuck
-                    break
-                }
-                if (progress >= quest.target) break
-                await pause(jitter(1000, 1500))
-                continue
+                if (server.value !== null && server.value > progress) {
+                    idle = 0
+                    track(server.value)
+                } else if (++idle >= ConsoleIdlePolls) fail(Reasons.consoleIdle)
             }
 
-            if (
-                (reply.status === 400 || reply.status === 429) &&
-                !isGone(reply) &&
-                !isSuspended(reply)
-            ) {
-                if (++rejections >= MaxVideoRejections) {
-                    reason = `O Discord recusou o progresso do vídeo ${rejections} vezes seguidas`
-                    break
-                }
-                await pause(
-                    reply.status === 429
-                        ? Math.max(retryAfterMs(reply), jitter(8000))
-                        : jitter(8000),
-                )
-                continue
-            }
-
-            if (!(await onHttpError(reply, 8000))) break
+            if (!completed && !fatal)
+                await api.consoleStop(quest).catch(() => undefined)
         }
-    } else if (HeartbeatTasks.has(quest.taskType)) {
-        let stuck = 0
-        const terminalBeat = () =>
-            api.heartbeat(quest, true).catch(() => undefined)
-
-        while (progress < quest.target && ctx.now() < deadline && !stopped()) {
-            const reply = await api.heartbeat(quest, false)
-            if (reply.status !== 200) {
-                if (!(await onHttpError(reply, 8000))) break
-                continue
-            }
-
-            httpErrors = 0
-            const server = taskProgress(reply.body, quest.taskType)
-            if (server.done || (server.value ?? 0) >= quest.target) {
-                completed = true
-                track(quest.target)
-                await terminalBeat()
-                break
-            }
-
-            if (server.value !== null && server.value > progress) {
-                stuck = 0
-                track(server.value)
-            } else if (++stuck >= MaxHeartbeatStuck) {
-                await terminalBeat()
-                reason = Reasons.stuck
-                break
-            }
-
-            await pause(jitter(24_000, 3_000))
-        }
-        if (!completed && stopped()) await terminalBeat()
-    } else {
-        const result = await api.achievement(quest, signal)
-        if (result.ok) {
-            for (
-                let i = 0;
-                i < AchievementConfirmTries && !completed && !stopped();
-                i++
-            ) {
-                await pause(jitter(3000, 1500))
-                if (!stopped() && (await isCompletedOnDiscord(api, quest.id))) {
-                    completed = true
-                    track(quest.target)
-                }
-            }
-        } else reason = result.reason ?? null
     }
 
-    if (!completed && stopped()) reason = Reasons.cancelled
-    else if (!completed && !reason && ctx.now() >= deadline)
-        reason = Reasons.expired
+    if (!completed && stopped())
+        return { completed, progress, reason: Reasons.cancelled }
+    if (!completed && !reason && ctx.now() >= deadline) reason = Reasons.expired
 
-    if (
-        !completed &&
-        !stopped() &&
-        (await isCompletedOnDiscord(api, quest.id))
-    ) {
-        completed = true
-        reason = null
-        track(quest.target)
-    } else if (!completed && !reason) reason = Reasons.unconfirmed
+    if (!completed && !fatal)
+        for (const wait of FinalChecksMs) {
+            await pause(jitter(wait, 1_000))
+            if (stopped())
+                return { completed, progress, reason: Reasons.cancelled }
+            if (await isCompletedOnDiscord(api, quest.id)) {
+                track(quest.target)
+                return { completed: true, progress, reason: null }
+            }
+        }
 
-    return { completed, progress, reason }
+    return {
+        completed,
+        progress,
+        reason: completed ? null : (reason ?? Reasons.unconfirmed),
+    }
 }
 
 async function isCompletedOnDiscord(api: QuestApi, questId: string) {
-    try {
-        const reply = await api.fetchQuests()
-        if (reply.status !== 200) return false
-        const quest = (reply.body?.quests ?? []).find(
-            (q: any) => String(q?.id) === questId,
-        )
-        return Boolean(quest?.user_status?.completed_at)
-    } catch {
+    const reply = await api.fetchQuests().catch(() => null)
+    if (reply?.status !== 200 || !Array.isArray(reply.body?.quests))
         return false
-    }
+    const quest = reply.body.quests.find((q: any) => String(q?.id) === questId)
+    return Boolean(quest?.user_status?.completed_at)
 }

@@ -1,0 +1,367 @@
+import { afterEach, describe, expect, test } from 'bun:test'
+import { createController, DefaultSettings } from '../controller'
+import type { Controller, Settings } from '../controller'
+import type { QuestApi, Reply } from '../discord'
+
+const now = Date.parse('2026-12-17T12:00:00Z')
+
+function raw(id: string, task: string, extra: Record<string, any> = {}) {
+    return {
+        id,
+        config: {
+            starts_at: '2026-12-01T00:00:00Z',
+            expires_at: '2026-12-31T00:00:00Z',
+            messages: { quest_name: `Missão ${id}` },
+            rewards_config: { rewards: [{ type: 4, orb_quantity: 100 }] },
+            task_config_v2: {
+                join_operator: 'or',
+                tasks: { [task]: { target: 30 } },
+            },
+        },
+        user_status: extra.user_status ?? null,
+    }
+}
+
+const list = (...quests: unknown[]): Reply => ({
+    status: 200,
+    body: { quests },
+})
+
+let controllers: Controller[] = []
+afterEach(() => {
+    for (const c of controllers) c.dispose()
+    controllers = []
+})
+
+function setup({
+    api = {},
+    settings = {},
+    premium = true,
+    loggedOut = false,
+}: {
+    api?: Partial<Record<keyof QuestApi, (...args: any[]) => Promise<Reply>>>
+    settings?: Partial<Settings>
+    premium?: boolean
+    loggedOut?: boolean
+} = {}) {
+    let clock = now
+    const notes: [string, boolean][] = []
+    const premiumChecks = { count: 0 }
+    const calls: string[] = []
+    const account: { user: string | undefined } = {
+        user: loggedOut ? undefined : '1',
+    }
+    const base: Record<keyof QuestApi, (...args: any[]) => Promise<Reply>> = {
+        fetchQuests: async () => list(),
+        fetchStanding: async () => ({ status: 200, body: {} }),
+        enroll: async () => ({ status: 200, body: {} }),
+        videoProgress: async (_q, t: number) => ({
+            status: 200,
+            body: {
+                progress: { WATCH_VIDEO: { value: t } },
+                ...(t >= 30 ? { completed_at: 'x' } : {}),
+            },
+        }),
+        consoleStart: async () => ({ status: 200, body: { started: true } }),
+        consoleStop: async () => ({ status: 204, body: null }),
+    }
+    const wrapped = Object.fromEntries(
+        Object.entries(base).map(([kind, fn]) => [
+            kind,
+            (...args: unknown[]) => {
+                calls.push(kind)
+                return (api[kind as keyof QuestApi] ?? fn)(...args)
+            },
+        ]),
+    ) as unknown as QuestApi
+
+    const controller = createController({
+        api: wrapped,
+        settings: () => ({ ...DefaultSettings, ...settings }),
+        saveSettings: () => {},
+        isPremium: async () => {
+            premiumChecks.count++
+            return premium
+        },
+        userId: () => account.user,
+        notify: (text, ok) => notes.push([text, ok]),
+        reportError: () => {},
+        clock: {
+            now: () => clock,
+            random: () => 0.5,
+            sleep: async ms => {
+                clock += ms
+            },
+        },
+        autoTickMs: 0,
+    })
+    controllers.push(controller)
+    return { controller, notes, calls, account, premiumChecks }
+}
+
+describe('controller', () => {
+    test('sem conta logada não manda nada para o Discord', async () => {
+        const { controller, calls } = setup({
+            loggedOut: true,
+            settings: { auto: true },
+        })
+        await controller.refresh()
+        await controller.autoTick()
+        expect(calls).toEqual([])
+        expect(controller.getState().error).toContain('Entre na sua conta')
+    })
+
+    test('atualiza a lista com as missões disponíveis', async () => {
+        const { controller } = setup({
+            api: {
+                fetchQuests: async () => ({
+                    status: 200,
+                    body: {
+                        quests: [
+                            raw('v', 'WATCH_VIDEO'),
+                            raw('pc', 'PLAY_ON_DESKTOP'),
+                        ],
+                    },
+                }),
+            },
+        })
+        await controller.refresh()
+        const state = controller.getState()
+        expect(state.quests.map(q => q.id)).toEqual(['v'])
+        expect(state.elsewhere).toBe(1)
+        expect(state.account.blockedUntil).toBeNull()
+    })
+
+    test('guarda até quando as inscrições estão bloqueadas', async () => {
+        const { controller } = setup({
+            api: {
+                fetchQuests: async () => ({
+                    status: 200,
+                    body: {
+                        quests: [raw('v', 'WATCH_VIDEO')],
+                        quest_enrollment_blocked_until: '2026-12-18T00:00:00Z',
+                    },
+                }),
+            },
+        })
+        await controller.refresh()
+        expect(controller.getState().quests).toEqual([])
+        expect(controller.getState().account.blockedUntil).toBe(
+            Date.parse('2026-12-18T00:00:00Z'),
+        )
+    })
+
+    test('mostra erro quando o Discord não responde', async () => {
+        const { controller } = setup({
+            api: { fetchQuests: async () => ({ status: 500, body: {} }) },
+        })
+        await controller.refresh()
+        expect(controller.getState().error).toContain('HTTP 500')
+        expect(controller.getState().loading).toBe(false)
+    })
+
+    test('401 ao listar trava o automático até atualizar com sucesso', async () => {
+        let reply: Reply = { status: 401, body: {} }
+        const { controller, calls } = setup({
+            settings: { auto: true },
+            api: { fetchQuests: async () => reply },
+        })
+        await controller.refresh()
+        expect(controller.getState().error).toContain('recusou')
+        calls.length = 0
+        await controller.autoTick()
+        expect(calls).toEqual([])
+
+        reply = list(raw('v', 'WATCH_VIDEO'))
+        await controller.refresh()
+        expect(controller.getState().error).toBeNull()
+    })
+
+    test('faz a missão e marca como concluída', async () => {
+        const { controller, notes } = setup({
+            api: { fetchQuests: async () => list(raw('v', 'WATCH_VIDEO')) },
+        })
+        await controller.refresh()
+        await controller.start('v')
+        expect(notes).toEqual([['Missão concluída: Missão v', true]])
+        expect(controller.getState().lastResult).toEqual({
+            name: 'Missão v',
+            completed: true,
+            reason: null,
+        })
+        expect(controller.getState().running).toBeNull()
+    })
+
+    test('não começa missão concluída nem duas ao mesmo tempo', async () => {
+        const { controller, calls } = setup({
+            api: {
+                fetchQuests: async () =>
+                    list(
+                        raw('feita', 'WATCH_VIDEO', {
+                            user_status: {
+                                completed_at: '2026-12-16T00:00:00Z',
+                            },
+                        }),
+                        raw('a', 'WATCH_VIDEO'),
+                        raw('b', 'WATCH_VIDEO'),
+                    ),
+            },
+        })
+        await controller.refresh()
+        calls.length = 0
+        await controller.start('feita')
+        expect(calls).toEqual([])
+
+        const first = controller.start('a')
+        await controller.start('b')
+        await first
+        expect(controller.getState().lastResult?.name).toBe('Missão a')
+    })
+
+    test('o automático faz só vídeos e só com Premium', async () => {
+        const quests = list(
+            raw('xbox', 'PLAY_ON_XBOX'),
+            raw('v', 'WATCH_VIDEO'),
+        )
+        const premium = setup({
+            settings: { auto: true },
+            api: { fetchQuests: async () => quests },
+        })
+        await premium.controller.refresh()
+        premium.calls.length = 0
+        await premium.controller.autoTick()
+        expect(premium.calls).toContain('videoProgress')
+        expect(premium.calls).not.toContain('consoleStart')
+
+        const free = setup({
+            premium: false,
+            settings: { auto: true },
+            api: { fetchQuests: async () => quests },
+        })
+        await free.controller.refresh()
+        free.calls.length = 0
+        await free.controller.autoTick()
+        expect(free.calls).not.toContain('videoProgress')
+    })
+
+    test('troca de conta cancela a missão e limpa a lista', async () => {
+        let release!: () => void
+        const gate = new Promise<void>(resolve => {
+            release = resolve
+        })
+        const { controller, account } = setup({
+            api: {
+                fetchQuests: async () => list(raw('v', 'WATCH_VIDEO')),
+                videoProgress: async () => {
+                    await gate
+                    return { status: 200, body: {} }
+                },
+            },
+        })
+        await controller.refresh()
+        const run = controller.start('v')
+        account.user = '2'
+        await controller.refresh()
+        release()
+        await run
+        expect(controller.getState().lastResult?.reason).toBe(
+            'Você cancelou a missão',
+        )
+    })
+
+    test('resposta de uma conta antiga não aparece na conta nova', async () => {
+        let release!: (reply: Reply) => void
+        const { controller, account } = setup({
+            api: {
+                fetchQuests: () =>
+                    new Promise<Reply>(resolve => {
+                        release = resolve
+                    }),
+            },
+        })
+        const pending = controller.refresh()
+        account.user = '2'
+        release(list(raw('v', 'WATCH_VIDEO')))
+        await pending
+        expect(controller.getState().quests).toEqual([])
+        expect(controller.getState().loading).toBe(false)
+    })
+
+    test('troca de conta durante um envio para a missão sem mandar mais nada', async () => {
+        let release!: () => void
+        let entered!: () => void
+        const gate = new Promise<void>(resolve => {
+            release = resolve
+        })
+        const inside = new Promise<void>(resolve => {
+            entered = resolve
+        })
+        const { controller, account, calls } = setup({
+            api: {
+                fetchQuests: async () => list(raw('v', 'WATCH_VIDEO')),
+                videoProgress: async () => {
+                    entered()
+                    await gate
+                    return {
+                        status: 200,
+                        body: { progress: { WATCH_VIDEO: { value: 10 } } },
+                    }
+                },
+            },
+        })
+        await controller.refresh()
+        calls.length = 0
+        const run = controller.start('v')
+        await inside
+        account.user = '2'
+        release()
+        await run
+        expect(controller.getState().lastResult?.reason).toBe(
+            'Você cancelou a missão',
+        )
+        expect(calls.filter(c => c === 'videoProgress').length).toBe(1)
+    })
+
+    test('troca de conta antes do primeiro envio não manda nada', async () => {
+        const { controller, account, calls } = setup({
+            api: { fetchQuests: async () => list(raw('v', 'WATCH_VIDEO')) },
+        })
+        await controller.refresh()
+        calls.length = 0
+        const run = controller.start('v')
+        account.user = '2'
+        await run
+        expect(calls).not.toContain('videoProgress')
+    })
+
+    test('não roda dois ciclos automáticos ao mesmo tempo', async () => {
+        const { controller, premiumChecks } = setup({
+            settings: { auto: true },
+            api: { fetchQuests: async () => list() },
+        })
+        await Promise.all([controller.autoTick(), controller.autoTick()])
+        expect(premiumChecks.count).toBe(1)
+    })
+
+    test('desligar o plugin cancela a missão em andamento', async () => {
+        let release!: () => void
+        const gate = new Promise<void>(resolve => {
+            release = resolve
+        })
+        const { controller, notes } = setup({
+            api: {
+                fetchQuests: async () => list(raw('v', 'WATCH_VIDEO')),
+                videoProgress: async () => {
+                    await gate
+                    return { status: 200, body: {} }
+                },
+            },
+        })
+        await controller.refresh()
+        const run = controller.start('v')
+        controller.dispose()
+        release()
+        await run
+        expect(notes).toEqual([])
+    })
+})

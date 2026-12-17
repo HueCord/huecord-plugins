@@ -1,5 +1,5 @@
-import { shortDate } from './catalog'
-import type { Standing } from './catalog'
+import { shortDate } from './time'
+import type { Standing } from './standing'
 
 export interface AccountState {
     blockedUntil: number | null
