@@ -55,7 +55,7 @@ export default function HueCordThemesBackgroundSettingScreen({
     const base = source === 'theme' ? theme : undefined
 
     useLayoutEffect(() => {
-        navigation.setOptions({ title: 'Background' })
+        navigation.setOptions({ title: 'Plano de fundo' })
     }, [navigation])
 
     const update = (patch: Partial<BackgroundSettings>) =>
@@ -66,7 +66,7 @@ export default function HueCordThemesBackgroundSettingScreen({
     const pickImage = async () => {
         const picker =
             TurboModuleRegistry.get<ImageCropPicker>('RNCImageCropPicker')
-        if (!picker) throw new Error('Image picker is unavailable')
+        if (!picker) throw new Error('O seletor de imagens não está disponível')
 
         let picked: { path: string }
         try {
@@ -94,7 +94,7 @@ export default function HueCordThemesBackgroundSettingScreen({
         <ScrollView contentContainerStyle={styles.content}>
             <Page spacing={24}>
                 <TableRadioGroup<BackgroundSettings['source']>
-                    title="Image"
+                    title="Imagem"
                     value={source}
                     onChange={next => {
                         if (next === 'custom' && !settings?.path) onPickImage()
@@ -103,27 +103,27 @@ export default function HueCordThemesBackgroundSettingScreen({
                 >
                     <TableRadioRow
                         value="theme"
-                        label="From theme"
+                        label="Do tema"
                         subLabel={
                             theme
-                                ? 'Use the background provided by your color theme'
-                                : "Your color theme doesn't have a background"
+                                ? 'Usa o plano de fundo do seu tema de cores'
+                                : 'Seu tema de cores não tem plano de fundo'
                         }
                     />
                     <TableRadioRow
                         value="custom"
-                        label="Custom image"
-                        subLabel="Use a custom image as the background"
+                        label="Imagem personalizada"
+                        subLabel="Usa uma imagem personalizada como plano de fundo"
                     />
-                    <TableRadioRow value="none" label="None" />
+                    <TableRadioRow value="none" label="Nenhum" />
                 </TableRadioGroup>
                 {source === 'custom' && (
                     <TableRowGroup>
                         <TableRow
-                            label="Choose image"
+                            label="Escolher imagem"
                             subLabel={
                                 settings?.path?.split('/').pop() ??
-                                'No image chosen'
+                                'Nenhuma imagem escolhida'
                             }
                             arrow
                             onPress={onPickImage}
@@ -131,9 +131,9 @@ export default function HueCordThemesBackgroundSettingScreen({
                     </TableRowGroup>
                 )}
                 {source !== 'none' && (
-                    <TableRowGroup title="Appearance">
+                    <TableRowGroup title="Aparência">
                         <SliderRow
-                            label="Opacity"
+                            label="Opacidade"
                             value={settings?.opacity ?? base?.opacity ?? 1}
                             min={0}
                             max={1}
@@ -142,7 +142,7 @@ export default function HueCordThemesBackgroundSettingScreen({
                             onCommit={opacity => update({ opacity })}
                         />
                         <SliderRow
-                            label="Blur"
+                            label="Desfoque"
                             value={settings?.blur ?? base?.blur ?? 0}
                             min={0}
                             max={MaxBlur}
@@ -151,7 +151,7 @@ export default function HueCordThemesBackgroundSettingScreen({
                             onCommit={blur => update({ blur })}
                         />
                         <SliderRow
-                            label="Dimming"
+                            label="Escurecimento"
                             value={settings?.dimming ?? base?.dimming ?? 0.7}
                             min={0}
                             max={1}
@@ -165,7 +165,7 @@ export default function HueCordThemesBackgroundSettingScreen({
                     <Stack spacing={8}>
                         <Button
                             variant="secondary"
-                            text="Reset"
+                            text="Redefinir"
                             onPress={() =>
                                 setBackgroundSettings(null).catch(
                                     showErrorToast,
@@ -173,7 +173,7 @@ export default function HueCordThemesBackgroundSettingScreen({
                             }
                         />
                         <Text variant="text-sm/medium" color="text-muted">
-                            Follow your color theme's background again.
+                            Volta a usar o plano de fundo do seu tema de cores.
                         </Text>
                     </Stack>
                 )}

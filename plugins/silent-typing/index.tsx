@@ -111,14 +111,14 @@ function SilentTypingButton() {
 
     return (
         <ChatInputActionButton
-            accessibilityLabel="Toggle silent typing"
+            accessibilityLabel="Alternar digitação silenciosa"
             accessibilityState={{ checked: enabled }}
             IconComponent={enabled ? KeyboardOffIcon : KeyboardIcon}
             onPress={() => {
                 storage.set({ enabled: !enabled })
                 ToastActionCreators.open(`HUECORD_SILENT_TYPING_${enabled}`, {
                     icon: KeyboardIcon,
-                    text: `Silent typing ${enabled ? 'disabled' : 'enabled'}`,
+                    text: `Digitação silenciosa ${enabled ? 'desativada' : 'ativada'}`,
                 })
             }}
         />

@@ -94,8 +94,8 @@ export default function HueCordThemesSettingScreen() {
                     ))}
                 </Stack>
                 <Text variant="text-sm/medium" color="text-muted">
-                    Theme plugins provide colors, fonts, icons and emojis. Fonts
-                    and emojis apply after a reload.
+                    Os plugins de tema oferecem cores, fontes, ícones e emojis.
+                    As fontes e os emojis são aplicados depois de recarregar.
                 </Text>
                 <Stack spacing={8}>
                     {Boolean(pluginSettings.PluginsPage) && (
@@ -103,7 +103,7 @@ export default function HueCordThemesSettingScreen() {
                             variant="secondary"
                             size="lg"
                             icon={PuzzlePieceIcon}
-                            text="Manage theme plugins"
+                            text="Gerenciar plugins de tema"
                             onPress={() =>
                                 navigation.navigate(
                                     RouteNames[Setting.HueCordThemesPlugins],
@@ -115,7 +115,7 @@ export default function HueCordThemesSettingScreen() {
                         variant="secondary"
                         size="lg"
                         icon={DenyIcon}
-                        text="Reset"
+                        text="Redefinir"
                         disabled={!anySelected}
                         onPress={() =>
                             resetAll().then(markReloadNeeded, showErrorToast)
@@ -135,8 +135,8 @@ export default function HueCordThemesSettingScreen() {
                                 }
                             />
                         }
-                        label="Disable all theming features"
-                        subLabel="You can re-enable theming later from the Plugins page"
+                        label="Desativar todos os recursos de temas"
+                        subLabel="Você pode reativar os temas depois na página de plugins"
                         onPress={() => themesInternal.plugin.disable()}
                     />
                 </TableRowGroup>

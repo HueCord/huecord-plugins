@@ -1,71 +1,71 @@
 export const SoundGroups = {
     ringtone: {
-        label: 'Incoming ringtone',
+        label: 'Toque de chamada recebida',
         names: ['call_ringing'],
     },
     calling: {
-        label: 'Outgoing ringing',
+        label: 'Chamada efetuada',
         names: ['call_calling'],
     },
     join: {
-        label: 'Voice join',
+        label: 'Entrar no canal de voz',
         names: ['user_join'],
     },
     leave: {
-        label: 'Voice leave',
+        label: 'Sair do canal de voz',
         names: ['user_leave'],
     },
     move: {
-        label: 'Voice move',
+        label: 'Mudar de canal de voz',
         names: ['user_moved'],
     },
     disconnect: {
-        label: 'Disconnect',
+        label: 'Desconectar',
         names: ['disconnect'],
     },
     reconnect: {
-        label: 'Reconnect',
+        label: 'Reconectar',
         names: ['reconnect'],
     },
-    mute: { label: 'Mute', names: ['mute'] },
-    unmute: { label: 'Unmute', names: ['unmute'] },
-    deafen: { label: 'Deafen', names: ['deafen'] },
-    undeafen: { label: 'Undeafen', names: ['undeafen'] },
-    cameraOn: { label: 'Camera on', names: ['camera_on'] },
+    mute: { label: 'Silenciar', names: ['mute'] },
+    unmute: { label: 'Remover silêncio', names: ['unmute'] },
+    deafen: { label: 'Desativar áudio', names: ['deafen'] },
+    undeafen: { label: 'Ativar áudio', names: ['undeafen'] },
+    cameraOn: { label: 'Câmera ligada', names: ['camera_on'] },
     cameraOff: {
-        label: 'Camera off',
+        label: 'Câmera desligada',
         names: ['camera_off'],
     },
     streamStarted: {
-        label: 'Stream started',
+        label: 'Transmissão iniciada',
         names: ['stream_started'],
     },
     streamEnded: {
-        label: 'Stream ended',
+        label: 'Transmissão encerrada',
         names: ['stream_ended'],
     },
     streamJoin: {
-        label: 'Stream viewer joined',
+        label: 'Espectador entrou na transmissão',
         names: ['stream_user_joined'],
     },
     streamLeave: {
-        label: 'Stream viewer left',
+        label: 'Espectador saiu da transmissão',
         names: ['stream_user_left'],
     },
     pttStart: {
-        label: 'Push-to-talk start',
+        label: 'Início do pressionar para falar',
         names: ['ptt_start'],
     },
     pttStop: {
-        label: 'Push-to-talk stop',
+        label: 'Fim do pressionar para falar',
         names: ['ptt_stop'],
     },
     messages: {
-        label: 'Message',
+        label: 'Mensagem',
         names: ['message1', 'message2', 'message3'],
     },
     mentions: {
-        label: 'Mention',
+        label: 'Menção',
         names: ['mention1', 'mention2', 'mention3'],
     },
     discodo: { label: 'Discodo', names: ['discodo'] },

@@ -44,9 +44,11 @@ export function canPreview(name: string): boolean {
 
 export async function playPreview(name: string): Promise<void> {
     if (!canPreview(name))
-        throw new Error('This sound is not available for preview on Android.')
+        throw new Error('Não é possível ouvir a prévia deste som no Android.')
     if (!factory)
-        throw new Error("Discord's sound player is not available yet.")
+        throw new Error(
+            'O reprodutor de som do Discord ainda não está disponível.',
+        )
     stopPreview()
     const sound = factory.createSound(name, name)
     sound.usage = 'media'
@@ -64,7 +66,7 @@ export async function playPreview(name: string): Promise<void> {
     try {
         const played = await sound.playWithListener()
         if (!played && !stopped)
-            throw new Error('Discord could not play this sound.')
+            throw new Error('O Discord não conseguiu tocar este som.')
     } finally {
         stop()
     }

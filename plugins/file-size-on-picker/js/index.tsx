@@ -32,7 +32,7 @@ export default plugin({
 
             if (tree.type !== Pressable) {
                 plugin.reportError(
-                    'MediaKeyboardImage rendered non-Pressable element',
+                    'MediaKeyboardImage renderizou um elemento que não é Pressable',
                 )
                 plugin.disable()
             }

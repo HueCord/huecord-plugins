@@ -9,7 +9,7 @@ export default function HueCordThemesBrowseSettingScreen() {
         <BrowsePage
             match={isThemePlugin}
             empty={
-                'No themes available.\nYou probably reached the end of the list, somehow!'
+                'Nenhum tema disponível.\nParece que você chegou ao fim da lista, de algum jeito!'
             }
         />
     )

@@ -98,7 +98,7 @@ export default plugin<ApiOptions>({
                 patches(api)
             } catch (e) {
                 api.plugin.reportError(
-                    `Failed to apply patches for ${patches.name}: ${getErrorStack(e)}`,
+                    `Não foi possível aplicar os patches de ${patches.name}: ${getErrorStack(e)}`,
                 )
             }
     },

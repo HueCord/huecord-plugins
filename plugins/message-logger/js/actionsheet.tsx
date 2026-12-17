@@ -228,7 +228,7 @@ function ChannelActions({ channel, onClose }: ChannelActionSheetProps) {
     return (
         <ActionSheetRow.Group>
             <ActionSheetRow
-                label="Clear Message Log"
+                label="Limpar registro de mensagens"
                 variant="danger"
                 icon={
                     <ActionSheetRow.Icon
@@ -264,7 +264,7 @@ function MessageActions({
         <ActionSheetRow.Group>
             {(log.deleted || log.removedAttachments.size > 0) && (
                 <ActionSheetRow
-                    label="Toggle Deleted Highlight"
+                    label="Alternar destaque de excluídas"
                     icon={
                         <ActionSheetRow.Icon
                             IconComponent={lookupGeneratedIconComponent(
@@ -278,7 +278,7 @@ function MessageActions({
                 />
             )}
             <ActionSheetRow
-                label="Remove History"
+                label="Remover histórico"
                 variant="danger"
                 icon={
                     <ActionSheetRow.Icon

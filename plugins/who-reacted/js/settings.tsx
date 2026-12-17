@@ -22,17 +22,17 @@ export default function SettingsComponent({
         <Page>
             <ScrollView>
                 <Stack spacing={24}>
-                    <TableRowGroup title="Fetching">
+                    <TableRowGroup title="Busca">
                         <TableRow
                             icon={<TableRowAssetIcon name="ReactionIcon" />}
-                            label="Maximum reactions"
+                            label="Máximo de reações"
                             trailing={
                                 <Text
                                     variant="text-sm/medium"
                                     color="text-muted"
                                 >
                                     {maxReactions === MaxReactionsLimit
-                                        ? 'All'
+                                        ? 'Todas'
                                         : maxReactions}
                                 </Text>
                             }
@@ -42,8 +42,8 @@ export default function SettingsComponent({
                                         variant="text-xs/medium"
                                         color="text-muted"
                                     >
-                                        Messages with more different reactions
-                                        than this won't be fetched.
+                                        Mensagens com mais reações diferentes do
+                                        que isso não serão buscadas.
                                     </Text>
                                     <Slider
                                         step={1}

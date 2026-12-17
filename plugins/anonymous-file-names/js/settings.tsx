@@ -23,7 +23,7 @@ export default function SettingsComponent({
         <ScrollView keyboardShouldPersistTaps="handled">
             <Page>
                 <TextInput
-                    label="File name length"
+                    label="Tamanho do nome do arquivo"
                     placeholder={String(DEFAULT_LEN)}
                     defaultValue={String(length ?? DEFAULT_LEN)}
                     status={lengthError ? 'error' : 'default'}
@@ -33,7 +33,7 @@ export default function SettingsComponent({
 
                         if (Number.isNaN(n) || n < 1 || n > MAX_LEN) {
                             setLengthError(
-                                `Length must be a number between 1 and ${MAX_LEN}`,
+                                `O tamanho deve ser um número entre 1 e ${MAX_LEN}`,
                             )
                             return
                         }
@@ -44,14 +44,16 @@ export default function SettingsComponent({
                 />
                 <Stack>
                     <TextInput
-                        label="Character set"
+                        label="Conjunto de caracteres"
                         placeholder={DEFAULT_CHARSET}
                         defaultValue={charset ?? ''}
                         status={charsetError ? 'error' : 'default'}
                         errorMessage={charsetError || undefined}
                         onChange={value => {
                             if (value.length === 0) {
-                                setCharsetError('Character set cannot be empty')
+                                setCharsetError(
+                                    'O conjunto de caracteres não pode ficar vazio',
+                                )
                                 return
                             }
 
@@ -63,7 +65,7 @@ export default function SettingsComponent({
                         variant="secondary"
                         size="sm"
                         icon={getAssetIdByName('RetryIcon')}
-                        text="Reset to default character set"
+                        text="Restaurar conjunto de caracteres padrão"
                         onPress={() =>
                             storage.set({ charset: DEFAULT_CHARSET })
                         }

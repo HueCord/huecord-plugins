@@ -1,10 +1,10 @@
 {
   "format": 1,
   "id": "dev.tralwdwd.action-sheet-patcher",
-  "name": "tralwdwd's action sheet patcher library",
-  "description": "Provides a library to easily patch action sheets.",
+  "name": "Biblioteca de menus de ações do tralwdwd",
+  "description": "Fornece uma biblioteca para modificar menus de ações com facilidade.",
   "author": "tralwdwdd <1278723517436788897> (https://github.com/tralwdwd \"GitHub\")",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "icon": "FileIcon",
   "dependencies": {
     "huecord.api": {

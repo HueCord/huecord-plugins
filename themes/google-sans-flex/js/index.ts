@@ -23,13 +23,13 @@ export default plugin({
     preInit({ themes }) {
         themes.registerGroup('google', {
             name: 'Google',
-            description: 'Fonts by Google',
+            description: 'Fontes do Google',
         })
 
         themes.registerFontPack('google', 'google-sans-flex', {
             name: 'Google Sans Flex',
             description:
-                "The variable-font member of Google's Sans type family, giving a single font file the range of dozens of styles.",
+                'A versão em fonte variável da família Google Sans, que reúne dezenas de estilos em um único arquivo.',
             families,
         })
     },

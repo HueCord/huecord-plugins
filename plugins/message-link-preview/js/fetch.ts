@@ -6,8 +6,8 @@ import type { Link } from './types'
 
 const RequestInterval = 250
 
-const NotFoundText = "This message was deleted or can't be found."
-const FailedText = "Couldn't load this message."
+const NotFoundText = 'Esta mensagem foi excluída ou não foi encontrada.'
+const FailedText = 'Não foi possível carregar esta mensagem.'
 
 const pending = new Map<string, Link>()
 let running = false

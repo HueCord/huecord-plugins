@@ -207,7 +207,8 @@ export async function selectTheme(
     if (plugin !== null) {
         const theme = entryOf(plugin, groupId!, 'themes', themeId!)
         const discord = discordColors()
-        if (!discord) throw new Error("Discord's colors haven't loaded yet")
+        if (!discord)
+            throw new Error('As cores do Discord ainda não foram carregadas')
 
         selection = {
             plugin,
@@ -293,7 +294,7 @@ export async function selectFontFamily(
     const source = packFontSourcesOf(plugin, groupId!, packId!)[family]
     if (!source)
         throw new Error(
-            `Font pack ${plugin}/${groupId}/${packId} has no ${family} family`,
+            `O pacote de fontes ${plugin}/${groupId}/${packId} não tem a família ${family}`,
         )
     return updateFonts({ [family]: source })
 }
@@ -590,7 +591,7 @@ function entryOf<K extends EntryKind>(
 ): RegisteredGroup[K][string] {
     const entry = themesStore.getState().groups[plugin]?.[groupId]?.[kind][id]
     if (!entry)
-        throw new Error(`Not registered: ${plugin}/${groupId}/${id} (${kind})`)
+        throw new Error(`Não registrado: ${plugin}/${groupId}/${id} (${kind})`)
     return entry as RegisteredGroup[K][string]
 }
 

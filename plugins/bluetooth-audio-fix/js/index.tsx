@@ -14,10 +14,10 @@ export default plugin({
             AlertActionCreators.openAlert(
                 'mxtiy.audiofix.unsupported-platform',
                 <AlertModal
-                    title="Bluetooth Audio Fix"
-                    content="This plugin only works on Android."
+                    title="Correção de áudio Bluetooth"
+                    content="Este plugin só funciona no Android."
                     actions={
-                        <AlertActionButton variant="primary" text="Got it" />
+                        <AlertActionButton variant="primary" text="Entendi" />
                     }
                 />,
             )
@@ -34,7 +34,7 @@ export default plugin({
             getNativeModule('NativeAudioManagerModule') ??
             getNativeModule('RTNAudioManager')
         if (!audioManager) {
-            plugin.reportError('AudioManager module not found')
+            plugin.reportError('Módulo AudioManager não encontrado')
             plugin.disable()
             return
         }

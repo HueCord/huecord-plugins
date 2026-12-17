@@ -16,7 +16,7 @@ export default function PluginInfoButton({ plugin }: { plugin: string }) {
             size="sm"
             variant="secondary"
             icon={CircleInformationIcon}
-            accessibilityLabel="Plugin info"
+            accessibilityLabel="Informações do plugin"
             onPress={() => {
                 try {
                     pluginSettings.showPluginOptionsSheet(plugin)

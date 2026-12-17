@@ -122,7 +122,7 @@ function history(
     args: GenerateArgs,
     generate: (args: GenerateArgs) => MessageRow,
 ) {
-    const label = `${EditedStart}${message.editedColor ?? ''}${EditedSeparator} (${message.edited || 'edited'})${EditedEnd}\n`
+    const label = `${EditedStart}${message.editedColor ?? ''}${EditedSeparator} (${message.edited || 'editado'})${EditedEnd}\n`
 
     return edits.flatMap(record => [
         text(HistoryStart),

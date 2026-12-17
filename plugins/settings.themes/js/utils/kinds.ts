@@ -26,6 +26,7 @@ const GROUP_PREVIEW_SIZE = 3
 export interface Kind {
     tab: string
     label: string
+    all: string
     selection: Exclude<keyof ThemesState, 'format'>
     empty: string
     live?: boolean
@@ -35,27 +36,30 @@ export interface Kind {
 
 export const Kinds: Record<EntryKind, Kind> = {
     themes: {
-        tab: 'Colors',
-        label: 'colors',
+        tab: 'Cores',
+        label: 'cores',
+        all: 'todas as',
         selection: 'colors',
-        empty: 'Install a theme plugin to get color themes.',
+        empty: 'Instale um plugin de tema para ter temas de cores.',
         live: true,
         reset: () => selectTheme(null),
         select: selectTheme,
     },
     fontPacks: {
-        tab: 'Fonts',
-        label: 'fonts',
+        tab: 'Fontes',
+        label: 'fontes',
+        all: 'todas as',
         selection: 'fonts',
-        empty: 'Install a theme plugin to get font packs. Fonts apply after a reload.',
+        empty: 'Instale um plugin de tema para ter pacotes de fontes. As fontes são aplicadas depois de recarregar.',
         reset: () => selectFontPack(null),
         select: selectFontPack,
     },
     iconPacks: {
-        tab: 'Icons',
-        label: 'icons',
+        tab: 'Ícones',
+        label: 'ícones',
+        all: 'todos os',
         selection: 'icons',
-        empty: 'Install a theme plugin to get icon packs.',
+        empty: 'Instale um plugin de tema para ter pacotes de ícones.',
         live: true,
         reset: () => selectIconPack(null),
         select: selectIconPack,
@@ -63,8 +67,9 @@ export const Kinds: Record<EntryKind, Kind> = {
     emojiPacks: {
         tab: 'Emojis',
         label: 'emojis',
+        all: 'todos os',
         selection: 'emoji',
-        empty: 'Install a theme plugin to get emoji packs. Emoji apply after a reload.',
+        empty: 'Instale um plugin de tema para ter pacotes de emojis. Os emojis são aplicados depois de recarregar.',
         reset: () => selectEmojiPack(null),
         select: selectEmojiPack,
     },
@@ -73,8 +78,13 @@ export const Kinds: Record<EntryKind, Kind> = {
 export const FontRoles: FontRole[] = ['sans', 'mono']
 
 export const FontRoleLabels: Record<FontRole, string> = {
-    sans: 'Sans serif',
-    mono: 'Monospace',
+    sans: 'Sem serifa',
+    mono: 'Monoespaçada',
+}
+
+export const FontRolePlurals: Record<FontRole, string> = {
+    sans: 'sem serifa',
+    mono: 'monoespaçadas',
 }
 
 export interface OptionEntry {
@@ -195,7 +205,7 @@ function pickedNameOf(
     picked: Picked,
     groups: ThemesStoreState['groups'],
 ) {
-    if (picked === 'custom') return 'Custom'
+    if (picked === 'custom') return 'Personalizadas'
     if (!picked) return 'Discord'
     return (
         groups[picked.plugin]?.[picked.group]?.[kind][picked.id]?.name ??
@@ -245,7 +255,7 @@ export function useKindSections(kind: EntryKind, role?: FontRole) {
                 key: 'discord',
                 subtitle:
                     picked === 'custom'
-                        ? 'Picked font by font. Pick one here to use it for all of them.'
+                        ? 'Escolhidas fonte por fonte. Escolha uma aqui para usá-la em todas.'
                         : undefined,
                 role,
                 options: [discordOptionOf(kind, picked, role)],
@@ -322,7 +332,7 @@ function discordOptionOf(
     return {
         key: 'discord',
         name: 'Discord',
-        description: `Default Discord ${role ? `${FontRoleLabels[role].toLowerCase()} ${label}` : label}.`,
+        description: `${label[0]!.toUpperCase()}${label.slice(1)}${role ? ` ${FontRolePlurals[role]}` : ''} padrão do Discord.`,
         plugin: null,
         group: '',
         id: 'discord',

@@ -250,7 +250,7 @@ function getErrorMessage(error: unknown): string {
         )
             return reason.msg
     }
-    return 'Could not add attachments.'
+    return 'Não foi possível adicionar os anexos.'
 }
 
 export default plugin({
@@ -595,13 +595,13 @@ export default plugin({
                                     10
                                 )
                                     throw new Error(
-                                        'A message can have at most 10 attachments.',
+                                        'Uma mensagem pode ter no máximo 10 anexos.',
                                     )
                                 let attachments: AttachmentPayload[] = []
                                 if (edit.newFiles.length && messageId) {
                                     if (stopped)
                                         throw new Error(
-                                            'AddAttachments was disabled.',
+                                            'O plugin Adicionar anexos foi desativado.',
                                         )
                                     const uploadKey = `${messageId}_edit_${++uploadSeq}`
                                     uploadKeyToMessageId.set(
@@ -639,7 +639,7 @@ export default plugin({
                                 }
                                 if (stopped)
                                     throw new Error(
-                                        'AddAttachments was disabled.',
+                                        'O plugin Adicionar anexos foi desativado.',
                                     )
                                 const kept = edit.keptExisting.map(
                                     ({ orig, upload }) =>
@@ -670,7 +670,7 @@ export default plugin({
                                                     failedResponse = response
                                                     reject(
                                                         new Error(
-                                                            `Discord rejected the attachment edit (HTTP ${response.status}).`,
+                                                            `O Discord recusou a edição dos anexos (HTTP ${response.status}).`,
                                                         ),
                                                     )
                                                 } else resolve(response)

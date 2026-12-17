@@ -57,7 +57,7 @@ export default function SettingsComponent({ api: { jsonStorage } }: Props) {
                                                     variant="text-sm/normal"
                                                     color="text-link"
                                                     accessibilityRole="button"
-                                                    accessibilityLabel={`Preview ${label.toLowerCase()}${names.length > 1 ? ` ${index + 1}` : ''}`}
+                                                    accessibilityLabel={`Ouvir ${label.toLowerCase()}${names.length > 1 ? ` ${index + 1}` : ''}`}
                                                     onPress={event => {
                                                         event.stopPropagation()
                                                         void playPreview(
@@ -70,7 +70,7 @@ export default function SettingsComponent({ api: { jsonStorage } }: Props) {
                                                                         error instanceof
                                                                         Error
                                                                             ? error.message
-                                                                            : 'Unable to play this sound.',
+                                                                            : 'Não foi possível tocar este som.',
                                                                     variant:
                                                                         'critical',
                                                                 },
@@ -79,15 +79,15 @@ export default function SettingsComponent({ api: { jsonStorage } }: Props) {
                                                     }}
                                                 >
                                                     {names.length > 1
-                                                        ? `Preview ${index + 1}`
-                                                        : 'Preview Sound'}
+                                                        ? `Ouvir ${index + 1}`
+                                                        : 'Ouvir som'}
                                                 </Text>
                                             ) : (
                                                 <Text
                                                     key={name}
                                                     variant="text-sm/normal"
                                                 >
-                                                    Preview is unavailable
+                                                    Prévia indisponível
                                                 </Text>
                                             ),
                                         )}

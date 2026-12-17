@@ -32,11 +32,11 @@ export default function HueCordThemesKindSettingScreen({
 
     const settings = individualFonts
         ? {
-              label: 'Individual fonts',
+              label: 'Fontes individuais',
               route: Setting.HueCordThemesFontFamilies,
           }
         : kind === 'themes'
-          ? { label: 'Background', route: Setting.HueCordThemesBackground }
+          ? { label: 'Plano de fundo', route: Setting.HueCordThemesBackground }
           : undefined
 
     useLayoutEffect(() => {

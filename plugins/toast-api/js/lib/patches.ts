@@ -22,7 +22,7 @@ function nudgeInsets(): boolean {
         typeof store?.setState !== 'function' ||
         typeof store?.getState !== 'function'
     ) {
-        reportError(new Error('SafeAreaStore has no setState'))
+        reportError(new Error('O SafeAreaStore não tem setState'))
         return false
     }
     try {

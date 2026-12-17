@@ -1,11 +1,11 @@
 {
   "format": 1,
   "id": "palmdevs.join-as-lurker",
-  "name": "Join as Lurker",
-  "description": "Joins discoverable servers in lurker mode (server preview) instead of as a member.",
+  "name": "Entrar como observador",
+  "description": "Entra em servidores descobríveis no modo observador (prévia do servidor) em vez de entrar como membro.",
   "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
   "icon": "EyeIcon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

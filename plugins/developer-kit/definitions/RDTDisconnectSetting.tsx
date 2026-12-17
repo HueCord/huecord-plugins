@@ -7,7 +7,7 @@ const RDTDisconnectSetting: SettingsItem = {
     parent: Setting.HueCordDeveloper,
     IconComponent: () => <TableRowAssetIcon name="DenyIcon" variant="danger" />,
     variant: 'danger',
-    useTitle: () => 'Disconnect from React DevTools',
+    useTitle: () => 'Desconectar do React DevTools',
     usePredicate: useIsConnected,
     onPress: disconnect,
     type: 'pressable',

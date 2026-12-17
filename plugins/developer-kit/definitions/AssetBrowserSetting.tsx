@@ -6,7 +6,7 @@ const AssetBrowserSetting: SettingsItem = {
     parent: Setting.HueCordDeveloper,
     type: 'route',
     IconComponent: () => <TableRowAssetIcon name="ImageIcon" />,
-    useTitle: () => 'Asset Browser',
+    useTitle: () => 'Navegador de recursos',
     screen: {
         route: RouteNames[Setting.AssetBrowser],
         getComponent: () =>

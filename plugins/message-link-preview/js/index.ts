@@ -32,7 +32,7 @@ import type { RowManager } from './rows'
 import type { Settings } from './shared'
 import type { RowMessage } from './types'
 
-const LoadingText = 'Loading message…'
+const LoadingText = 'Carregando mensagem…'
 
 export default plugin<{ jsonStorage: Settings }>({
     jsonStorage: { load: true, default: DefaultSettings },
@@ -65,7 +65,7 @@ export default plugin<{ jsonStorage: Settings }>({
             ...findModules(),
             patchMessagesHandlers(() =>
                 plugin.reportError(
-                    'MessagesHandlers.params is not a getter, previews will not be interactive',
+                    'MessagesHandlers.params não é um getter, as prévias não serão interativas',
                 ),
             ),
             getModules(
@@ -96,7 +96,7 @@ export default plugin<{ jsonStorage: Settings }>({
                                     )
                                 } catch (e) {
                                     plugin.reportError(
-                                        `Failed to add previews: ${getErrorStack(e)}`,
+                                        `Não foi possível adicionar as prévias: ${getErrorStack(e)}`,
                                     )
                                 }
 

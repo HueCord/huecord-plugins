@@ -41,13 +41,13 @@ export function SettingsComponent({ api }: Props) {
 
 function HideActionButtonsSetting({ api }: Props) {
     return (
-        <TableRowGroup title="Hide Action Buttons">
+        <TableRowGroup title="Ocultar botões de ação">
             {(
                 [
-                    ['Apps & Commands', 'GameControllerIcon', 'app'],
-                    ['Gift', 'ic_gift', 'gift'],
-                    ['New Thread', 'ThreadPlusIcon', 'thread'],
-                    ['Voice Message', 'MicrophoneIcon', 'voice'],
+                    ['Ocultar apps e comandos', 'GameControllerIcon', 'app'],
+                    ['Ocultar presente', 'ic_gift', 'gift'],
+                    ['Ocultar novo tópico', 'ThreadPlusIcon', 'thread'],
+                    ['Ocultar mensagem de voz', 'MicrophoneIcon', 'voice'],
                 ] as Array<
                     [name: string, icon: string, key: keyof Settings['hide']]
                 >
@@ -62,7 +62,7 @@ function HideActionButtonsSetting({ api }: Props) {
                         icon={
                             <TableRow.Icon source={getAssetIdByName(icon)!} />
                         }
-                        label={`Hide ${label}`}
+                        label={label}
                         value={setting.hide[key]}
                         onValueChange={(v: boolean) => {
                             api.jsonStorage.set({
@@ -85,7 +85,7 @@ function ActionButtonsCollapseBehaviorSetting({ api }: Props) {
 
     return (
         <TableRadioGroup
-            title="Action Buttons Collapse Behavior"
+            title="Recolhimento dos botões de ação"
             defaultValue={setting}
             onChange={v => {
                 api.jsonStorage.set({
@@ -95,11 +95,11 @@ function ActionButtonsCollapseBehaviorSetting({ api }: Props) {
                 })
             }}
         >
-            <TableRadioRow label="Collapse while typing" value={true} />
+            <TableRadioRow label="Recolher ao digitar" value={true} />
             <TableRadioRow
-                label="Never collapse"
+                label="Nunca recolher"
                 value={false}
-                subLabel="Never collapse the action buttons, even when you are typing or attaching something."
+                subLabel="Nunca recolhe os botões de ação, mesmo quando você está digitando ou anexando algo."
             />
         </TableRadioGroup>
     )
@@ -112,7 +112,7 @@ function SendButtonCollapseBehaviorSetting({ api }: Props) {
 
     return (
         <TableRadioGroup
-            title="Send Button Collapse Behavior"
+            title="Recolhimento do botão Enviar"
             defaultValue={setting}
             onChange={v => {
                 api.jsonStorage.set({
@@ -122,10 +122,10 @@ function SendButtonCollapseBehaviorSetting({ api }: Props) {
                 })
             }}
         >
-            <TableRadioRow label="Never collapse" value={false} />
+            <TableRadioRow label="Nunca recolher" value={false} />
             <TableRadioRow
-                label="Collapse when no content"
-                subLabel="Collapse the Send button when you are not typing or attaching something."
+                label="Recolher quando não houver conteúdo"
+                subLabel="Recolhe o botão Enviar quando você não está digitando nem anexando algo."
                 value={true}
             />
         </TableRadioGroup>

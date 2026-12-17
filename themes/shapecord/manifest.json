@@ -2,9 +2,9 @@
   "format": 1,
   "id": "dev.cocobo1.shapecord",
   "name": "ShapeCord",
-  "description": "Customizes Discord's UI with circles or squares",
+  "description": "Personaliza a interface do Discord com círculos ou quadrados",
   "author": "cocobo1 <767650984175992833> (https://cocobo1.dev \"Website\") (https://github.com/c0c0b01 \"GitHub\") (https://github.com/sponsors/c0c0b01 \"Donate\")",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "icon": "ServerGridIcon",
   "dependencies": {
     "huecord.api": {

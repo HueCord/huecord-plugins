@@ -14,8 +14,8 @@ const { Stack, TableRadioGroup, TableRadioRow, TableRowGroup, TableSwitchRow } =
 type Props = ComponentProps<PluginSettingsComponent<{ jsonStorage: Settings }>>
 
 const Groups = [
-    ['dark', 'Dark Theme'],
-    ['light', 'Light Theme'],
+    ['dark', 'Tema escuro'],
+    ['light', 'Tema claro'],
 ] as const
 
 export default function SettingsComponent({ api: { jsonStorage } }: Props) {
@@ -27,8 +27,8 @@ export default function SettingsComponent({ api: { jsonStorage } }: Props) {
                 <Stack spacing={24}>
                     <TableRowGroup>
                         <TableSwitchRow
-                            label="Open on tap"
-                            subLabel="Tap a code block to view it in full and select its text."
+                            label="Abrir ao tocar"
+                            subLabel="Toque em um bloco de código para vê-lo por inteiro e selecionar o texto."
                             value={
                                 settings.openOnTap ?? DefaultSettings.openOnTap
                             }

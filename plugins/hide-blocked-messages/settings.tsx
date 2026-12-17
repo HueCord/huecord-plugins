@@ -21,27 +21,27 @@ export default function SettingsComponent({
             <TableRowGroup>
                 <TableSwitchRow
                     icon={<TableRowAssetIcon name="DenyIcon" />}
-                    label="Hide blocked messages"
+                    label="Ocultar mensagens bloqueadas"
                     value={blocked ?? true}
                     onValueChange={blocked => storage.set({ blocked })}
                 />
                 <TableSwitchRow
                     icon={<TableRowAssetIcon name="EyeSlashIcon" />}
-                    label="Hide ignored messages"
+                    label="Ocultar mensagens ignoradas"
                     value={ignored ?? true}
                     onValueChange={ignored => storage.set({ ignored })}
                 />
                 <TableSwitchRow
                     icon={<TableRowAssetIcon name="ArrowAngleLeftUpIcon" />}
-                    label="Hide replies"
-                    subLabel="Hide messages replying to blocked or ignored users."
+                    label="Ocultar respostas"
+                    subLabel="Oculta mensagens que respondem a usuários bloqueados ou ignorados."
                     value={replies ?? true}
                     onValueChange={replies => storage.set({ replies })}
                 />
                 <TableSwitchRow
                     icon={<TableRowAssetIcon name="KeyboardIcon" />}
-                    label="Hide typing"
-                    subLabel="Hide blocked or ignored users from the typing indicator."
+                    label="Ocultar digitação"
+                    subLabel="Oculta usuários bloqueados ou ignorados do indicador de digitação."
                     value={typing ?? true}
                     onValueChange={typing => storage.set({ typing })}
                 />

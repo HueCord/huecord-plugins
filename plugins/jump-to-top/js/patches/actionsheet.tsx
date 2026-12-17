@@ -43,7 +43,7 @@ export function patchActionSheet({ cleanup, unscoped }: PluginApi) {
                 tree.unshift(
                     <Design.ActionSheetRow.Group hasIcons>
                         <Design.ActionSheetRow
-                            label="Jump To Top"
+                            label="Ir para o topo"
                             icon={
                                 <Design.ActionSheetRow.Icon
                                     source={Icons.ArrowLargeUpIcon}
@@ -70,7 +70,7 @@ export function patchActionSheet({ cleanup, unscoped }: PluginApi) {
                 tree.unshift(
                     <Design.ActionSheetRow.Group hasIcons>
                         <Design.ActionSheetRow
-                            label="Jump To Top"
+                            label="Ir para o topo"
                             icon={
                                 <Design.ActionSheetRow.Icon
                                     source={Icons.ArrowLargeUpIcon}
@@ -103,7 +103,7 @@ export function patchActionSheet({ cleanup, unscoped }: PluginApi) {
                 tree.unshift(
                     <Design.ActionSheetRow.Group hasIcons>
                         <Design.ActionSheetRow
-                            label="Jump To Top"
+                            label="Ir para o topo"
                             icon={
                                 <Design.ActionSheetRow.Icon
                                     source={Icons.ArrowLargeUpIcon}

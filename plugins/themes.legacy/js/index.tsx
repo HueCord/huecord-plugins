@@ -42,8 +42,8 @@ export default plugin<{ jsonStorage: Storage }>({
         themes = api.themes
 
         themes.registerGroup(GroupId, {
-            name: 'Imported',
-            description: 'Legacy themes and font packs',
+            name: 'Importados',
+            description: 'Temas e pacotes de fontes legados',
         })
 
         const { themes: savedThemes, fonts } = await storage.get()
@@ -80,7 +80,10 @@ function registerLegacyFontPack(
 
 async function fetchJson(url: string) {
     const res = await fetch(url, { cache: 'no-store' })
-    if (!res.ok) throw new Error(`Request failed with ${res.status}: ${url}`)
+    if (!res.ok)
+        throw new Error(
+            `A requisição falhou com o status ${res.status}: ${url}`,
+        )
     return res.json()
 }
 
@@ -100,7 +103,9 @@ export async function importLegacyFontPack(url: string) {
             const path = `${dir}/${name}${fontFileExtensionOf(fileUrl)}`
             const res = await fetch(fileUrl)
             if (!res.ok)
-                throw new Error(`Request failed with ${res.status}: ${fileUrl}`)
+                throw new Error(
+                    `A requisição falhou com o status ${res.status}: ${fileUrl}`,
+                )
             await writeBinaryFile(path, await res.arrayBuffer())
             files[name] = path
         }),
@@ -114,7 +119,7 @@ export async function removeLegacyImport(
     kind: 'themes' | 'fonts',
     url: string,
 ) {
-    if (!storage) throw new Error(`${manifest.name} is not running`)
+    if (!storage) throw new Error(`${manifest.name} não está em execução`)
 
     const current = await storage.get()
     const { [url]: _, ...rest } = current[kind]
@@ -126,7 +131,7 @@ export async function removeLegacyImport(
 async function writeBinaryFile(path: string, data: ArrayBuffer) {
     const { DocumentsDirPath } = FileModule.getConstants()
     if (!path.startsWith(`${DocumentsDirPath}/`))
-        throw new Error(`Path outside documents directory: ${path}`)
+        throw new Error(`Caminho fora da pasta de documentos: ${path}`)
 
     await FileModule.writeFile(
         'documents',

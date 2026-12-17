@@ -40,22 +40,25 @@ const FontWeights: Record<string, number> = {
 export function parseLegacyTheme(json: unknown): LegacyTheme {
     const theme = json as Partial<LegacyTheme> | null
     if (typeof theme !== 'object' || !theme)
-        throw new Error('Theme is not an object')
+        throw new Error('O tema não é um objeto')
     if (theme.spec !== 2)
-        throw new Error(`Unsupported theme spec: ${theme.spec}`)
-    if (typeof theme.name !== 'string') throw new Error('Theme has no name')
+        throw new Error(`Especificação de tema sem suporte: ${theme.spec}`)
+    if (typeof theme.name !== 'string') throw new Error('O tema não tem nome')
     return theme as LegacyTheme
 }
 
 export function parseLegacyFontPack(json: unknown): LegacyFontPack {
     const pack = json as Partial<LegacyFontPack> | null
     if (typeof pack !== 'object' || !pack)
-        throw new Error('Font pack is not an object')
+        throw new Error('O pacote de fontes não é um objeto')
     if (pack.spec !== 1)
-        throw new Error(`Unsupported font pack spec: ${pack.spec}`)
-    if (typeof pack.name !== 'string') throw new Error('Font pack has no name')
+        throw new Error(
+            `Especificação de pacote de fontes sem suporte: ${pack.spec}`,
+        )
+    if (typeof pack.name !== 'string')
+        throw new Error('O pacote de fontes não tem nome')
     if (typeof pack.main !== 'object' || !pack.main)
-        throw new Error('Font pack has no fonts')
+        throw new Error('O pacote de fontes não tem fontes')
     return pack as LegacyFontPack
 }
 

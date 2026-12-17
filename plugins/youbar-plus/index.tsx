@@ -46,7 +46,7 @@ export default plugin<{ jsonStorage: Settings }>({
             {
                 key: 'showSettingsButton',
                 icon: getAssetIdByName('SettingsIcon'),
-                label: 'User Settings',
+                label: 'Configurações de usuário',
                 onPress() {
                     RootNavigationRef.getRootNavigationRef()?.navigate(
                         'settings',
@@ -56,7 +56,7 @@ export default plugin<{ jsonStorage: Settings }>({
             {
                 key: 'showFavoritesButton',
                 icon: getAssetIdByName('StarIcon'),
-                label: 'Favorites',
+                label: 'Favoritos',
                 onPress() {
                     transitionToGuild('@favorites')
                 },
@@ -64,7 +64,7 @@ export default plugin<{ jsonStorage: Settings }>({
             {
                 key: 'showDMButton',
                 icon: getAssetIdByName('ChatIcon'),
-                label: 'Direct Messages',
+                label: 'Mensagens diretas',
                 onPress() {
                     transitionToGuild('@me')
                 },

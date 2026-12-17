@@ -66,7 +66,7 @@ export function useFontFamilySections(family: string) {
                     {
                         key: 'discord',
                         name: 'Discord',
-                        description: `Default Discord ${family}.`,
+                        description: `${family} padrão do Discord.`,
                         plugin: null,
                         group: '',
                         id: 'discord',

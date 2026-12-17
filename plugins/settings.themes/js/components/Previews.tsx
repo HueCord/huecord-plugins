@@ -210,15 +210,15 @@ function FontPreview({ option }: { option: OptionEntry }) {
             <Text variant="text-md/normal" style={style}>
                 {mono
                     ? 'const fox = jump(over, lazyDog) // 0O 1lI'
-                    : 'The quick brown fox jumps over the lazy dog'}
+                    : 'Um pequeno jabuti xereta viu dez cegonhas felizes'}
             </Text>
         )
 
     return (
         <Text variant="text-md/normal" style={style}>
-            The quick{' '}
-            <RNText style={{ fontFamily: families.bold }}>brown fox</RNText>{' '}
-            <RNText style={styles.italic}>jumps over</RNText> the lazy dog
+            Um pequeno{' '}
+            <RNText style={{ fontFamily: families.bold }}>jabuti xereta</RNText>{' '}
+            <RNText style={styles.italic}>viu dez</RNText> cegonhas felizes
         </Text>
     )
 }

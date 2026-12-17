@@ -94,7 +94,7 @@ export default plugin<{ jsonStorage: Settings }>({
                                 : { ...row, message }
                         } catch (e) {
                             plugin.reportError(
-                                `Failed to add usernames: ${getErrorStack(e)}`,
+                                `Não foi possível adicionar os nomes de usuário: ${getErrorStack(e)}`,
                             )
                             return row
                         }

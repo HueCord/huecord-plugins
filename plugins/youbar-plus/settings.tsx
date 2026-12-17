@@ -22,20 +22,20 @@ const SETTING_ITEMS: SettingItem[] = [
     {
         key: 'showSettingsButton',
         icon: 'SettingsIcon',
-        label: 'Settings',
-        subLabel: 'Show the Settings button in the YouBar.',
+        label: 'Configurações',
+        subLabel: 'Mostra o botão Configurações na YouBar.',
     },
     {
         key: 'showDMButton',
         icon: 'ChatIcon',
-        label: 'Direct Messages',
-        subLabel: 'Show the Direct Messages button in the YouBar.',
+        label: 'Mensagens diretas',
+        subLabel: 'Mostra o botão Mensagens diretas na YouBar.',
     },
     {
         key: 'showFavoritesButton',
         icon: 'StarIcon',
-        label: 'Favorites',
-        subLabel: 'Show the Favorites button in the YouBar.',
+        label: 'Favoritos',
+        subLabel: 'Mostra o botão Favoritos na YouBar.',
     },
 ]
 
@@ -52,7 +52,7 @@ export default function SettingsComponent({
 
     return (
         <Page>
-            <TableRowGroup title="Buttons">
+            <TableRowGroup title="Botões">
                 {SETTING_ITEMS.map(({ key, icon, label, subLabel }) => (
                     <TableSwitchRow
                         key={key}

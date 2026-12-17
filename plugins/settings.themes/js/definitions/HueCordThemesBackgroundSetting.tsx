@@ -5,7 +5,7 @@ import type { SettingsItem } from '@huecord/discord/modules/settings'
 const HueCordThemesBackgroundSetting: SettingsItem = {
     parent: null,
     type: 'route',
-    useTitle: () => 'Background',
+    useTitle: () => 'Plano de fundo',
     unsearchable: true,
     screen: {
         route: RouteNames[Setting.HueCordThemesBackground],

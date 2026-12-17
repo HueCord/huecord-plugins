@@ -10,7 +10,7 @@ const TestErrorBoundarySetting: SettingsItem = {
     IconComponent: () => (
         <TableRowAssetIcon name="ScreenXIcon" variant="danger" />
     ),
-    useTitle: () => 'Test ErrorBoundary',
+    useTitle: () => 'Testar ErrorBoundary',
     screen: {
         route: RouteNames[Setting.TestErrorBoundary],
         getComponent: () => TestErrorBoundarySettingScreen,

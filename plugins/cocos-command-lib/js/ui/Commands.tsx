@@ -29,7 +29,7 @@ export default function Commands() {
         <View>
             {getCommands().length > 0 ? (
                 <Text style={{ paddingTop: 12 }}>
-                    Commands using this library:
+                    Comandos que usam esta biblioteca:
                 </Text>
             ) : (
                 <></>

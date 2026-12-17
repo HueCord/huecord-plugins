@@ -34,7 +34,7 @@ function ReadAllButton() {
     return (
         <View style={styles.container} onLayout={onLayout}>
             <IconButton
-                accessibilityLabel="Mark all as read"
+                accessibilityLabel="Marcar tudo como lido"
                 variant="secondary"
                 size="md"
                 icon={getAssetIdByName('ChatCheckIcon')!}

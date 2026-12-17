@@ -96,15 +96,15 @@ function AssetDisplay({
     const isDisplayable = Displayable.has(asset.type)
     const metadata = [
         ['ID', id.toString()],
-        ['Type', asset.type],
+        ['Tipo', asset.type],
     ] as [string, string, unpressable?: boolean, hiddenInText?: boolean][]
 
     metadata.push(
         moduleId
-            ? ['Module ID', moduleId.toString()]
+            ? ['ID do módulo', moduleId.toString()]
             : [
-                  'Custom asset',
-                  'This is a custom asset registered by a plugin.',
+                  'Recurso personalizado',
+                  'Este é um recurso personalizado registrado por um plugin.',
                   true,
                   true,
               ],
@@ -136,7 +136,7 @@ function AssetDisplay({
             start={start}
             subLabel={metadata
                 .filter(([, , , hiddenInText]) => !hiddenInText)
-                .map(([name, value]) => `${name}: ${value ?? 'N/A'}`)
+                .map(([name, value]) => `${name}: ${value ?? 'N/D'}`)
                 .join('  •  ')}
             variant={isDisplayable ? 'default' : 'danger'}
         />
@@ -155,7 +155,7 @@ function openAssetDisplayAlert(
     AlertActionCreators.openAlert(
         'asset-display',
         <AlertModal
-            actions={<AlertActionButton text="Close" variant="secondary" />}
+            actions={<AlertActionButton text="Fechar" variant="secondary" />}
             title={
                 <View style={{ flex: 1, width: '100%' }}>
                     {isDisplayable ? (
@@ -168,7 +168,7 @@ function openAssetDisplayAlert(
             extraContent={
                 <>
                     <TableRowGroup>
-                        {[['Name', asset.name], ...metadata].map(
+                        {[['Nome', asset.name], ...metadata].map(
                             ([name, value, unpressable]) => (
                                 <TableRow
                                     key={id}
@@ -183,7 +183,7 @@ function openAssetDisplayAlert(
                                                       'HUECORD_ASSET_BROWSER_COPIED',
                                                       {
                                                           icon: CopyIcon,
-                                                          text: `Copied ${name} to clipboard`,
+                                                          text: `${name} copiado para a área de transferência`,
                                                       },
                                                   )
                                               }
@@ -197,9 +197,10 @@ function openAssetDisplayAlert(
                         color="text-feedback-critical"
                         variant="text-xs/semibold"
                     >
-                        Note: Asset IDs and module IDs are not consistent
-                        between app launches and app versions respectively and
-                        should only be used when absolutely needed.
+                        Observação: os IDs de recursos e de módulos mudam,
+                        respectivamente, entre inicializações e entre versões do
+                        app, e só devem ser usados quando for realmente
+                        necessário.
                     </Text>
                 </>
             }
@@ -214,7 +215,7 @@ function PreviewUnavailable({ type }: { type: string }) {
             style={styles.centeredText}
             variant="text-sm/medium"
         >
-            Asset type {type.toUpperCase()} is not supported for preview.
+            Não é possível pré-visualizar recursos do tipo {type.toUpperCase()}.
         </Text>
     )
 }

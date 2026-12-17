@@ -56,7 +56,9 @@ async function fetchBadges(
     })
 
     if (!response.ok)
-        throw new Error(`Badge service returned ${response.status}`)
+        throw new Error(
+            `O serviço de insígnias retornou o status ${response.status}`,
+        )
 
     const json = await response.json()
     parseBadges(json)

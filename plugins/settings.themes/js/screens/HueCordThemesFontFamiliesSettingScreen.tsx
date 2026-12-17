@@ -5,7 +5,12 @@ import { ScrollView, StyleSheet } from 'react-native'
 import ReloadButton from '../components/ReloadButton'
 import { RouteNames, Setting } from '../constants'
 import { useFontFamilies } from '../utils/fonts'
-import { FontRoleLabels, FontRoles, useFontRolePickNames } from '../utils/kinds'
+import {
+    FontRoleLabels,
+    FontRolePlurals,
+    FontRoles,
+    useFontRolePickNames,
+} from '../utils/kinds'
 import type { FontRole } from '@huecord/themes-api/types'
 import type { FontFamilyRouteParams, KindRouteParams } from '../types'
 
@@ -33,7 +38,7 @@ export default function HueCordThemesFontFamiliesSettingScreen({
     const rolePicks = useFontRolePickNames()
 
     useLayoutEffect(() => {
-        navigation.setOptions({ title: 'Individual fonts' })
+        navigation.setOptions({ title: 'Fontes individuais' })
     }, [navigation])
 
     return (
@@ -41,9 +46,10 @@ export default function HueCordThemesFontFamiliesSettingScreen({
             <Page>
                 <ReloadButton />
                 <Text variant="text-sm/medium" color="text-muted">
-                    Pick sans serif and monospace fonts apart, or each font
-                    Discord uses from any font pack. Only fonts some pack
-                    provides are listed. Fonts apply after a reload.
+                    Escolha separadamente as fontes sem serifa e monoespaçadas,
+                    ou cada fonte que o Discord usa, de qualquer pacote de
+                    fontes. Só aparecem as fontes que algum pacote oferece. As
+                    fontes são aplicadas depois de recarregar.
                 </Text>
                 {Sections.map(role => {
                     const entries = families.get(role) ?? []
@@ -52,18 +58,18 @@ export default function HueCordThemesFontFamiliesSettingScreen({
                     return (
                         <TableRowGroup
                             key={role ?? 'other'}
-                            title={role ? FontRoleLabels[role] : 'Other'}
+                            title={role ? FontRoleLabels[role] : 'Outras'}
                         >
                             {role && !entries.length && (
                                 <TableRow
-                                    label={`No ${FontRoleLabels[role].toLowerCase()} fonts installed`}
-                                    subLabel={`Install a font pack with ${FontRoleLabels[role].toLowerCase()} fonts to pick them here. Discord's are used until then.`}
+                                    label={`Não há fontes ${FontRolePlurals[role]} instaladas`}
+                                    subLabel={`Instale um pacote com fontes ${FontRolePlurals[role]} para escolhê-las aqui. Até lá, as do Discord são usadas.`}
                                     disabled
                                 />
                             )}
                             {role && entries.length > 0 && (
                                 <TableRow
-                                    label={`All ${FontRoleLabels[role].toLowerCase()} fonts`}
+                                    label={`Todas as fontes ${FontRolePlurals[role]}`}
                                     subLabel={rolePicks[role]}
                                     arrow
                                     onPress={() =>

@@ -58,7 +58,7 @@ export default plugin({
                                                 )
                                             if (!input) {
                                                 plugin.reportError(
-                                                    'Could not find the chatbox. GIF was not sent.',
+                                                    'Não foi possível encontrar a caixa de mensagem. O GIF não foi enviado.',
                                                 )
                                                 return
                                             }

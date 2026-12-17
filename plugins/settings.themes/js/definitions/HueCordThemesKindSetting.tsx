@@ -5,7 +5,7 @@ import type { SettingsItem } from '@huecord/discord/modules/settings'
 const HueCordThemesKindSetting: SettingsItem = {
     parent: null,
     type: 'route',
-    useTitle: () => 'Theme Items',
+    useTitle: () => 'Itens de tema',
     unsearchable: true,
     screen: {
         route: RouteNames[Setting.HueCordThemesKind],

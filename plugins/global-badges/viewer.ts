@@ -180,7 +180,7 @@ export function setupBadgeViewer(
                 if (!descriptor || descriptor.configurable === false) {
                     plugin.reportError(
                         new Error(
-                            'Discord badge limit cannot be updated on this version',
+                            'Não é possível mudar o limite de insígnias do Discord nesta versão',
                         ),
                     )
                     return

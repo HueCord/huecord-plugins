@@ -29,24 +29,24 @@ export default function SettingsComponent({
             <Page>
                 <TableRowGroup>
                     <TableRow
-                        label="Get a BadgeVault badge"
+                        label="Obter uma insígnia do BadgeVault"
                         onPress={() =>
                             Linking.openURL('https://discord.gg/eTvYv95PCG')
                         }
                     />
                     <TableSwitchRow
-                        label="Show all badges on profiles"
-                        subLabel="Display every badge instead of the first six."
+                        label="Mostrar todas as insígnias nos perfis"
+                        subLabel="Exibe todas as insígnias em vez de só as seis primeiras."
                         value={settings.showAll ?? false}
                         onValueChange={showAll => storage.set({ showAll })}
                     />
                     <TableSwitchRow
-                        label="Show custom badges first"
+                        label="Mostrar insígnias personalizadas primeiro"
                         value={settings.left ?? false}
                         onValueChange={left => storage.set({ left })}
                     />
                     <TableSwitchRow
-                        label="Update badges on metered connections"
+                        label="Atualizar insígnias em conexões limitadas"
                         value={settings.updateOnMetered ?? false}
                         onValueChange={updateOnMetered =>
                             storage.set({ updateOnMetered })
@@ -54,23 +54,26 @@ export default function SettingsComponent({
                     />
                 </TableRowGroup>
                 <TableRadioGroup
-                    title="Client names"
+                    title="Nomes dos clientes"
                     defaultValue={settings.showModStyle ?? 'none'}
                     onChange={(showModStyle: ModStyle) =>
                         storage.set({ showModStyle })
                     }
                 >
-                    <TableRadioRow value="none" label="Hide client names" />
+                    <TableRadioRow
+                        value="none"
+                        label="Ocultar nomes dos clientes"
+                    />
                     <TableRadioRow
                         value="prefix"
-                        label="Show before badge name"
+                        label="Mostrar antes do nome da insígnia"
                     />
                     <TableRadioRow
                         value="suffix"
-                        label="Show after badge name"
+                        label="Mostrar depois do nome da insígnia"
                     />
                 </TableRadioGroup>
-                <TableRowGroup title="Badge providers">
+                <TableRowGroup title="Provedores de insígnias">
                     {Object.entries(Providers).map(([provider, label]) => (
                         <TableSwitchRow
                             key={provider}

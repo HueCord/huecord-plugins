@@ -133,7 +133,7 @@ internal fun showCodeViewer(activity: Activity, block: CodeBlock, codeFont: ((Co
 
         addView(
             TextView(activity).apply {
-                text = block.lang.trim().ifEmpty { "Code" }
+                text = block.lang.trim().ifEmpty { "Código" }
                 typeface = Typeface.MONOSPACE
                 textSize = 12f
                 setTextColor(muted)
@@ -143,7 +143,7 @@ internal fun showCodeViewer(activity: Activity, block: CodeBlock, codeFont: ((Co
 
         addView(
             TextView(activity).apply {
-                text = "Copy"
+                text = "Copiar"
                 textSize = 14f
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(fg)
@@ -192,9 +192,9 @@ internal fun showCodeViewer(activity: Activity, block: CodeBlock, codeFont: ((Co
 
 private fun copy(context: Context, content: String) {
     val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
-    clipboard.setPrimaryClip(ClipData.newPlainText("Code", content))
+    clipboard.setPrimaryClip(ClipData.newPlainText("Código", content))
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Copiado para a área de transferência", Toast.LENGTH_SHORT).show()
     }
 }
 

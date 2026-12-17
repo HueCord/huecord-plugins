@@ -12,16 +12,16 @@ const GridQualityRows: Record<
     { label: string; subLabel: string }
 > = {
     gif: {
-        label: 'High',
-        subLabel: 'Full-size GIFs. Uses the most data.',
+        label: 'Alta',
+        subLabel: 'GIFs em tamanho original. Usa mais dados.',
     },
     tinygif: {
-        label: 'Medium',
-        subLabel: 'Smaller GIFs. Recommended.',
+        label: 'Média',
+        subLabel: 'GIFs menores. Recomendado.',
     },
     nanogif: {
-        label: 'Low',
-        subLabel: 'Smallest GIFs. Uses the least data.',
+        label: 'Baixa',
+        subLabel: 'GIFs bem pequenos. Usa menos dados.',
     },
 }
 
@@ -37,7 +37,7 @@ export default function SettingsComponent({
     return (
         <Page>
             <TableRadioGroup
-                title="GIF Quality"
+                title="Qualidade dos GIFs"
                 defaultValue={gridQuality ?? DefaultGridQuality}
                 onChange={(gridQuality: GridQuality) =>
                     storage.set({ gridQuality })

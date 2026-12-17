@@ -179,7 +179,9 @@ async function tenorFetch<T>(
     const response = await fetch(`${TenorApiUrl}/${path}?${query}`, { signal })
 
     if (!response.ok)
-        throw new Error(`Tenor responded with ${response.status} for /${path}`)
+        throw new Error(
+            `O Tenor respondeu com ${response.status} para /${path}`,
+        )
 
     return (await response.json()) as T
 }

@@ -20,7 +20,7 @@ export default function SettingsComponent({
             <ScrollView>
                 <Stack spacing={24}>
                     <TableRadioGroup<ShapePreset>
-                        title="UI style"
+                        title="Estilo da interface"
                         defaultValue={preset}
                         onChange={preset => {
                             storage
@@ -29,13 +29,13 @@ export default function SettingsComponent({
                         }}
                     >
                         <TableRadioRow
-                            label="Circle"
-                            subLabel="Fully rounded and circular"
+                            label="Círculo"
+                            subLabel="Totalmente arredondado e circular"
                             value="circle"
                         />
                         <TableRadioRow
-                            label="Square"
-                            subLabel="Sharper and squared off"
+                            label="Quadrado"
+                            subLabel="Cantos mais retos e quadrados"
                             value="square"
                         />
                     </TableRadioGroup>

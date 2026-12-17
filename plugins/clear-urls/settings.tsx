@@ -20,12 +20,12 @@ export default function SettingsComponent({
         <Page>
             <TableRowGroup>
                 <TableSwitchRow
-                    label="Enabled"
+                    label="Ativado"
                     value={enabled}
                     onValueChange={enabled => storage.set({ enabled })}
                 />
                 <TableSwitchRow
-                    label="Clean copied links"
+                    label="Limpar links copiados"
                     value={cleanOnCopy}
                     onValueChange={cleanOnCopy => storage.set({ cleanOnCopy })}
                 />

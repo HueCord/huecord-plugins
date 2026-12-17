@@ -27,12 +27,12 @@ export default plugin<{ jsonStorage: Settings }>({
             },
             patchMessageActionSheet(e =>
                 plugin.reportError(
-                    `Failed to add message actions: ${getErrorStack(e)}`,
+                    `Não foi possível adicionar as ações de mensagem: ${getErrorStack(e)}`,
                 ),
             ),
             patchChannelActionSheet(e =>
                 plugin.reportError(
-                    `Failed to add channel actions: ${getErrorStack(e)}`,
+                    `Não foi possível adicionar as ações de canal: ${getErrorStack(e)}`,
                 ),
             ),
             getModules(
@@ -54,7 +54,7 @@ export default plugin<{ jsonStorage: Settings }>({
                                     )
                                 } catch (e) {
                                     plugin.reportError(
-                                        `Failed to style logged message: ${getErrorStack(e)}`,
+                                        `Não foi possível estilizar a mensagem registrada: ${getErrorStack(e)}`,
                                     )
                                 }
 

@@ -40,7 +40,7 @@ interface Message {
 
 async function cacheUser(userId: string) {
     http ??= lookupModule(withProps('HTTP', 'post'))[0] as Http | undefined
-    if (!http) throw new Error('HTTP module not found')
+    if (!http) throw new Error('Módulo HTTP não encontrado')
 
     const { body } = await http.HTTP.get({ url: `/users/${userId}` })
     Dispatcher.dispatch({ type: 'USER_UPDATE', user: body })
@@ -164,7 +164,9 @@ export default plugin({
                                     ),
                                 )[0]
                                 if (!intl)
-                                    throw new Error('Intl module not found')
+                                    throw new Error(
+                                        'Módulo Intl não encontrado',
+                                    )
 
                                 if (isNoAccessAlert(props, intl)) {
                                     const userId = readUserId(
@@ -182,8 +184,8 @@ export default plugin({
                                     plugin.reportError(
                                         new Error(
                                             userId
-                                                ? 'Profile sheet not found'
-                                                : 'Could not read the user ID from the alert',
+                                                ? 'Painel de perfil não encontrado'
+                                                : 'Não foi possível ler o ID do usuário no alerta',
                                         ),
                                     )
                                 }

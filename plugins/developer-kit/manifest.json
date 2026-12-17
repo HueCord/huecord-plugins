@@ -1,14 +1,14 @@
 {
   "format": 1,
   "id": "huecord.developer-kit",
-  "name": "Developer Kit",
-  "description": "Tools assisting HueCord developers.",
+  "name": "Kit de desenvolvedor",
+  "description": "Ferramentas para ajudar quem desenvolve o HueCord.",
   "author": "HueCord",
   "contributors": [
     "Palm <629368283354628116> (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
   ],
   "icon": "WrenchIcon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

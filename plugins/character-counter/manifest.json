@@ -1,14 +1,14 @@
 {
   "format": 1,
   "id": "thororen.character-counter",
-  "name": "Character Counter",
-  "description": "Adds a character counter to the chat input.",
+  "name": "Contador de caracteres",
+  "description": "Adiciona um contador de caracteres à caixa de mensagem.",
   "author": "thororen <848339671629299742> (https://www.thororen.com \"Website\") (https://github.com/thororen1234 \"GitHub\")",
   "contributors": [
     "creations <209830981060788225> (https://creations.works \"Website\") (https://github.com/creationsss \"GitHub\")"
   ],
   "icon": "LettersIcon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

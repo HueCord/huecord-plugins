@@ -64,7 +64,7 @@ export default function HueCordDeveloperSettingScreen() {
                                     ],
                                 },
                                 {
-                                    label: 'Tools',
+                                    label: 'Ferramentas',
                                     settings: [
                                         Setting.EvalJS,
                                         Setting.AssetBrowser,
@@ -108,7 +108,7 @@ export function DTConnectionSetting() {
                                 'HUECORD_DEVTOOLS_ADDRESS_SAVED',
                                 {
                                     icon: CircleCheckIcon,
-                                    text: 'Address saved',
+                                    text: 'Endereço salvo',
                                 },
                             ),
                         )
@@ -122,7 +122,7 @@ export function DTConnectionSetting() {
                 defaultValue={settings?.devTools.alias ?? DTContext.alias}
                 editable={!open}
                 isDisabled={open}
-                label="DevTools Alias"
+                label="Apelido do DevTools"
                 onBlur={() =>
                     api.jsonStorage
                         .set({
@@ -135,7 +135,7 @@ export function DTConnectionSetting() {
                                 'HUECORD_DEVTOOLS_ALIAS_SAVED',
                                 {
                                     icon: CircleCheckIcon,
-                                    text: 'Alias saved',
+                                    text: 'Apelido salvo',
                                 },
                             ),
                         )
@@ -172,7 +172,7 @@ export function RDTAddrSetting() {
                             'HUECORD_REACT_DEVTOOLS_ADDRESS_SAVED',
                             {
                                 icon: CircleCheckIcon,
-                                text: 'Address saved',
+                                text: 'Endereço salvo',
                             },
                         ),
                     )

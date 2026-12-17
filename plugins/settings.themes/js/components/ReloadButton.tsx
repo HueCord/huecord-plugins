@@ -10,7 +10,7 @@ export default function ReloadButton() {
     return (
         <Button
             onPress={reloadApp}
-            text="Reload to apply changes"
+            text="Recarregar para aplicar as alterações"
             variant="primary"
         />
     )

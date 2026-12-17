@@ -95,7 +95,7 @@ internal class TimeoutLine(
 
         setShown(true)
         discordIcon.visibility = GONE
-        text.text = "${formatDuration(remaining)} timeout remaining"
+        text.text = "${formatDuration(remaining)} restantes de castigo"
         if (isAttachedToWindow) postDelayed(tick, remaining % 1000 + 1)
     }
 

@@ -5,7 +5,7 @@ import type { SettingsItem } from '@huecord/discord/modules/settings'
 const HueCordThemesFontFamiliesSetting: SettingsItem = {
     parent: null,
     type: 'route',
-    useTitle: () => 'Font Families',
+    useTitle: () => 'Famílias de fontes',
     unsearchable: true,
     screen: {
         route: RouteNames[Setting.HueCordThemesFontFamilies],

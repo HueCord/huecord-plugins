@@ -7,7 +7,7 @@ const HueCordThemesBrowseSetting: SettingsItem = {
     parent: null,
     type: 'route',
     IconComponent: () => <TableRowAssetIcon name="PlusMediumIcon" />,
-    useTitle: () => 'Browse Themes',
+    useTitle: () => 'Explorar temas',
     screen: {
         route: RouteNames[Setting.HueCordThemesBrowse],
         getComponent: () => HueCordThemesBrowseSettingScreen.default,

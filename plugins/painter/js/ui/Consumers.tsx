@@ -25,7 +25,7 @@ export default function Consumers() {
         <View>
             {getConsumers().length > 0 ? (
                 <Text style={{ paddingTop: 12 }}>
-                    Plugins using this library:
+                    Plugins que usam esta biblioteca:
                 </Text>
             ) : null}
             <FlatList

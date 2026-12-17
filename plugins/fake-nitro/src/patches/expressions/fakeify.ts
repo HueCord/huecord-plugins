@@ -59,7 +59,9 @@ function patchEmojiPicker({
                 )
 
             if (!EmojiConstants) {
-                plugin.reportError('Failed to find EmojiConstants module')
+                plugin.reportError(
+                    'Não foi possível encontrar o módulo EmojiConstants',
+                )
                 plugin.disable()
                 return
             }
@@ -261,7 +263,7 @@ function patchSendAndEditMessages({
                         !canEmbedLinks &&
                         !(await promptNoPermissionsContinueAnyway())
                     ) {
-                        throw new Error('Fake Nitro: Canceled by user')
+                        throw new Error('Nitro falso: cancelado pelo usuário')
                     }
                 }
 
@@ -350,7 +352,7 @@ function patchSendAndEditMessages({
                                     !(await promptNoPermissionsContinueAnyway())
                                 ) {
                                     throw new Error(
-                                        'Fake Nitro: Canceled by user',
+                                        'Nitro falso: cancelado pelo usuário',
                                     )
                                 }
 
@@ -392,7 +394,7 @@ function stickerFormatTypeToExtension(formatType: number) {
             return 'png'
         case 3:
             showUnsupportedStickerAlert()
-            throw new Error('Fake Nitro: Lottie stickers are not supported')
+            throw new Error('Nitro falso: figurinhas Lottie não são suportadas')
         case 4:
             return 'gif'
     }

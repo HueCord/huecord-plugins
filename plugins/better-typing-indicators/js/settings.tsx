@@ -50,14 +50,14 @@ function AvatarSourceSetting({ storage }: { storage: Storage }) {
 
     return (
         <TableRadioGroup<DataSource | false>
-            title="Avatars"
+            title="Avatares"
             defaultValue={avatar}
             onChange={avatar => storage.set({ avatar })}
         >
-            <TableRadioRow label="Don't show avatars" value={false} />
-            <TableRadioRow label="Show avatars" value={DataSource.Global} />
+            <TableRadioRow label="Não mostrar avatares" value={false} />
+            <TableRadioRow label="Mostrar avatares" value={DataSource.Global} />
             <TableRadioRow
-                label="Prefer server avatars"
+                label="Preferir avatares do servidor"
                 value={DataSource.Guild}
             />
         </TableRadioGroup>
@@ -69,20 +69,20 @@ function NameSourceSetting({ storage }: { storage: Storage }) {
 
     return (
         <TableRadioGroup<DataSource | false>
-            title="Names"
+            title="Nomes"
             defaultValue={name}
             onChange={name => storage.set({ name })}
         >
-            <TableRadioRow label="Don't show names" value={false} />
+            <TableRadioRow label="Não mostrar nomes" value={false} />
             <TableRadioRow
-                label="Prefer usernames"
+                label="Preferir nomes de usuário"
                 value={DataSource.Username}
             />
             <TableRadioRow
-                label="Prefer display names"
+                label="Preferir nomes exibidos"
                 value={DataSource.Global}
             />
-            <TableRadioRow label="Prefer nicknames" value={DataSource.Guild} />
+            <TableRadioRow label="Preferir apelidos" value={DataSource.Guild} />
         </TableRadioGroup>
     )
 }
@@ -100,14 +100,14 @@ function ChannelListAppearanceSettings({ storage }: { storage: Storage }) {
 
     return (
         <TableRowGroup
-            title="Channel List"
-            description="Show typing indicators in the channel list."
+            title="Lista de canais"
+            description="Mostra indicadores de digitação na lista de canais."
             hasIcons
         >
             <TableSwitchRow
                 icon={<TableRowAssetIcon name="MoreHorizontalIcon" />}
-                label="Show ellipsis"
-                subLabel="Display the three dots typing indicator."
+                label="Mostrar reticências"
+                subLabel="Mostra o indicador de digitação de três pontos."
                 value={has(ChannelListAppearance.Ellipsis)}
                 onValueChange={enabled =>
                     toggle(ChannelListAppearance.Ellipsis, enabled)
@@ -115,8 +115,8 @@ function ChannelListAppearanceSettings({ storage }: { storage: Storage }) {
             />
             <TableSwitchRow
                 icon={<TableRowAssetIcon name="UserCircleIcon" />}
-                label="Show avatars"
-                subLabel="Display the avatars of the users typing."
+                label="Mostrar avatares"
+                subLabel="Mostra os avatares de quem está digitando."
                 value={has(ChannelListAppearance.Avatars)}
                 onValueChange={enabled =>
                     toggle(ChannelListAppearance.Avatars, enabled)
@@ -125,7 +125,7 @@ function ChannelListAppearanceSettings({ storage }: { storage: Storage }) {
             {has(ChannelListAppearance.Avatars) && (
                 <TableRow
                     icon={<TableRowAssetIcon name="GroupIcon" />}
-                    label="Maximum avatars"
+                    label="Máximo de avatares"
                     trailing={
                         <Text variant="text-sm/medium" color="text-muted">
                             {maxAvatars}
@@ -148,8 +148,8 @@ function ChannelListAppearanceSettings({ storage }: { storage: Storage }) {
             )}
             <TableSwitchRow
                 icon={<TableRowAssetIcon name="BellSlashIcon" />}
-                label="Include muted channels"
-                subLabel="Show typing indicators for muted channels."
+                label="Incluir canais silenciados"
+                subLabel="Mostra indicadores de digitação em canais silenciados."
                 value={has(ChannelListAppearance.IncludeMuted)}
                 onValueChange={enabled =>
                     toggle(ChannelListAppearance.IncludeMuted, enabled)

@@ -33,18 +33,18 @@ export default function SettingsComponent({
                             icon={
                                 <TableRowAssetIcon name="HandRequestSpeakIcon" />
                             }
-                            label="Interactive previews"
-                            subLabel="Tap, hold, and react to linked messages like any other message."
+                            label="Prévias interativas"
+                            subLabel="Toque, segure e reaja às mensagens vinculadas como em qualquer outra mensagem."
                             value={interactive}
                             onValueChange={interactive =>
                                 storage.set({ interactive })
                             }
                         />
                     </TableRowGroup>
-                    <TableRowGroup title="Previews">
+                    <TableRowGroup title="Prévias">
                         <TableRow
                             icon={<TableRowAssetIcon name="ChatIcon" />}
-                            label="Previews per message"
+                            label="Prévias por mensagem"
                             trailing={
                                 <Text
                                     variant="text-sm/medium"
@@ -59,8 +59,8 @@ export default function SettingsComponent({
                                         variant="text-xs/medium"
                                         color="text-muted"
                                     >
-                                        Only the first links in a message get a
-                                        preview.
+                                        Só os primeiros links de uma mensagem
+                                        ganham prévia.
                                     </Text>
                                     <Slider
                                         step={1}
@@ -76,7 +76,7 @@ export default function SettingsComponent({
                         />
                         <TableRow
                             icon={<TableRowAssetIcon name="ArrowsUpDownIcon" />}
-                            label="Maximum height"
+                            label="Altura máxima"
                             trailing={
                                 <Text
                                     variant="text-sm/medium"
@@ -91,7 +91,8 @@ export default function SettingsComponent({
                                         variant="text-xs/medium"
                                         color="text-muted"
                                     >
-                                        Taller messages fade out at the bottom.
+                                        Mensagens mais altas desaparecem
+                                        gradualmente na parte de baixo.
                                     </Text>
                                     <Slider
                                         step={MaxHeightRange.step}

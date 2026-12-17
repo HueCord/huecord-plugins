@@ -230,7 +230,9 @@ export async function uploadAttachments(
     const uploadMod = resolveUploadAttachmentsModule()
     const payloadMod = resolveAttachmentPayloadModule()
     if (!uploadMod || !payloadMod)
-        throw new Error('Could not access Discord attachment uploader.')
+        throw new Error(
+            'Não foi possível acessar o envio de anexos do Discord.',
+        )
     const { attachments, uploader } = await uploadMod.uploadMessageAttachments({
         channelId,
         nonce: uploadKey,

@@ -24,28 +24,28 @@ export default function SettingsComponent({
                 <TableRowGroup>
                     <TableSwitchRow
                         icon={<TableRowAssetIcon name="KeyboardIcon" />}
-                        label="Silent typing"
-                        subLabel="Hide your typing indicator from others."
+                        label="Digitação silenciosa"
+                        subLabel="Oculta dos outros o seu indicador de digitação."
                         value={enabled}
                         onValueChange={enabled => storage.set({ enabled })}
                     />
                 </TableRowGroup>
                 <TableRadioGroup
-                    title="Toggle Button"
+                    title="Botão de alternar"
                     defaultValue={button}
                     onChange={(button: Settings['button']) =>
                         storage.set({ button })
                     }
                 >
-                    <TableRadioRow label="Hidden" value="none" />
+                    <TableRadioRow label="Oculto" value="none" />
                     <TableRadioRow
-                        label="Left"
-                        subLabel="Next to the attachments button."
+                        label="Esquerda"
+                        subLabel="Ao lado do botão de anexos."
                         value="left"
                     />
                     <TableRadioRow
-                        label="Right"
-                        subLabel="Next to the emoji button."
+                        label="Direita"
+                        subLabel="Ao lado do botão de emojis."
                         value="right"
                     />
                 </TableRadioGroup>

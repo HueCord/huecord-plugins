@@ -39,8 +39,8 @@ function EmojisSettings({ api }: FakeNitroSettingsComponentProps) {
         <TableRowGroup title="Emojis" hasIcons>
             <TableSwitchRow
                 icon={<TableRowAssetIcon name="LinkIcon" />}
-                label="Send custom emojis"
-                subLabel="Transform unavailable emojis into links when sending messages."
+                label="Enviar emojis personalizados"
+                subLabel="Transforma emojis indisponíveis em links ao enviar mensagens."
                 value={settings.emojis.size > 0}
                 onValueChange={enabled =>
                     api.jsonStorage.set({
@@ -52,8 +52,8 @@ function EmojisSettings({ api }: FakeNitroSettingsComponentProps) {
             />
             <TableSwitchRow
                 icon={<TableRowAssetIcon name="ReactionIcon" />}
-                label="Transform emoji links"
-                subLabel="Display emoji links as actual emojis in chat."
+                label="Transformar links de emojis"
+                subLabel="Mostra links de emojis como emojis de verdade no chat."
                 value={settings.emojis.transform}
                 onValueChange={transform =>
                     api.jsonStorage.set({
@@ -65,7 +65,7 @@ function EmojisSettings({ api }: FakeNitroSettingsComponentProps) {
             />
             {settings.emojis.size > 0 && (
                 <TableRow
-                    label="Emoji size"
+                    label="Tamanho dos emojis"
                     trailing={
                         <TableRow.TrailingText
                             text={`${settings.emojis.size}px`}
@@ -114,11 +114,11 @@ function StickersSettings({ api }: FakeNitroSettingsComponentProps) {
     const settings = api.jsonStorage.use(x => x.expressions)!.expressions
 
     return (
-        <TableRowGroup title="Stickers" hasIcons>
+        <TableRowGroup title="Figurinhas" hasIcons>
             <TableSwitchRow
                 icon={<TableRowAssetIcon name="LinkIcon" />}
-                label="Send custom stickers"
-                subLabel="Transform unavailable stickers into links when sending messages."
+                label="Enviar figurinhas personalizadas"
+                subLabel="Transforma figurinhas indisponíveis em links ao enviar mensagens."
                 value={settings.stickers.size > 0}
                 onValueChange={enabled =>
                     api.jsonStorage.set({
@@ -130,8 +130,8 @@ function StickersSettings({ api }: FakeNitroSettingsComponentProps) {
             />
             <TableSwitchRow
                 icon={<TableRowAssetIcon name="StickerIcon" />}
-                label="Transform sticker links"
-                subLabel="Display sticker links as actual stickers in chat."
+                label="Transformar links de figurinhas"
+                subLabel="Mostra links de figurinhas como figurinhas de verdade no chat."
                 value={settings.stickers.transform}
                 onValueChange={transform =>
                     api.jsonStorage.set({
@@ -143,7 +143,7 @@ function StickersSettings({ api }: FakeNitroSettingsComponentProps) {
             />
             {settings.stickers.size > 0 && (
                 <TableRow
-                    label="Sticker size"
+                    label="Tamanho das figurinhas"
                     trailing={
                         <TableRow.TrailingText
                             text={`${settings.stickers.size}px`}
@@ -194,11 +194,11 @@ function ExpressionsSettings({ api }: FakeNitroSettingsComponentProps) {
 
     return (
         <Stack spacing={8}>
-            <TableRowGroup title="Expressions">
+            <TableRowGroup title="Expressões">
                 <TableSwitchRow
                     icon={<TableRowAssetIcon name="ForumWarningIcon" />}
-                    label="Check embed permissions"
-                    subLabel="Check if you have permission to send embeds before transforming expressions."
+                    label="Verificar permissão de inserir links"
+                    subLabel="Verifica se você tem permissão para enviar links incorporados antes de transformar as expressões."
                     value={settings.checkPermission}
                     onValueChange={checkPermission =>
                         api.jsonStorage.set({
@@ -216,18 +216,18 @@ function ExpressionsSettings({ api }: FakeNitroSettingsComponentProps) {
                 }}
             >
                 <TableRadioRow
-                    label="No hyperlink"
-                    subLabel="Use normal URLs."
+                    label="Sem hiperlink"
+                    subLabel="Usa URLs normais."
                     value={false}
                 />
                 <TableRadioRow
-                    label="Hyperlink with name"
-                    subLabel="Hyperlink expressions with their names."
+                    label="Hiperlink com nome"
+                    subLabel="Cria hiperlinks das expressões com os nomes delas."
                     value="name"
                 />
                 <TableRadioRow
-                    label="Invisible hyperlink"
-                    subLabel="Hyperlink expressions with invisible characters."
+                    label="Hiperlink invisível"
+                    subLabel="Cria hiperlinks das expressões com caracteres invisíveis."
                     value="invisible"
                 />
             </TableRadioGroup>
@@ -239,11 +239,11 @@ function StreamSettings({ api }: FakeNitroSettingsComponentProps) {
     const stream = api.jsonStorage.use(x => 'stream' in x)!.stream
 
     return (
-        <TableRowGroup title="Streaming">
+        <TableRowGroup title="Transmissão">
             <TableSwitchRow
                 icon={<TableRowAssetIcon name="ScreenStreamIcon" />}
-                label="Higher quality streaming"
-                subLabel="Stream higher quality video in voice calls."
+                label="Transmissão em alta qualidade"
+                subLabel="Transmite vídeo em qualidade mais alta nas chamadas de voz."
                 value={stream}
                 onValueChange={stream =>
                     api.jsonStorage.set({

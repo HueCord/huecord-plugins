@@ -23,8 +23,8 @@ export default function SettingsComponent({
                 <TableRowGroup>
                     <TableSwitchRow
                         icon={<TableRowAssetIcon name="PaintPaletteIcon" />}
-                        label="Color effects"
-                        subLabel="Turn the counter yellow and red as you get closer to the limit."
+                        label="Efeitos de cor"
+                        subLabel="Deixa o contador amarelo e vermelho conforme você se aproxima do limite."
                         value={colorEffects}
                         onValueChange={colorEffects =>
                             storage.set({ colorEffects })

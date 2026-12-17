@@ -7,7 +7,7 @@ const DTDisconnectSetting: SettingsItem = {
     parent: Setting.HueCordDeveloper,
     IconComponent: () => <TableRowAssetIcon name="DenyIcon" variant="danger" />,
     variant: 'danger',
-    useTitle: () => 'Disconnect from DevTools',
+    useTitle: () => 'Desconectar do DevTools',
     usePredicate: useIsConnected,
     onPress: disconnect,
     type: 'pressable',

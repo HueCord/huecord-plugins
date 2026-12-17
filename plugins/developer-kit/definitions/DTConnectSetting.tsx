@@ -7,8 +7,8 @@ import type { SettingsItem } from '@huecord/discord/modules/settings'
 const DTConnectSetting: SettingsItem = {
     parent: Setting.HueCordDeveloper,
     IconComponent: () => <TableRowAssetIcon name="LinkIcon" />,
-    useTitle: () => 'Connect to DevTools',
-    useDescription: () => `Version: ${DevToolsClient.version}`,
+    useTitle: () => 'Conectar ao DevTools',
+    useDescription: () => `Versão: ${DevToolsClient.version}`,
     usePredicate: () => !useIsConnected(),
     onPress: connect,
     type: 'pressable',

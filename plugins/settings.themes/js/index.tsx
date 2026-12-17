@@ -40,9 +40,9 @@ export default plugin<{ jsonStorage: Settings }>({
                 icon: lookupGeneratedIconComponent('LightbulbIcon'),
                 text: (
                     <Design.Text variant="text-md/normal" color="text-strong">
-                        You can now access:{' \n'}
+                        Agora você pode acessar:{' \n'}
                         <Design.Text variant="text-md/bold">
-                            Settings &gt; HueCord &gt; Themes
+                            Configurações &gt; HueCord &gt; Temas
                         </Design.Text>
                     </Design.Text>
                 ),
@@ -56,7 +56,7 @@ export default plugin<{ jsonStorage: Settings }>({
 
         return (
             <Design.Text>
-                This page isn't supposed to exist. :clueless:
+                Esta página não deveria existir. :clueless:
             </Design.Text>
         )
     },

@@ -120,7 +120,7 @@ export default function realifyExpressions({
         const known = StickersStore.getStickerById(id)
         const sticker = {
             id,
-            name: known?.name ?? name ?? 'Sticker',
+            name: known?.name ?? name ?? 'Figurinha',
             format_type: known?.format_type ?? (extension === 'gif' ? 4 : 2),
         }
 
@@ -272,7 +272,7 @@ export default function realifyExpressions({
                             }
                     } catch (e) {
                         plugin.reportError(
-                            `Failed to realify message: ${getErrorStack(e)}`,
+                            `Não foi possível converter a mensagem: ${getErrorStack(e)}`,
                         )
                     }
 

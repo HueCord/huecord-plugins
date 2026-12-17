@@ -55,7 +55,7 @@ function requireStores() {
 
     if (!guilds || !channels || !readState) {
         throw new Error(
-            "Discord's channel stores are not available in this version.",
+            'Os dados de canais do Discord não estão disponíveis nesta versão.',
         )
     }
 
@@ -103,7 +103,7 @@ export function markAllAsRead() {
         const targets = collectUnreadTargets()
 
         if (!targets.length) {
-            notify('READ_ALL_NOTHING', 'You have no unread channels')
+            notify('READ_ALL_NOTHING', 'Você não tem canais não lidos')
             return
         }
 
@@ -113,8 +113,12 @@ export function markAllAsRead() {
             channels: targets,
         })
 
-        const noun = targets.length === 1 ? 'channel' : 'channels'
-        notify('READ_ALL_DONE', `Marked ${targets.length} ${noun} as read`)
+        notify(
+            'READ_ALL_DONE',
+            targets.length === 1
+                ? '1 canal marcado como lido'
+                : `${targets.length} canais marcados como lidos`,
+        )
     } catch (error) {
         notify(
             'READ_ALL_ERROR',

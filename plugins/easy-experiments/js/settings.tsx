@@ -31,11 +31,11 @@ export default function Settings({
     return (
         <Page>
             <Stack spacing={24}>
-                <TableRowGroup title="Account Switcher">
+                <TableRowGroup title="Troca de contas">
                     <TableSwitchRow
                         icon={<TableRowAssetIcon name="UserPlusIcon" />}
-                        label="Account Switcher"
-                        subLabel="Open the account switcher in the you-bar"
+                        label="Troca de contas"
+                        subLabel="Abre a troca de contas na aba Você"
                         value={accountSwitcher}
                         onValueChange={(enabled: boolean) =>
                             storage.set({ accountSwitcher: enabled })
@@ -43,8 +43,8 @@ export default function Settings({
                     />
                     <TableSwitchRow
                         icon={<TableRowAssetIcon name="BellIcon" />}
-                        label="Account Switcher Notifications"
-                        subLabel="Notifications from other plugins"
+                        label="Notificações da troca de contas"
+                        subLabel="Notificações das outras contas"
                         value={accountSwitcherNotifs}
                         onValueChange={(enabled: boolean) =>
                             storage.set({ accountSwitcherNotifs: enabled })
@@ -53,11 +53,11 @@ export default function Settings({
                 </TableRowGroup>
 
                 {Platform.OS === 'android' ? (
-                    <TableRowGroup title="Animated Keyboard">
+                    <TableRowGroup title="Teclado animado">
                         <TableSwitchRow
                             icon={<TableRowAssetIcon name="KeyboardIcon" />}
-                            label="Keyboard Animations"
-                            subLabel="Enables the sliding up/down animation when opening the keyboard, like on iOS (Requires restart to take effect)"
+                            label="Animações do teclado"
+                            subLabel="Ativa a animação de deslizar para cima e para baixo ao abrir o teclado, como no iOS (é preciso reiniciar para ter efeito)"
                             value={animatedKeyboard}
                             onValueChange={(enabled: boolean) =>
                                 storage.set({ animatedKeyboard: enabled })
@@ -68,12 +68,12 @@ export default function Settings({
                     <></>
                 )}
 
-                <TableRowGroup title="Performance">
+                <TableRowGroup title="Desempenho">
                     {Platform.OS === 'android' ? (
                         <TableSwitchRow
                             icon={<TableRowAssetIcon name="ImageSparkleIcon" />}
                             label="FastImage"
-                            subLabel="Enables FastImage for better image loading performance"
+                            subLabel="Ativa o FastImage para carregar imagens mais rápido"
                             value={fastimage}
                             onValueChange={(enabled: boolean) =>
                                 storage.set({ fastimage: enabled })
@@ -85,7 +85,7 @@ export default function Settings({
                     <TableSwitchRow
                         icon={<TableRowAssetIcon name="WrenchIcon" />}
                         label="React Compiler"
-                        subLabel="Enables the React Compiler for better performance"
+                        subLabel="Ativa o React Compiler para melhorar o desempenho"
                         value={reactCompiler}
                         onValueChange={(enabled: boolean) =>
                             storage.set({ reactCompiler: enabled })

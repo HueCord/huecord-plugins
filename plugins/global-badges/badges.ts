@@ -68,7 +68,7 @@ function isBadge(value: unknown): value is Badge {
 
 export function parseBadges(value: unknown): Map<string, Badge[]> {
     if (!isRecord(value) || !isRecord(value.users))
-        throw new Error('Invalid global badges response')
+        throw new Error('Resposta inválida do serviço de insígnias globais')
 
     const users = new Map<string, Badge[]>()
     for (const [userId, badges] of Object.entries(value.users)) {

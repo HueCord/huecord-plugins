@@ -82,7 +82,7 @@ export default plugin({
                             }
                         } catch (e) {
                             plugin.reportError(
-                                `Failed to get timeout of ${message.authorId}: ${getErrorStack(e)}`,
+                                `Não foi possível obter o castigo de ${message.authorId}: ${getErrorStack(e)}`,
                             )
                         }
 

@@ -1,11 +1,11 @@
 {
   "format": 1,
   "id": "k1ngop.disable-call-idle",
-  "name": "Disable Call Idle",
-  "description": "Stop getting kicked from empty voice calls after 3 minutes.",
+  "name": "Desativar inatividade em chamadas",
+  "description": "Pare de ser removido de chamadas de voz vazias depois de 3 minutos.",
   "author": "k1ng_op <641266820187160576>",
   "icon": "PhoneCallIcon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

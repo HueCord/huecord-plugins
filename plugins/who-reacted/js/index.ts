@@ -121,7 +121,7 @@ export default plugin<{ jsonStorage: Settings }>({
                 )
 
             throw new Error(
-                `Unknown avatar source for ${user.id}: ${JSON.stringify(source)}`,
+                `Fonte de avatar desconhecida para ${user.id}: ${JSON.stringify(source)}`,
             )
         }
 
@@ -323,7 +323,7 @@ export default plugin<{ jsonStorage: Settings }>({
                             handleRow(row.message)
                         } catch (e) {
                             plugin.reportError(
-                                `Failed to add reactors: ${getErrorStack(e)}`,
+                                `Não foi possível adicionar quem reagiu: ${getErrorStack(e)}`,
                             )
                         }
 

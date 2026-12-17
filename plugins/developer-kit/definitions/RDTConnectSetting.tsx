@@ -6,8 +6,8 @@ import type { SettingsItem } from '@huecord/discord/modules/settings'
 const RDTConnectSetting: SettingsItem = {
     parent: Setting.HueCordDeveloper,
     IconComponent: () => <TableRowAssetIcon name="LinkIcon" />,
-    useTitle: () => 'Connect to React DevTools',
-    useDescription: () => `Version: ${globalThis.__REACT_DEVTOOLS__?.version}`,
+    useTitle: () => 'Conectar ao React DevTools',
+    useDescription: () => `Versão: ${globalThis.__REACT_DEVTOOLS__?.version}`,
     usePredicate: () => !useIsConnected() && RDTContext.active,
     onPress: connect,
     type: 'pressable',

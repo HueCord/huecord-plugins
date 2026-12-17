@@ -22,8 +22,8 @@ export default function SettingsComponent({
             <TableRowGroup>
                 <TableSwitchRow
                     icon={<TableRowAssetIcon name="AtIcon" />}
-                    label="Only show usernames"
-                    subLabel="Replace the display name with the username instead of adding it."
+                    label="Mostrar só nomes de usuário"
+                    subLabel="Substitui o nome exibido pelo nome de usuário em vez de adicioná-lo."
                     value={onlyUsername}
                     onValueChange={onlyUsername =>
                         storage.set({ onlyUsername })

@@ -22,20 +22,20 @@ export default function SettingsComponent({
         <Page>
             <ScrollView>
                 <Stack spacing={24}>
-                    <TableRowGroup title="User profiles">
+                    <TableRowGroup title="Perfis de usuário">
                         <TableSwitchRow
                             icon={<TableRowAssetIcon name="PhoneCallIcon" />}
-                            label="Hide call button"
+                            label="Ocultar botão de chamada"
                             value={settings.upHideVoiceButton}
                             onValueChange={upHideVoiceButton =>
                                 storage.set({ upHideVoiceButton })
                             }
                         />
                     </TableRowGroup>
-                    <TableRowGroup title="DM header">
+                    <TableRowGroup title="Cabeçalho da DM">
                         <TableSwitchRow
                             icon={<TableRowAssetIcon name="PhoneCallIcon" />}
-                            label="Hide call button"
+                            label="Ocultar botão de chamada"
                             value={settings.dmHideCallButton}
                             onValueChange={dmHideCallButton =>
                                 storage.set({ dmHideCallButton })
@@ -43,27 +43,27 @@ export default function SettingsComponent({
                         />
                         <TableSwitchRow
                             icon={<TableRowAssetIcon name="VideoIcon" />}
-                            label="Hide video call button"
+                            label="Ocultar botão de chamada de vídeo"
                             value={settings.dmHideVideoButton}
                             onValueChange={dmHideVideoButton =>
                                 storage.set({ dmHideVideoButton })
                             }
                         />
                     </TableRowGroup>
-                    <TableRowGroup title="Friends list">
+                    <TableRowGroup title="Lista de amigos">
                         <TableSwitchRow
                             icon={<TableRowAssetIcon name="PhoneCallIcon" />}
-                            label="Hide call button"
+                            label="Ocultar botão de chamada"
                             value={settings.friendsHideCallButton}
                             onValueChange={friendsHideCallButton =>
                                 storage.set({ friendsHideCallButton })
                             }
                         />
                     </TableRowGroup>
-                    <TableRowGroup title="Voice channels">
+                    <TableRowGroup title="Canais de voz">
                         <TableSwitchRow
                             icon={<TableRowAssetIcon name="VideoIcon" />}
-                            label="Hide camera button"
+                            label="Ocultar botão da câmera"
                             value={settings.hideVCVideoButton}
                             onValueChange={hideVCVideoButton =>
                                 storage.set({ hideVCVideoButton })

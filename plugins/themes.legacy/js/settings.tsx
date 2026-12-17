@@ -42,7 +42,7 @@ export default function LegacyThemesSettings({
         <ScrollView>
             <Page>
                 <TextInput
-                    label="Theme or font pack URL"
+                    label="URL do tema ou do pacote de fontes"
                     onChange={setUrl}
                     placeholder="https://example.com/theme.json"
                     size="md"
@@ -53,22 +53,22 @@ export default function LegacyThemesSettings({
                         grow
                         disabled={busy || !url.trim()}
                         onPress={() => run(importLegacyTheme)}
-                        text="Import theme"
+                        text="Importar tema"
                         variant="primary"
                     />
                     <Button
                         grow
                         disabled={busy || !url.trim()}
                         onPress={() => run(importLegacyFontPack)}
-                        text="Import fonts"
+                        text="Importar fontes"
                         variant="secondary"
                     />
                 </Stack>
-                <TableRowGroup title="Themes">
+                <TableRowGroup title="Temas">
                     {!themes.length && (
                         <TableRow
-                            label="No themes imported"
-                            subLabel="Import a legacy theme by its URL above."
+                            label="Nenhum tema importado"
+                            subLabel="Importe um tema legado pela URL acima."
                             disabled
                         />
                     )}
@@ -93,11 +93,11 @@ export default function LegacyThemesSettings({
                         />
                     ))}
                 </TableRowGroup>
-                <TableRowGroup title="Font packs">
+                <TableRowGroup title="Pacotes de fontes">
                     {!fonts.length && (
                         <TableRow
-                            label="No font packs imported"
-                            subLabel="Import a legacy font pack by its URL above."
+                            label="Nenhum pacote de fontes importado"
+                            subLabel="Importe um pacote de fontes legado pela URL acima."
                             disabled
                         />
                     )}

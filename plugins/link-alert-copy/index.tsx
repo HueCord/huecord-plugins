@@ -41,7 +41,7 @@ export default plugin({
                                 1,
                                 0,
                                 <Button
-                                    text="Copy Link"
+                                    text="Copiar link"
                                     variant="tertiary"
                                     onPress={() => {
                                         Clipboard.setString(props.url)

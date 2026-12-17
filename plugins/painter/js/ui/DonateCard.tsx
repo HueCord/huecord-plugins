@@ -59,13 +59,13 @@ export default function DonateCard() {
                 <View style={{ flex: 1, marginRight: 16 }}>
                     <View style={{ marginBottom: 6 }}>
                         <Text variant="heading-lg/semibold" color="text-strong">
-                            Support cocobo1
+                            Apoie o cocobo1
                         </Text>
                     </View>
                     <View style={{ marginBottom: 12 }}>
                         <Text variant="text-md/medium">
-                            You can support the development of my plugins by
-                            sponsoring on GitHub!
+                            Você pode apoiar o desenvolvimento dos meus plugins
+                            patrocinando no GitHub!
                         </Text>
                     </View>
                     <View
@@ -79,7 +79,7 @@ export default function DonateCard() {
                         <Button
                             size="sm"
                             icon={getAssetIdByName('HeartIcon')}
-                            text="Sponsor"
+                            text="Patrocinar"
                             variant="expressive"
                             onPress={() => Linking.openURL(SPONSORS_URL)}
                         />
@@ -95,7 +95,7 @@ export default function DonateCard() {
                         <Button
                             size="sm"
                             icon={getAssetIdByName('GlobeEarthIcon')}
-                            text="Website"
+                            text="Site"
                             variant="tertiary"
                             onPress={() => Linking.openURL(WEBSITE_URL)}
                         />

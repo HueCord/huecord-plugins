@@ -1,10 +1,10 @@
 {
   "format": 1,
   "id": "k1ngop.dashless",
-  "name": "Dashless",
-  "description": "Changes dashes in text channel names to spaces.",
+  "name": "Sem hífens",
+  "description": "Troca os hífens dos nomes de canais de texto por espaços.",
   "author": "k1ng_op <641266820187160576>",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "icon": "ChannelListIcon",
   "dependencies": {
     "huecord.api": {

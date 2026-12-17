@@ -7,9 +7,9 @@ import type { SettingsItem } from '@huecord/discord/modules/settings'
 const RDTAutoConnectSetting: SettingsItem = {
     parent: Setting.HueCordDeveloper,
     IconComponent: () => <TableRowAssetIcon name="LinkIcon" />,
-    useTitle: () => 'Auto-connect to React DevTools',
+    useTitle: () => 'Conectar ao React DevTools automaticamente',
     useDescription: () =>
-        'Automatically connect to React DevTools during startup.',
+        'Conecta ao React DevTools automaticamente ao iniciar.',
     usePredicate: () => RDTContext.active,
     useValue: () =>
         api.jsonStorage.use(s => s.reactDevTools?.autoConnect !== undefined)!

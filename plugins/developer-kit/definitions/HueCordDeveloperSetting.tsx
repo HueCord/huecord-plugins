@@ -6,7 +6,7 @@ const HueCordDeveloperSetting: SettingsItem = {
     parent: null,
     type: 'route',
     IconComponent: () => <TableRowAssetIcon name="WrenchIcon" />,
-    useTitle: () => 'Developer',
+    useTitle: () => 'Desenvolvedor',
     screen: {
         route: RouteNames[Setting.HueCordDeveloper],
         getComponent: () =>

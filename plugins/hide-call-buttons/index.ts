@@ -52,17 +52,17 @@ export default plugin<{ jsonStorage: Settings }>({
                             })
                         } catch (e) {
                             plugin.reportError(
-                                `Failed to hide ${label} buttons: ${getErrorStack(e)}`,
+                                `Não foi possível ocultar os botões ${label}: ${getErrorStack(e)}`,
                             )
                             return rendered
                         }
                     }),
                 )
 
-        const profile = patch('profile', pruneProfile)
-        const dm = patch('DM header', pruneDM)
-        const friends = patch('friends list', pruneFriends)
-        const voice = patch('voice channel', pruneVoice)
+        const profile = patch('do perfil', pruneProfile)
+        const dm = patch('do cabeçalho da DM', pruneDM)
+        const friends = patch('da lista de amigos', pruneFriends)
+        const voice = patch('do canal de voz', pruneVoice)
 
         cleanup(
             getModules(

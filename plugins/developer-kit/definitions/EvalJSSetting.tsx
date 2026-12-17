@@ -7,8 +7,8 @@ const EvalJSSetting: SettingsItem = {
     parent: Setting.HueCordDeveloper,
     type: 'route',
     IconComponent: () => <TableRowAssetIcon name="FileIcon" />,
-    useTitle: () => 'Evaluate JavaScript',
-    useDescription: () => 'Runs a JavaScript code snippet.',
+    useTitle: () => 'Executar JavaScript',
+    useDescription: () => 'Executa um trecho de código JavaScript.',
     screen: {
         route: RouteNames[Setting.EvalJS],
         getComponent: () => EvalJSSettingScreen,

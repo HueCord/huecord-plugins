@@ -44,7 +44,7 @@ export default plugin({
                             if (reply) addIcons(reply)
                         } catch (e) {
                             plugin.reportError(
-                                `Failed to add mention icons: ${getErrorStack(e)}`,
+                                `Não foi possível adicionar os ícones das menções: ${getErrorStack(e)}`,
                             )
                         }
 

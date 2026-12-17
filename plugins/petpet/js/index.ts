@@ -46,7 +46,9 @@ async function fetchPetPetBase64(avatarUrl: string): Promise<string> {
         !response.ok ||
         response.headers.get('content-type')?.includes('application/json')
     ) {
-        throw new Error(`Failed to fetch petpet GIF: ${response.status}`)
+        throw new Error(
+            `Não foi possível baixar o GIF do petpet: ${response.status}`,
+        )
     }
 
     const arrayBuffer = await response.arrayBuffer()
@@ -78,7 +80,8 @@ async function sendPetPetAttachment(
         ? String(filePath)
         : `file://${filePath}`
 
-    if (!token) throw new Error('Unable to resolve authorization token.')
+    if (!token)
+        throw new Error('Não foi possível obter o token de autorização.')
 
     const form = new FormData()
     form.append(
@@ -104,7 +107,7 @@ async function sendPetPetAttachment(
         )
 
         if (!response.ok) {
-            throw new Error(`Discord REST API returned ${response.status}`)
+            throw new Error(`A API REST do Discord retornou ${response.status}`)
         }
     } finally {
         setTimeout(() => {
@@ -139,8 +142,8 @@ export default plugin({
 const petPetCommand = (api: any): ApplicationCommand => ({
     name: 'petpet',
     displayName: 'petpet',
-    description: 'PetPet someone',
-    displayDescription: 'PetPet someone',
+    description: 'Faça carinho em alguém',
+    displayDescription: 'Faça carinho em alguém',
     applicationId: '-1',
     inputType: 1,
     type: 1,
@@ -148,11 +151,12 @@ const petPetCommand = (api: any): ApplicationCommand => ({
     options: [
         {
             name: 'user',
-            description: 'The user (or their id) to be patted',
+            description: 'O usuário (ou o ID dele) que vai receber carinho',
             type: ApplicationCommandOptionType.USER,
             required: true,
-            displayName: 'user',
-            displayDescription: 'The user (or their id) to be patted',
+            displayName: 'usuário',
+            displayDescription:
+                'O usuário (ou o ID dele) que vai receber carinho',
         },
     ],
     execute: async (args: any, ctx: any) => {
@@ -168,7 +172,7 @@ const petPetCommand = (api: any): ApplicationCommand => ({
         } catch (error) {
             api.plugin.reportError(error)
             ToastActionCreators.open('PETPET_ERROR', {
-                text: `[PetPet]: ${error instanceof Error ? error.message : 'Failed to pet user.'}`,
+                text: `[PetPet]: ${error instanceof Error ? error.message : 'Não foi possível fazer carinho no usuário.'}`,
                 variant: 'critical',
             })
         }

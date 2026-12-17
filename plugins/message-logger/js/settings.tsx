@@ -26,11 +26,11 @@ export default function SettingsComponent({
         <Page>
             <ScrollView>
                 <Stack spacing={24}>
-                    <TableRowGroup title="Log">
+                    <TableRowGroup title="Registrar">
                         <TableSwitchRow
                             icon={<TableRowAssetIcon name="TrashIcon" />}
-                            label="Deleted messages"
-                            subLabel="Keep deleted messages and attachments in chat, and removed attachments of edited messages."
+                            label="Mensagens excluídas"
+                            subLabel="Mantém no chat as mensagens e anexos excluídos, e os anexos removidos de mensagens editadas."
                             value={logDeletes}
                             onValueChange={logDeletes =>
                                 storage.set({ logDeletes })
@@ -38,18 +38,18 @@ export default function SettingsComponent({
                         />
                         <TableSwitchRow
                             icon={<TableRowAssetIcon name="PencilIcon" />}
-                            label="Edits"
-                            subLabel="Show previous versions of edited messages."
+                            label="Edições"
+                            subLabel="Mostra as versões anteriores de mensagens editadas."
                             value={logEdits}
                             onValueChange={logEdits =>
                                 storage.set({ logEdits })
                             }
                         />
                     </TableRowGroup>
-                    <TableRowGroup title="Ignore">
+                    <TableRowGroup title="Ignorar">
                         <TableSwitchRow
                             icon={<TableRowAssetIcon name="UserIcon" />}
-                            label="Your messages"
+                            label="Suas mensagens"
                             value={ignoreSelf}
                             onValueChange={ignoreSelf =>
                                 storage.set({ ignoreSelf })

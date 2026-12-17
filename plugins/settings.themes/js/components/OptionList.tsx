@@ -110,7 +110,7 @@ function SectionGroup({
                     variant="secondary"
                     icon={ChevronSmallRightIcon}
                     iconPosition="end"
-                    text={`See all ${total} ${Kinds[kind].label}`}
+                    text={`Ver ${Kinds[kind].all} ${total} ${Kinds[kind].label}`}
                     onPress={() =>
                         navigation.navigate(
                             RouteNames[Setting.HueCordThemesGroup],

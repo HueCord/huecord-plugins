@@ -52,7 +52,7 @@ val themesPlugin = plugin {
         running = true
 
         fun <T> select(args: List<Any?>, parse: (JSONObject) -> T, write: (ThemesState, T?) -> ThemesState): T? {
-            check(running) { "${manifest.id} is not running" }
+            check(running) { "${manifest.id} não está em execução" }
             val json by args.asDelegate().stringOrNull()
             val selection = json?.let { parse(JSONObject(it)) }
             store.update { write(it, selection) }
@@ -90,7 +90,7 @@ val themesPlugin = plugin {
         }
 
         registerNativeAsyncMethod("huecord.themes.importBackground") { args ->
-            check(running) { "${manifest.id} is not running" }
+            check(running) { "${manifest.id} não está em execução" }
             val uri by args.asDelegate().string()
             val source = Uri.parse(uri)
             val dir = File(storageDir, BACKGROUNDS_DIR).apply { mkdirs() }
@@ -100,12 +100,12 @@ val themesPlugin = plugin {
             val file = File(dir, "${System.currentTimeMillis()}${extension?.let { ".$it" }.orEmpty()}")
 
             val input = if (source.scheme == "content") {
-                checkNotNull(AndroidAppHelper.currentApplication()) { "No application context" }
+                checkNotNull(AndroidAppHelper.currentApplication()) { "Nenhum contexto de aplicativo disponível" }
                     .contentResolver.openInputStream(source)
             } else {
-                File(checkNotNull(source.path) { "Not a file: $uri" }).inputStream()
+                File(checkNotNull(source.path) { "Não é um arquivo: $uri" }).inputStream()
             }
-            checkNotNull(input) { "Cannot read $uri" }.use { from -> file.outputStream().use { from.copyTo(it) } }
+            checkNotNull(input) { "Não foi possível ler $uri" }.use { from -> file.outputStream().use { from.copyTo(it) } }
 
             val selected = store.state.background?.path
             dir.listFiles()?.forEach { if (it != file && it.absolutePath != selected) it.delete() }
@@ -114,7 +114,7 @@ val themesPlugin = plugin {
         }
 
         registerNativeMethod("huecord.themes.previewFont") { args ->
-            check(running) { "${manifest.id} is not running" }
+            check(running) { "${manifest.id} não está em execução" }
             val json by args.asDelegate().string()
             val request = JSONObject(json)
             val name = request.getString("name")
@@ -135,7 +135,7 @@ val themesPlugin = plugin {
         }
 
         registerNativeAsyncMethod("huecord.themes.previewEmoji") { args ->
-            check(running) { "${manifest.id} is not running" }
+            check(running) { "${manifest.id} não está em execução" }
             val json by args.asDelegate().string()
             val request = JSONObject(json)
 

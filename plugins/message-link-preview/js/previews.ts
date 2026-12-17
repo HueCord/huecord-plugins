@@ -3,7 +3,7 @@ import { putPreviews } from './native'
 import { createPreview } from './rows'
 import type { Previews } from './native'
 
-const DeletedText = 'This message was deleted.'
+const DeletedText = 'Esta mensagem foi excluída.'
 
 const changed = new Set<string>()
 let timeout: ReturnType<typeof setTimeout> | undefined

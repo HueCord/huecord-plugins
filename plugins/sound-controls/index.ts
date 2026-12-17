@@ -44,7 +44,7 @@ export default plugin<{ jsonStorage: Settings }>({
                     ) {
                         plugin.reportError(
                             new Error(
-                                'This Discord version has an unsupported sound player.',
+                                'Esta versão do Discord tem um reprodutor de som não suportado.',
                             ),
                         )
                         plugin.disable()

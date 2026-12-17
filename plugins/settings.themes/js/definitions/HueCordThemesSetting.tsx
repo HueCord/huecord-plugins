@@ -7,7 +7,7 @@ const HueCordThemesSetting: SettingsItem = {
     parent: null,
     type: 'route',
     IconComponent: () => <TableRowAssetIcon name="PaintPaletteIcon" />,
-    useTitle: () => 'Themes',
+    useTitle: () => 'Temas',
     screen: {
         route: RouteNames[Setting.HueCordThemes],
         getComponent: () => HueCordThemesSettingScreen.default,

@@ -1,12 +1,12 @@
 {
   "format": 1,
   "id": "theunrealzaka.favorite-anything",
-  "name": "Favorite Anything",
-  "description": "Favorite any image or video, not just GIFs, and keep saved favorites loading.",
+  "name": "Favoritar qualquer coisa",
+  "description": "Favorite qualquer imagem ou vídeo, não só GIFs, e faça os favoritos salvos continuarem carregando.",
   "icon": "StarIcon",
   "author": "TheUnrealZaka <1268335382118924406> (https://www.theunrealzaka.me \"Website\")",
   "contributors": ["nin0dev", "davri"],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dependencies": {
     "huecord.api": { "version": ">=1 <2" },
     "discord": { "version": "*" }

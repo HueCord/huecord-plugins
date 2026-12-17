@@ -1,10 +1,10 @@
 {
   "format": 1,
   "id": "k1ngop.valid-user",
-  "name": "ValidUser",
-  "description": "Resolves @unknown-user mentions to a normal clickable mention.",
+  "name": "Usuário válido",
+  "description": "Transforma menções @unknown-user em menções normais e clicáveis.",
   "author": "k1ng_op <641266820187160576> (https://github.com/k1ng0p \"GitHub\")",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "icon": "AtIcon",
   "dependencies": {
     "huecord.api": {

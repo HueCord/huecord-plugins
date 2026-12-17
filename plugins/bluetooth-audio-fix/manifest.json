@@ -1,11 +1,11 @@
 {
   "format": 1,
   "id": "mxtiy.audiofix",
-  "name": "Bluetooth Audio Fix",
-  "description": "Prevents Discord from switching to hands-free mode during calls.",
+  "name": "Correção de áudio Bluetooth",
+  "description": "Impede que o Discord mude para o modo viva-voz durante chamadas.",
   "author": "NoReplyUI5 <1053918356375351386> (https://github.com/NoReplyUI5 \"GitHub\")",
   "icon": "voice_bar_bluetooth",
-  "version": "1.0.0.1",
+  "version": "1.0.0.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

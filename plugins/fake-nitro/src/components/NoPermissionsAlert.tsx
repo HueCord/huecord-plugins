@@ -9,20 +9,20 @@ function NoPermissionsAlert({ onClose }: { onClose: (val: boolean) => void }) {
 
     return (
         <AlertModal
-            title="Continue without Fake Nitro?"
-            content={`You are trying to send or edit a message that has a fake emoji or sticker, but you do not have permissions to embed links.\nThey will appear as-is. Are you sure you want to continue?`}
+            title="Continuar sem o Nitro falso?"
+            content={`Você está tentando enviar ou editar uma mensagem com um emoji ou figurinha falsos, mas não tem permissão para inserir links.\nEles vão aparecer como estão. Tem certeza de que quer continuar?`}
             actions={
                 <>
                     <AlertActionButton
                         variant="destructive"
-                        text="Send anyway"
+                        text="Enviar mesmo assim"
                         onPress={() => {
                             onClose(true)
                         }}
                     />
                     <AlertActionButton
                         variant="secondary"
-                        text="Cancel"
+                        text="Cancelar"
                         onPress={() => {
                             onClose(false)
                         }}

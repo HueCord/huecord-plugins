@@ -1,11 +1,11 @@
 {
   "format": 1,
   "id": "palmdevs.reactions-sheet-fix",
-  "name": "Reactions Sheet Fix",
-  "description": "Fixes the reactions sheet loading forever when users reacted after it was first opened.",
+  "name": "Correção do painel de reações",
+  "description": "Corrige o painel de reações que fica carregando para sempre quando alguém reage depois de ele ter sido aberto pela primeira vez.",
   "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
   "icon": "WrenchIcon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

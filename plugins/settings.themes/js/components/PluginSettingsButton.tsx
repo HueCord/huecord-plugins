@@ -16,7 +16,7 @@ export default function PluginSettingsButton({ plugin }: { plugin: string }) {
             size="sm"
             variant="secondary"
             icon={SettingsIcon}
-            accessibilityLabel="Plugin settings"
+            accessibilityLabel="Configurações do plugin"
             onPress={() => {
                 try {
                     pluginSettings.openPluginSettings(plugin)

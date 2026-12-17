@@ -32,29 +32,29 @@ export default function EvalJSSettingScreen() {
             <Page spacing={16}>
                 <TextArea
                     autoFocus
-                    label="Code"
+                    label="Código"
                     onChange={v => {
                         code.current = v
                     }}
                     placeholder="huecord.discord.native.BundleUpdaterManager.reload()"
                     size="md"
                 />
-                <TableRowGroup title="Inspection Options">
+                <TableRowGroup title="Opções de inspeção">
                     <TableSwitchRow
-                        label="Await result"
+                        label="Aguardar resultado"
                         onValueChange={setAwaitResult}
-                        subLabel="Wait for the result of the code before displaying it."
+                        subLabel="Aguarda o resultado do código antes de exibi-lo."
                         value={awaitResult}
                     />
                     <TableSwitchRow
-                        label="Show hidden"
+                        label="Mostrar propriedades ocultas"
                         onValueChange={setShowHidden}
-                        subLabel="Show hidden properties of the object."
+                        subLabel="Mostra as propriedades ocultas do objeto."
                         value={showHidden}
                     />
                     <TableRow
-                        label="Inspect depth"
-                        subLabel="The depth of the object to inspect."
+                        label="Profundidade da inspeção"
+                        subLabel="Até que nível do objeto a inspeção vai."
                         trailing={
                             <Text variant="text-sm/normal">{inspectDepth}</Text>
                         }
@@ -69,17 +69,17 @@ export default function EvalJSSettingScreen() {
                     step={1}
                     value={inspectDepth}
                 />
-                <TableRowGroup title="Display Options">
+                <TableRowGroup title="Opções de exibição">
                     <TableSwitchRow
-                        label="Word wrap"
-                        subLabel="Long results will wrap to the next line."
+                        label="Quebra de linha"
+                        subLabel="Resultados longos continuam na linha seguinte."
                         onValueChange={setWordWrap}
                         value={wordWrap}
                     />
                 </TableRowGroup>
                 <Stack>
                     <Text variant="heading-sm/semibold" color="text-strong">
-                        Result
+                        Resultado
                     </Text>
                     <Card>
                         <ScrollView
@@ -94,7 +94,7 @@ export default function EvalJSSettingScreen() {
                                     selectable
                                     style={{ fontFamily: 'monospace' }}
                                 >
-                                    {result || '<empty>'}
+                                    {result || '<vazio>'}
                                 </Text>
                             </ScrollView>
                         </ScrollView>
@@ -107,7 +107,7 @@ export default function EvalJSSettingScreen() {
                         try {
                             if (!api) {
                                 setResult(
-                                    '<HueCord API not available, snippet will be run without it...>',
+                                    '<API do HueCord indisponível, o trecho será executado sem ela...>',
                                 )
 
                                 await sleep(1000)
@@ -136,7 +136,7 @@ export default function EvalJSSettingScreen() {
                             setResult(getErrorStack(e))
                         }
                     }}
-                    text="Evaluate"
+                    text="Executar"
                     variant="primary"
                 />
             </Page>

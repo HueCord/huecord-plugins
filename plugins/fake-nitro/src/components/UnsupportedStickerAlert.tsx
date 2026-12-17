@@ -6,9 +6,9 @@ const { AlertActionButton, AlertModal } = Design
 function UnsupportedStickerAlert() {
     return (
         <AlertModal
-            title="Unsupported Sticker"
-            content="This sticker format is not supported by Fake Nitro."
-            actions={<AlertActionButton variant="primary" text="Got it" />}
+            title="Figurinha não suportada"
+            content="O Nitro falso não suporta este formato de figurinha."
+            actions={<AlertActionButton variant="primary" text="Entendi" />}
         />
     )
 }

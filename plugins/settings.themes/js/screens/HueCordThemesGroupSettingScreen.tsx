@@ -64,7 +64,7 @@ export default function HueCordThemesGroupSettingScreen({
                 empty={
                     options.length
                         ? undefined
-                        : `This group has no ${Kinds[kind].label} anymore.`
+                        : `Este grupo não tem mais ${Kinds[kind].label}.`
                 }
             />
         </Page>
