@@ -693,6 +693,54 @@
         }
       }
     },
+    "huecord.no-nitro-ads": {
+      "name": "Sem propaganda do Nitro",
+      "description": "Esconde as ofertas de Nitro, o botão de presente, a Loja e os avisos de exclusivo do Nitro.",
+      "author": "HueCord",
+      "icon": "NitroWheelIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.no-nitro-ads@1.0.0.zip",
+          "sha256": "1ef2f048206c3155fd4b6515ee486656a191e4111249f43289335bbcefae533e",
+          "size": 2231,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        }
+      }
+    },
+    "huecord.rotating-status": {
+      "name": "Status rotativo",
+      "description": "Troca o seu status personalizado entre várias frases de tempos em tempos.",
+      "author": "HueCord",
+      "icon": "RetryIcon",
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.rotating-status@1.0.0.zip",
+          "sha256": "7f463abb4874006afc10e2833df3d7e9bf49356ed2837c7d5323b0f9baa64cdd",
+          "size": 2263,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        }
+      }
+    },
     "huecord.settings.themes": {
       "name": "Temas",
       "description": "Temas de cores e pacotes de fontes, ícones e emojis.",
