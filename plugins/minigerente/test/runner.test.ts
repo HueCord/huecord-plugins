@@ -267,3 +267,116 @@ describe('deleteMessages', () => {
         expect(calls.filter(path => path.includes('trancado'))).toHaveLength(1)
     })
 })
+
+describe('proteções da pesquisa', () => {
+    const searching = (pages: Reply[]) => {
+        const deleted: string[] = []
+        let i = 0
+        const api: RestApi = {
+            async get(path) {
+                if (!path.endsWith('/search'))
+                    return reply(403, { code: 50001 })
+                return pages[Math.min(i++, pages.length - 1)]!
+            },
+            async del(path) {
+                deleted.push(path)
+                return reply(204)
+            },
+        }
+        return { api, deleted }
+    }
+    const page = (...messages: any[]) =>
+        reply(200, {
+            total_results: messages.length,
+            messages: messages.map(m => [{ ...m, hit: true }]),
+        })
+    const run = (
+        api: RestApi,
+        filter = emptyFilter(),
+        target = { channelId: 'c1', guildId: 'g' as string | null },
+    ) =>
+        deleteMessages(
+            createJob('msgs'),
+            api,
+            { userId: 'me', target, filter },
+            env().env,
+        )
+
+    test('não confia só no Discord: fixadas, outro canal e fora das datas ficam', async () => {
+        const inside = base + 10 * 60_000
+        const { api, deleted } = searching([
+            page(
+                msg(10, 'me', { pinned: true } as any),
+                msg(11, 'me', { channel_id: 'outro' }),
+                msg(1),
+                msg(12),
+            ),
+            reply(200, { total_results: 0, messages: [] }),
+        ])
+        await run(api, { ...emptyFilter(), keepPinned: true, after: inside })
+        expect(deleted).toEqual([`/channels/c1/messages/${msg(12).id}`])
+    })
+
+    test('erro do servidor na pesquisa encerra em vez de trocar de modo', async () => {
+        const { api } = searching([reply(502)])
+        expect(
+            await run(api, emptyFilter(), { channelId: null, guildId: 'g' }),
+        ).toBe('error')
+    })
+
+    test('espera de indexação tem limite', async () => {
+        const { env: e, waits } = env()
+        let calls = 0
+        const api: RestApi = {
+            get: async () =>
+                ++calls === 1
+                    ? reply(202, { retry_after: 3600 })
+                    : reply(200, { total_results: 0, messages: [] }),
+            del: async () => reply(204),
+        }
+        await deleteMessages(
+            createJob('msgs'),
+            api,
+            {
+                userId: 'me',
+                target: { channelId: 'c1', guildId: null },
+                filter: emptyFilter(),
+            },
+            e,
+        )
+        expect(waits.reduce((sum, ms) => sum + ms, 0)).toBeLessThanOrEqual(
+            60_000,
+        )
+    })
+
+    test('histórico em ordem crescente também termina', async () => {
+        const store = Array.from({ length: 150 }, (_, i) => msg(i))
+        const api: RestApi = {
+            async get(path, query = {}) {
+                if (path.endsWith('/search')) return reply(403, { code: 50001 })
+                const before = query.before ? BigInt(query.before) : null
+                return reply(
+                    200,
+                    store
+                        .filter(m => !before || BigInt(m.id) < before)
+                        .slice(0, 100),
+                )
+            },
+            del: async () => reply(204),
+        }
+        const job = createJob('msgs')
+        expect(
+            await deleteMessages(
+                job,
+                api,
+                {
+                    userId: 'me',
+                    target: { channelId: 'c1', guildId: null },
+                    filter: emptyFilter(),
+                },
+                env().env,
+            ),
+        ).toBeNull()
+        expect(job.ok).toBe(100)
+    })
+})

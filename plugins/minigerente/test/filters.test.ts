@@ -175,3 +175,20 @@ describe('filterSummary', () => {
         )
     })
 })
+
+describe('ajustes', () => {
+    test('uma mensagem só fica no singular', () =>
+        expect(filterSummary({ ...emptyFilter(), limit: 1 })).toBe(
+            'a mais recente',
+        ))
+
+    test('data antes de 2015 não manda min_id inválido', () =>
+        expect(
+            searchQuery(
+                '42',
+                { channelId: 'c', guildId: null },
+                { ...emptyFilter(), after: new Date(2010, 0, 1).getTime() },
+                null,
+            ).min_id,
+        ).toBeUndefined())
+})

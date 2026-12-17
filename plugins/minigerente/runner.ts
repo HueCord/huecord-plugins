@@ -47,6 +47,8 @@ const SearchIndexRetries = 12
 const SearchEmptyRetries = 2
 const SearchRetryMs = 5000
 const SearchGapMaxMs = 20_000
+const SearchIndexWaitMaxMs = 30_000
+const SearchTransientRetries = 3
 const HistoryPage = 100
 
 const UndeletableTypes = new Set([
@@ -198,8 +200,17 @@ async function deleteBySearch(
     const path = target.guildId
         ? `/guilds/${target.guildId}/messages/search`
         : `/channels/${target.channelId}/messages/search`
-    const localKinds = filter.has.length > 1 ? filter.has : null
+    const local: MessageFilter = {
+        ...filter,
+        content: '',
+        has: filter.has.length > 1 ? filter.has : [],
+    }
+    const inScope = (message: any) =>
+        !target.channelId ||
+        !message.channel_id ||
+        message.channel_id === target.channelId
     const seen = new Set<string>()
+    let transient = 0
     let cursor: string | null = null
     let indexWaits = 0
     let emptyPages = 0
@@ -222,9 +233,22 @@ async function deleteBySearch(
         const { status, body } = result.reply
         if (status === 202) {
             if (++indexWaits > SearchIndexRetries) return { unsupported: true }
-            await wait(job, env, retryAfterMs(result.reply, SearchRetryMs))
+            await wait(
+                job,
+                env,
+                Math.min(
+                    SearchIndexWaitMaxMs,
+                    retryAfterMs(result.reply, SearchRetryMs),
+                ),
+            )
             continue
         }
+        if (status === 0 || status >= 500) {
+            if (++transient > SearchTransientRetries) return { end: 'error' }
+            await wait(job, env, SearchRetryMs)
+            continue
+        }
+        transient = 0
         if (status !== 200 || !Array.isArray(body?.messages))
             return { unsupported: true }
         job.searchGap = Math.max(
@@ -287,10 +311,7 @@ async function deleteBySearch(
                 job.skipped++
                 continue
             }
-            if (
-                localKinds &&
-                !matchesFilter(message, { ...filter, has: localKinds })
-            ) {
+            if (!inScope(message) || !matchesFilter(message, local)) {
                 job.filtered++
                 continue
             }
@@ -332,11 +353,15 @@ async function deleteByHistory(
             return job.scanned ? 'error' : 'unreadable'
         if (!body.length) return null
 
+        const oldest = body.reduce<string>(
+            (min, message) =>
+                BigInt(message.id) < BigInt(min) ? message.id : min,
+            body[0].id,
+        )
         for (const message of body) {
-            before = message.id
             job.scanned++
             if (filter.after !== null && snowflakeMs(message.id) < filter.after)
-                return null
+                continue
             if (message.author?.id !== userId) continue
             if (!matchesFilter(message, filter)) {
                 job.filtered++
@@ -356,7 +381,13 @@ async function deleteByHistory(
             if (end) return end
             if (reachedLimit(job, filter)) return null
         }
-        if (body.length < HistoryPage) return null
+        if (
+            body.length < HistoryPage ||
+            (filter.after !== null && snowflakeMs(oldest) < filter.after) ||
+            (before !== null && BigInt(oldest) >= BigInt(before))
+        )
+            return null
+        before = oldest
         job.changed()
         await pace(env, Paces.search)
     }

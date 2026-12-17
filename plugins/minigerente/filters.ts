@@ -158,7 +158,7 @@ export function searchQuery(
     const query: Record<string, string> = { author_id: userId }
     if (target.guildId) query.include_nsfw = 'true'
     if (target.guildId && target.channelId) query.channel_id = target.channelId
-    if (filter.after !== null)
+    if (filter.after !== null && filter.after > DiscordEpoch)
         query.min_id = (BigInt(snowflakeAt(filter.after)) - 1n).toString()
     const until = filter.before !== null ? snowflakeAt(filter.before + 1) : null
     const maxId =
@@ -173,7 +173,12 @@ export function searchQuery(
 
 export function filterSummary(filter: MessageFilter) {
     const parts: string[] = []
-    if (filter.limit) parts.push(`as ${filter.limit} mais recentes`)
+    if (filter.limit)
+        parts.push(
+            filter.limit === 1
+                ? 'a mais recente'
+                : `as ${filter.limit} mais recentes`,
+        )
     if (filter.after !== null) parts.push(`desde ${formatDate(filter.after)}`)
     if (filter.before !== null) parts.push(`até ${formatDate(filter.before)}`)
     if (filter.content) parts.push(`contendo "${filter.content}"`)

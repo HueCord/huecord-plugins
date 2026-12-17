@@ -133,29 +133,36 @@ const channelName = (channel: any) =>
         .join(', ') ||
     channel.id
 
-export function parseIds(value: string) {
-    return new Set(value.match(/\d{17,20}/g) ?? [])
-}
-
 export function createCommands(deps: Deps): Command[] {
     const { tasks } = deps
 
     const busyText = () =>
         `Já tem uma tarefa rodando (${tasks.current()!.info.title}). Use /gerente-parar para parar.`
 
-    const ensureIdle = (channelId: string) => {
-        if (!tasks.current()) return true
-        deps.say(channelId, busyText())
-        return false
+    const begin = (channelId: string) => {
+        if (tasks.current()) {
+            deps.say(channelId, busyText())
+            return undefined
+        }
+        const userId = deps.userId()
+        if (!userId)
+            deps.say(channelId, 'Não consegui identificar a sua conta.')
+        return userId
     }
 
     const launch = (
         channelId: string,
+        userId: string,
         kind: JobKind,
         info: TaskInfo,
         work: (job: Job, api: RestApi) => Promise<JobEnd>,
     ) => {
-        const userId = deps.userId()
+        if (tasks.closed()) return
+        if (deps.userId() !== userId)
+            return deps.say(
+                channelId,
+                'A conta mudou antes de começar. Nada foi feito.',
+            )
         const api = guarded(deps.api(), () => deps.userId() === userId)
         const started = tasks.start(
             kind,
@@ -265,7 +272,8 @@ export function createCommands(deps: Deps): Command[] {
             },
         ],
         async execute(args, { channel }) {
-            if (!ensureIdle(channel.id)) return
+            const userId = begin(channel.id)
+            if (!userId) return
             const groups = flag(args, 'grupos')
             const channels = await list(channel.id, '/users/@me/channels')
             if (!channels) return
@@ -304,6 +312,7 @@ export function createCommands(deps: Deps): Command[] {
 
             launch(
                 channel.id,
+                userId,
                 'dms',
                 { title: 'Fechando DMs', noun: ['DM fechada', 'DMs fechadas'] },
                 runDeletes<any>(
@@ -359,7 +368,8 @@ export function createCommands(deps: Deps): Command[] {
             },
         ],
         async execute(args, { channel }) {
-            if (!ensureIdle(channel.id)) return
+            const userId = begin(channel.id)
+            if (!userId) return
             const filter = readFilter(args)
             if (typeof filter === 'string') return deps.say(channel.id, filter)
 
@@ -369,13 +379,6 @@ export function createCommands(deps: Deps): Command[] {
                 return deps.say(
                     channel.id,
                     '"servidor-inteiro" só funciona dentro de um servidor.',
-                )
-
-            const userId = deps.userId()
-            if (!userId)
-                return deps.say(
-                    channel.id,
-                    'Não consegui identificar a sua conta.',
                 )
 
             const where = wholeGuild
@@ -392,6 +395,7 @@ export function createCommands(deps: Deps): Command[] {
             }
             launch(
                 channel.id,
+                userId,
                 'msgs',
                 {
                     title: 'Apagando mensagens',
@@ -421,21 +425,39 @@ export function createCommands(deps: Deps): Command[] {
             },
         ],
         async execute(args, { channel }) {
-            if (!ensureIdle(channel.id)) return
-            const keep = parseIds(text(args, 'manter'))
+            const userId = begin(channel.id)
+            if (!userId) return
+            const tokens = text(args, 'manter')
+                .split(/[\s,;]+/)
+                .filter(Boolean)
+            const notIds = tokens.filter(token => !/^\d{17,20}$/.test(token))
+            if (notIds.length)
+                return deps.say(
+                    channel.id,
+                    `Em "manter", use só IDs de servidores (números): ${notIds.join(', ')}.`,
+                )
+            const keep = new Set(tokens)
             const guilds = await fetchGuilds(channel.id)
             if (!guilds) return
+            const unknown = [...keep].filter(
+                id => !guilds.some(g => g.id === id),
+            )
+            if (unknown.length)
+                return deps.say(
+                    channel.id,
+                    `Você não está nestes servidores: ${unknown.join(', ')}. Confira os IDs em "manter".`,
+                )
             const leaving = guilds.filter(g => !g.owner && !keep.has(g.id))
             if (!leaving.length)
                 return deps.say(channel.id, 'Não há servidores para sair.')
 
-            const kept = guilds.length - leaving.length
+            const kept = guilds.filter(g => !leaving.includes(g))
             const body = [
                 `Sair de ${count(leaving.length, ['servidor', 'servidores'])}?`,
                 listNames(leaving.map(g => g.name)),
-                ...(kept
+                ...(kept.length
                     ? [
-                          `Ficam ${count(kept, ['servidor', 'servidores'])}: os seus e os que você pediu para manter.`,
+                          `Ficam ${count(kept.length, ['servidor', 'servidores'])}: ${listNames(kept.map(g => g.name))}.`,
                       ]
                     : []),
             ].join('\n\n')
@@ -444,6 +466,7 @@ export function createCommands(deps: Deps): Command[] {
 
             launch(
                 channel.id,
+                userId,
                 'guilds',
                 {
                     title: 'Saindo de servidores',
@@ -463,7 +486,8 @@ export function createCommands(deps: Deps): Command[] {
         name: action.name,
         description: action.description,
         async execute(_, { channel }) {
-            if (!ensureIdle(channel.id)) return
+            const userId = begin(channel.id)
+            if (!userId) return
             const relations = await list(channel.id, '/users/@me/relationships')
             if (!relations) return
             const targets = relations.filter(r => r.type === action.type)
@@ -474,6 +498,7 @@ export function createCommands(deps: Deps): Command[] {
 
             launch(
                 channel.id,
+                userId,
                 'friends',
                 action.info,
                 runDeletes<any>(

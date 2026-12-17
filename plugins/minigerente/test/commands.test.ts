@@ -6,10 +6,24 @@ import type { Reply, RestApi } from '../runner'
 
 const reply = (status: number, body: any = null): Reply => ({ status, body })
 
+interface Control {
+    user: string | undefined
+    tasks: ReturnType<typeof createTasks>
+}
+
 function setup(
     data: Record<string, any>,
-    { confirm = true, slow = false } = {},
+    {
+        confirm = true,
+        slow = false,
+        onConfirm = () => {},
+    }: {
+        confirm?: boolean
+        slow?: boolean
+        onConfirm?: (control: Control) => void
+    } = {},
 ) {
+    const control = { user: 'me' } as Control
     const calls: string[] = []
     const said: string[] = []
     const asked: string[] = []
@@ -27,6 +41,7 @@ function setup(
         },
     }
     const tasks = createTasks()
+    control.tasks = tasks
     const commands = createCommands({
         api: () => api,
         env: {
@@ -36,9 +51,10 @@ function setup(
                     : Promise.resolve(),
             random: () => 0,
         },
-        userId: () => 'me',
+        userId: () => control.user,
         confirm: async (title, body) => {
             asked.push(`${title} | ${body}`)
+            onConfirm(control)
             return confirm
         },
         say: (_, text) => {
@@ -183,7 +199,7 @@ describe('/limpar-mensagens', () => {
         })
         await s.run('limpar-mensagens', { quantidade: 1 })
         expect(s.asked).toEqual([
-            'Apagar mensagens | Apagar as 1 mais recentes nesta conversa? Isso não pode ser desfeito.',
+            'Apagar mensagens | Apagar a mais recente nesta conversa? Isso não pode ser desfeito.',
         ])
         expect(s.calls).toContain(`DELETE /channels/c1/messages/${mine.id}`)
         expect(s.said.at(-1)).toContain('1 mensagem apagada')
@@ -221,5 +237,68 @@ describe('tarefas', () => {
         expect(s.calls.filter(c => c.startsWith('DELETE')).length).toBeLessThan(
             50,
         )
+    })
+})
+
+describe('proteções dos comandos', () => {
+    const guilds = {
+        '/users/@me/guilds': [
+            { id: '11111111111111111', name: 'Meu', owner: true },
+            { id: '22222222222222222', name: 'Manter' },
+            { id: '33333333333333333', name: 'Sair' },
+        ],
+    }
+
+    test('"manter" com algo que não é ID de servidor seu não pergunta nem sai', async () => {
+        const s = setup(guilds)
+        await s.run('sair-servidores', { manter: 'Manter' })
+        await s.run('sair-servidores', { manter: '22222222222222229' })
+        expect(s.asked).toEqual([])
+        expect(s.said).toEqual([
+            'Em "manter", use só IDs de servidores (números): Manter.',
+            'Você não está nestes servidores: 22222222222222229. Confira os IDs em "manter".',
+        ])
+    })
+
+    test('a confirmação mostra quais servidores ficam', async () => {
+        const s = setup(guilds)
+        await s.run('sair-servidores', { manter: '22222222222222222' })
+        expect(s.asked[0]).toContain('Ficam 2 servidores: Meu, Manter')
+    })
+
+    test('trocar de conta antes de confirmar não mexe na outra conta', async () => {
+        const s = setup(
+            { '/users/@me/relationships': [{ id: 'a', type: 1 }] },
+            {
+                onConfirm: ctx => {
+                    ctx.user = 'outra'
+                },
+            },
+        )
+        await s.run('remover-amigos')
+        expect(s.calls.filter(c => c.startsWith('DELETE'))).toEqual([])
+    })
+
+    test('desligar o plugin durante a confirmação não começa nada', async () => {
+        const s = setup(
+            { '/users/@me/relationships': [{ id: 'a', type: 1 }] },
+            { onConfirm: ctx => ctx.tasks.close() },
+        )
+        await s.run('remover-amigos')
+        expect(s.calls.filter(c => c.startsWith('DELETE'))).toEqual([])
+        expect(s.tasks.current()).toBeNull()
+    })
+
+    test('num canal de servidor, pesquisa no servidor só neste canal', async () => {
+        const s = setup({})
+        await s.run(
+            'limpar-mensagens',
+            { 'manter-fixadas': 'true', quantidade: '5' },
+            { id: 'c9', guild_id: 'g1' },
+        )
+        expect(s.asked[0]).toBe(
+            'Apagar mensagens | Apagar as 5 mais recentes · mantendo as fixadas nesta conversa? Isso não pode ser desfeito.',
+        )
+        expect(s.calls).toContain('GET /guilds/g1/messages/search')
     })
 })

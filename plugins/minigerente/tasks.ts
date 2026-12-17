@@ -14,6 +14,7 @@ export interface Task {
 
 export function createTasks() {
     let current: Task | null = null
+    let isClosed = false
     let running: Promise<void> = Promise.resolve()
     const listeners = new Set<() => void>()
     let version = 0
@@ -38,7 +39,7 @@ export function createTasks() {
             work: (job: Job) => Promise<JobEnd>,
             finish: (task: Task, end: JobEnd) => void,
         ) {
-            if (current) return false
+            if (current || isClosed) return false
             const job = createJob(kind)
             job.changed = notify
             const task: Task = { info, job, channelId }
@@ -62,6 +63,12 @@ export function createTasks() {
             current.job.stopped = true
             notify()
             return true
+        },
+        closed: () => isClosed,
+        close() {
+            isClosed = true
+            if (current) current.job.stopped = true
+            notify()
         },
         idle: () => running,
     }

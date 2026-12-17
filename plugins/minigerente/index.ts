@@ -103,7 +103,7 @@ export default plugin({
         )
     },
     stop() {
-        instance.tasks?.stop()
+        instance.tasks?.close()
         instance.tasks = undefined
         instance.commands = []
         for (const unregister of unregisters) unregister()
