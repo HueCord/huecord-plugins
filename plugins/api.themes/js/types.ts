@@ -12,6 +12,7 @@ export interface ThemeGroupDefinition {
 
 export interface DiscordColors {
     raw: Record<string, string>
+    semantic?: Partial<Record<ThemeBase, Record<string, string>>>
 }
 
 export interface ThemeBackground {

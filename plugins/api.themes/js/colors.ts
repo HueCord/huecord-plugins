@@ -2,6 +2,7 @@ import { getModules } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { before, instead } from '@huecord/patcher'
 import { useSyncExternalStore } from 'react'
+import { defaultSemanticColors } from './semantic'
 import type { PreInitPluginApi } from '@huecord/plugins/types'
 import type { FC } from 'react'
 import type { DiscordColors, ThemeBase, ThemeColors } from './types'
@@ -168,8 +169,43 @@ export function resolveSemanticColor(theme: ThemeBase, name: string) {
     if (token) return internal.resolveSemanticColor(theme, token)
 }
 
+const Bases: ThemeBase[] = ['dark', 'darker', 'light', 'midnight']
+
+let semanticDefaults:
+    | { module: TokensModule; values: DiscordColors['semantic'] }
+    | undefined
+
+function semanticColors() {
+    if (!tokensModule) return
+    if (semanticDefaults?.module === tokensModule)
+        return semanticDefaults.values
+
+    const { colors: tokens, internal } = tokensModule.default
+    const current = colors
+    setThemeColors(undefined)
+    try {
+        const values = defaultSemanticColors(
+            Object.keys(tokens),
+            Bases,
+            (base, name) => {
+                try {
+                    return internal.resolveSemanticColor(base, tokens[name]!)
+                } catch {}
+            },
+        )
+        semanticDefaults = { module: tokensModule, values }
+        return values
+    } finally {
+        setThemeColors(current)
+    }
+}
+
 export function discordColors(): DiscordColors | undefined {
-    if (rawColors) return { raw: { ...rawColors, ...rawOriginals } }
+    if (rawColors)
+        return {
+            raw: { ...rawColors, ...rawOriginals },
+            semantic: semanticColors(),
+        }
 }
 
 interface RootThemeContextProviderProps {
