@@ -1194,13 +1194,26 @@
         }
       },
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.0.1"
       },
       "versions": {
         "1.0.0": {
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.rich-presence@1.0.0.zip",
           "sha256": "e1f730509b697f4bfbb6b9fa6555cf851cf464a0accc9e8784ed907cf908e433",
           "size": 3596,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        },
+        "1.0.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.rich-presence@1.0.1.zip",
+          "sha256": "051a4b471202f2376ea7c4d3efef393d4c8fe3925324735588528adf91f6fa9b",
+          "size": 4077,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
