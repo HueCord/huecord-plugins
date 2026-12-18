@@ -1,13 +1,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
-
-interface IndexPlugin {
-    name: string
-    description: string
-    author: string
-    contributors?: string[]
-    channels: Record<string, string>
-}
+import { renderTable } from './readme-table'
+import type { IndexPlugin, TableRow } from './readme-table'
 
 const { values } = parseArgs({
     options: {
@@ -22,35 +16,17 @@ const { plugins } = JSON.parse(readFileSync(values.index, 'utf8')) as {
     plugins: Record<string, IndexPlugin>
 }
 
-const cell = (text: string) =>
-    text.replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|')
-
 function table(pluginsDir: string): string {
-    const rows = readdirSync(pluginsDir)
+    const rows: TableRow[] = readdirSync(pluginsDir)
         .filter(name => existsSync(`${pluginsDir}/${name}/manifest.json`))
         .flatMap(name => {
             const { id } = JSON.parse(
                 readFileSync(`${pluginsDir}/${name}/manifest.json`, 'utf8'),
             ) as { id: string }
             const plugin = plugins[id]
-            return plugin ? [{ name, plugin }] : []
+            return plugin ? [{ path: `${pluginsDir}/${name}`, plugin }] : []
         })
-        .sort((a, b) => a.plugin.name.localeCompare(b.plugin.name))
-
-    if (!rows.length) return '_Nothing published yet._'
-
-    return [
-        '| Name | Description | Authors | Version |',
-        '| --- | --- | --- | --- |',
-        ...rows.map(({ name, plugin }) => {
-            const authors = [
-                plugin.author,
-                ...(plugin.contributors ?? []),
-            ].filter(Boolean)
-            const version = plugin.channels.latest ?? plugin.channels.beta ?? ''
-            return `| [${cell(plugin.name)}](${pluginsDir}/${name}) | ${cell(plugin.description)} | ${cell(authors.join(', '))} | ${version} |`
-        }),
-    ].join('\n')
+    return renderTable(rows)
 }
 
 let readme = readFileSync(values.readme, 'utf8')
