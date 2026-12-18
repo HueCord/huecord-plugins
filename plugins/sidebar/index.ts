@@ -1,3 +1,4 @@
+import { RootNavigationRef } from '@huecord/discord/modules/main_tabs_v2'
 import { before } from '@huecord/patcher'
 import { ReactJSXRuntime } from '@huecord/react'
 import { createEntryPatcher } from './buttons'
@@ -6,11 +7,22 @@ import {
     isGuildsBarListProps,
     resetLayoutBridge,
 } from './layout'
+import { openSettingsRoute } from './navigation'
 import { createRegistry } from './registry'
+import type { NavigationLike } from './navigation'
 import type { SidebarButton } from './registry'
 
 export interface SidebarApi {
     addButton(button: SidebarButton): () => void
+    openSettings(pluginId: string): void
+}
+
+function openSettings(pluginId: string) {
+    const navigation = RootNavigationRef.getRootNavigationRef() as
+        | NavigationLike
+        | undefined
+    if (!navigation) throw new Error('A navegação do Discord ainda não abriu')
+    openSettingsRoute(navigation, pluginId)
 }
 
 const registry = createRegistry()
@@ -30,6 +42,7 @@ export default plugin({
         decorate(dependent => {
             ;(dependent.api as unknown as { sidebar: SidebarApi }).sidebar = {
                 addButton: registry.add,
+                openSettings,
             }
         })
 

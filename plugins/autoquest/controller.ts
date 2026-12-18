@@ -45,6 +45,34 @@ export interface State {
     running: RunningQuest | null
     lastResult: QuestResult | null
     premium: boolean
+    claiming: string[]
+}
+
+export type ClaimResult =
+    | { ok: true; code: string | null }
+    | { ok: false; message: string }
+
+const RewardCode = 1
+
+const CaptchaText =
+    'O Discord pediu uma verificação. Resgate este prêmio em Missões, no Discord.'
+
+function claimFailure(reply: Reply): string {
+    const body = reply.body
+    if (body?.captcha_key || body?.captcha_sitekey) return CaptchaText
+    if (reply.status === 429)
+        return 'O Discord pediu para esperar. Tente de novo em alguns segundos.'
+    if (reply.status === 401 || reply.status === 403)
+        return `O Discord recusou o resgate (HTTP ${reply.status}).`
+    const errors: unknown[] = Array.isArray(body?.errors) ? body.errors : []
+    const message =
+        errors
+            .map((error: any) => error?.message)
+            .filter(Boolean)
+            .join(', ') || body?.message
+    return message
+        ? `Não deu para resgatar: ${message}`
+        : `Não deu para resgatar (HTTP ${reply.status}).`
 }
 
 export interface Clock {
@@ -80,6 +108,7 @@ export const EmptyState: State = {
     running: null,
     lastResult: null,
     premium: false,
+    claiming: [],
 }
 
 const realClock: Clock = {
@@ -227,6 +256,10 @@ export function createController(options: Options) {
             ),
             consoleStart: guard(quest => api.consoleStart(quest)),
             consoleStop: guard(quest => api.consoleStop(quest)),
+            claimReward: guard((quest, platform: number) =>
+                api.claimReward(quest, platform),
+            ),
+            fetchRewardCode: guard(quest => api.fetchRewardCode(quest)),
         }
         const pc: DesktopApi | undefined =
             desktop && pcEnabled()
@@ -317,6 +350,54 @@ export function createController(options: Options) {
         if (!halted) await refresh()
     }
 
+    async function claim(
+        questId: string,
+        platform: number,
+    ): Promise<ClaimResult> {
+        const fail = (message: string): ClaimResult => {
+            options.notify(message, false)
+            return { ok: false, message }
+        }
+        if (disposed) return fail('O AutoQuest foi desligado.')
+        followAccount()
+        const forUser = owner
+        if (!forUser) return fail('Entre na sua conta do Discord.')
+        const quest = state.quests.find(q => q.id === questId)
+        if (quest?.status !== 'completed')
+            return fail('Essa missão ainda não pode ser resgatada.')
+        if (state.claiming.includes(questId))
+            return fail('Esse prêmio já está sendo resgatado.')
+
+        set({ claiming: [...state.claiming, questId] })
+        try {
+            const reply = await options.api.claimReward(quest, platform)
+            if (options.userId() !== forUser)
+                return fail('A conta mudou durante o resgate.')
+            const failed =
+                reply.status < 200 ||
+                reply.status >= 300 ||
+                (Array.isArray(reply.body?.errors) &&
+                    reply.body.errors.length > 0)
+            if (failed) return fail(claimFailure(reply))
+
+            let code: string | null = null
+            if (quest.reward.type === RewardCode) {
+                const found = await options.api.fetchRewardCode(quest)
+                if (
+                    found.status === 200 &&
+                    typeof found.body?.code === 'string'
+                )
+                    code = found.body.code
+            }
+            set({ quests: state.quests.filter(q => q.id !== questId) })
+            options.notify(`Prêmio de ${quest.name} resgatado!`, true)
+            void refresh()
+            return { ok: true, code }
+        } finally {
+            set({ claiming: state.claiming.filter(id => id !== questId) })
+        }
+    }
+
     async function checkPremium(force = false) {
         const userId = options.userId()
         if (disposed || !userId) return
@@ -394,6 +475,7 @@ export function createController(options: Options) {
         refresh,
         checkStanding,
         start,
+        claim,
         cancel: () => abort?.abort(),
         checkPremium,
         autoTick,

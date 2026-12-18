@@ -1,4 +1,5 @@
 import { getAssetIdByName } from '@huecord/assets'
+import { ToastActionCreators } from '@huecord/discord/actions'
 import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
 import { useEffect, useState, useSyncExternalStore } from 'react'
@@ -65,7 +66,12 @@ function SidebarItem({ button }: { button: SidebarButton }) {
                 onPress={() => {
                     try {
                         button.onPress()
-                    } catch {}
+                    } catch (error) {
+                        ToastActionCreators.open('SIDEBAR_BUTTON_ERROR', {
+                            text: `${button.label}: ${error instanceof Error ? error.message : String(error)}`,
+                            variant: 'critical',
+                        })
+                    }
                 }}
             />
             {button.useBadge && <Badge use={button.useBadge} />}

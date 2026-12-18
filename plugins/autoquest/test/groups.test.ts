@@ -5,7 +5,7 @@ import type { Quest } from '../quests'
 const q = (id: string, status: Quest['status']) => ({ id, status }) as Quest
 
 describe('groupQuests', () => {
-    test('separa em andamento, para fazer e concluídas', () =>
+    test('prêmios para coletar primeiro, depois em andamento e para fazer', () =>
         expect(
             groupQuests(
                 [
@@ -17,9 +17,9 @@ describe('groupQuests', () => {
                 null,
             ).map(g => [g.key, g.title, g.quests.map(x => x.id)]),
         ).toEqual([
+            ['completed', 'Prêmios para coletar', ['c']],
             ['progress', 'Em andamento', ['b']],
             ['todo', 'Para fazer', ['a', 'd']],
-            ['completed', 'Concluídas', ['c']],
         ]))
 
     test('a missão rodando vai para em andamento', () =>

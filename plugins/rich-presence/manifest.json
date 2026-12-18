@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "huecord.rich-presence",
+  "name": "Rich Presence",
+  "description": "Crie um Rich Presence personalizado no seu perfil: nome, textos, imagens, botões e tempo, direto do celular.",
+  "i18n": {
+    "en": {
+      "name": "Rich Presence",
+      "description": "Create a custom Rich Presence on your profile: name, text, images, buttons and elapsed time, right from your phone."
+    }
+  },
+  "author": "HueCord",
+  "icon": "GameControllerIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

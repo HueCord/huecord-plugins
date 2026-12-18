@@ -64,6 +64,14 @@ function setup({
         }),
         consoleStart: async () => ({ status: 200, body: { started: true } }),
         consoleStop: async () => ({ status: 204, body: null }),
+        claimReward: async () => ({
+            status: 200,
+            body: { claimed_at: 'x', entitlements: [], errors: [] },
+        }),
+        fetchRewardCode: async () => ({
+            status: 200,
+            body: { code: 'ABCD-1234' },
+        }),
     }
     const wrapped = Object.fromEntries(
         Object.entries(base).map(([kind, fn]) => [
@@ -423,5 +431,105 @@ describe('controller', () => {
         release()
         await run
         expect(notes).toEqual([])
+    })
+})
+
+describe('coletar prêmio', () => {
+    const done = { user_status: { completed_at: '2026-12-10T00:00:00Z' } }
+    const codeQuest = () => {
+        const quest = raw('c', 'WATCH_VIDEO', done)
+        quest.config.rewards_config = { rewards: [{ type: 1 }] } as any
+        return quest
+    }
+
+    test('resgata a concluída, tira da lista e avisa', async () => {
+        let claimed = false
+        const { controller, calls, notes } = setup({
+            api: {
+                fetchQuests: async () =>
+                    list(...(claimed ? [] : [raw('1', 'WATCH_VIDEO', done)])),
+                claimReward: async () => {
+                    claimed = true
+                    return {
+                        status: 200,
+                        body: { claimed_at: 'x', errors: [] },
+                    }
+                },
+            },
+        })
+        await controller.refresh()
+        const result = await controller.claim('1', 0)
+        expect(result).toEqual({ ok: true, code: null })
+        expect(calls).toContain('claimReward')
+        expect(controller.getState().quests).toEqual([])
+        expect(notes.at(-1)).toEqual(['Prêmio de Missão 1 resgatado!', true])
+    })
+
+    test('prêmio em código mostra o código', async () => {
+        const { controller } = setup({
+            api: { fetchQuests: async () => list(codeQuest()) },
+        })
+        await controller.refresh()
+        expect(await controller.claim('c', 0)).toEqual({
+            ok: true,
+            code: 'ABCD-1234',
+        })
+    })
+
+    test('não resgata missão que ainda não foi concluída', async () => {
+        const { controller, calls } = setup({
+            api: { fetchQuests: async () => list(raw('1', 'WATCH_VIDEO')) },
+        })
+        await controller.refresh()
+        const result = await controller.claim('1', 0)
+        expect(result.ok).toBe(false)
+        expect(calls).not.toContain('claimReward')
+    })
+
+    test('captcha pede para resgatar no Discord', async () => {
+        const { controller } = setup({
+            api: {
+                fetchQuests: async () => list(raw('1', 'WATCH_VIDEO', done)),
+                claimReward: async () => ({
+                    status: 400,
+                    body: { captcha_key: ['captcha-required'] },
+                }),
+            },
+        })
+        await controller.refresh()
+        expect(await controller.claim('1', 0)).toEqual({
+            ok: false,
+            message:
+                'O Discord pediu uma verificação. Resgate este prêmio em Missões, no Discord.',
+        })
+    })
+
+    test('erros devolvidos pelo Discord contam como falha', async () => {
+        const { controller } = setup({
+            api: {
+                fetchQuests: async () => list(raw('1', 'WATCH_VIDEO', done)),
+                claimReward: async () => ({
+                    status: 200,
+                    body: { errors: [{ message: 'Sem estoque' }] },
+                }),
+            },
+        })
+        await controller.refresh()
+        expect(await controller.claim('1', 0)).toEqual({
+            ok: false,
+            message: 'Não deu para resgatar: Sem estoque',
+        })
+    })
+
+    test('a conta mudou antes de resgatar não mexe na outra conta', async () => {
+        const { controller, calls, account } = setup({
+            api: {
+                fetchQuests: async () => list(raw('1', 'WATCH_VIDEO', done)),
+            },
+        })
+        await controller.refresh()
+        account.user = '2'
+        expect((await controller.claim('1', 0)).ok).toBe(false)
+        expect(calls).not.toContain('claimReward')
     })
 })

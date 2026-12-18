@@ -44,6 +44,8 @@ export interface Quest {
     heroUrl: string | null
     iconUrl: string | null
     colors: [string, string] | null
+    platforms: number[]
+    claimUntil: number | null
 }
 
 export interface QuestList {
@@ -165,6 +167,27 @@ function pickTask(taskConfig: any, desktop: boolean) {
         : undefined
 }
 
+function anyTask(taskConfig: any) {
+    const tasks = isRecord(taskConfig?.tasks)
+        ? Object.values(taskConfig.tasks)
+        : []
+    const target = tasks
+        .map((task: any) => Number(task?.target))
+        .find(value => Number.isFinite(value) && value > 0)
+    return {
+        types: ['PLAY_ACTIVITY'] as TaskType[],
+        target: target ?? 1,
+        applicationId: null,
+    }
+}
+
+function platformsOf(value: unknown): number[] {
+    const list = (Array.isArray(value) ? value : [])
+        .map(Number)
+        .filter(n => Number.isInteger(n) && n >= 0)
+    return list.length ? [...new Set(list)] : [0]
+}
+
 export function listQuests(
     data: any,
     now: number,
@@ -190,9 +213,12 @@ export function listQuests(
         const startsAt = parseTime(config.starts_at)
         const enrolledAt = parseTime(status?.enrolled_at)
         const completed = parseTime(status?.completed_at) !== null
+        const claimUntil = parseTime(config.rewards_config?.rewards_expire_at)
+        const openUntil =
+            completed && claimUntil !== null ? claimUntil : expiresAt
 
         if (excluded.has(id) || status?.claimed_at) continue
-        if (expiresAt === null || expiresAt <= now) continue
+        if (openUntil === null || openUntil <= now) continue
         if (startsAt !== null && startsAt > now) continue
         if (
             (Array.isArray(config.features) ? config.features : []).some(
@@ -202,7 +228,10 @@ export function listQuests(
             continue
         if (blockedUntil !== null && enrolledAt === null && !completed) continue
 
-        const task = pickTask(config.task_config_v2, desktop)
+        const task = completed
+            ? (pickTask(config.task_config_v2, true) ??
+              anyTask(config.task_config_v2))
+            : pickTask(config.task_config_v2, desktop)
         if (!task) {
             if (task === null && !completed) elsewhere++
             continue
@@ -237,7 +266,7 @@ export function listQuests(
                 : enrolledAt !== null && progress > 0
                   ? 'progress'
                   : 'todo',
-            expiresAt,
+            expiresAt: expiresAt ?? openUntil,
             enrolledAt,
             reward: {
                 type: Number(reward?.type) || 0,
@@ -259,6 +288,8 @@ export function listQuests(
                 typeof primary === 'string' && typeof secondary === 'string'
                     ? [primary, secondary]
                     : null,
+            platforms: platformsOf(config.rewards_config?.platforms),
+            claimUntil,
         })
     }
 
@@ -275,6 +306,16 @@ export const sortQuests = (quests: Quest[], order: QuestOrder) =>
     [...quests].sort(Comparators[order])
 
 export const enrollBody = (quest: Pick<Quest, 'trafficMetadataSealed'>) => ({
+    location: EnrollLocation,
+    metadata_sealed: null,
+    traffic_metadata_sealed: quest.trafficMetadataSealed ?? null,
+})
+
+export const claimBody = (
+    quest: Pick<Quest, 'trafficMetadataSealed'>,
+    platform: number,
+) => ({
+    platform,
     location: EnrollLocation,
     metadata_sealed: null,
     traffic_metadata_sealed: quest.trafficMetadataSealed ?? null,

@@ -31,6 +31,31 @@ afterEach(() => {
 })
 
 describe('createQuestApi', () => {
+    test('resgata o prêmio e busca o código pelo HTTP do Discord', async () => {
+        const { http, calls } = fakeHttp(ok)
+        const api = createQuestApi(() => http)
+
+        await api.claimReward(quest, 1)
+        await api.fetchRewardCode(quest)
+
+        expect(calls).toEqual([
+            {
+                method: 'post',
+                options: {
+                    url: '/quests/77/claim-reward',
+                    body: {
+                        platform: 1,
+                        location: 12,
+                        metadata_sealed: null,
+                        traffic_metadata_sealed: 'sealed',
+                    },
+                },
+            },
+            { method: 'get', options: { url: '/quests/77/reward-code' } },
+        ])
+        expect(fetchCalls).toBe(0)
+    })
+
     test('usa só o HTTP do próprio Discord, nas rotas certas', async () => {
         const { http, calls } = fakeHttp(ok)
         const api = createQuestApi(() => http)

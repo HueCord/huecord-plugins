@@ -23,6 +23,7 @@ interface SidebarApi {
         order?: number
         onPress(): void
     }): () => void
+    openSettings?(pluginId: string): void
 }
 
 interface ActionSheetPatcher {
@@ -67,7 +68,9 @@ export default plugin({
         const tasks = createTasks()
         const open = () => {
             try {
-                pluginSettings?.openPluginSettings(plugin.manifest.id)
+                if (sidebar?.openSettings)
+                    sidebar.openSettings(plugin.manifest.id)
+                else pluginSettings?.openPluginSettings(plugin.manifest.id)
             } catch (error) {
                 plugin.reportError(error)
             }

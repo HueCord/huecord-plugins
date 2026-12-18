@@ -21,6 +21,7 @@ interface SidebarApi {
         onPress(): void
         useBadge?(): number | null
     }): () => void
+    openSettings?(pluginId: string): void
 }
 
 interface PluginSettingsApi {
@@ -104,7 +105,11 @@ export default plugin<{ jsonStorage: Settings }>({
                     label: 'AutoQuest',
                     order: 10,
                     onPress: () =>
-                        pluginSettings?.openPluginSettings(plugin.manifest.id),
+                        sidebar.openSettings
+                            ? sidebar.openSettings(plugin.manifest.id)
+                            : pluginSettings?.openPluginSettings(
+                                  plugin.manifest.id,
+                              ),
                     useBadge: () =>
                         useSyncExternalStore(controller.subscribe, () =>
                             pendingCount(controller.getState()),

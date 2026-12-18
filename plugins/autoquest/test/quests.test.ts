@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import {
     assetUrl,
+    claimBody,
     EnrollLocation,
     enrollBody,
     listQuests,
@@ -76,6 +77,8 @@ describe('listQuests', () => {
             heroUrl: 'https://cdn.discordapp.com/assets/quests/1/hero.png',
             iconUrl: 'https://cdn.discordapp.com/assets/quests/1/tile.png',
             colors: ['#111111', '#222222'],
+            platforms: [0],
+            claimUntil: null,
         })
     })
 
@@ -123,6 +126,100 @@ describe('listQuests', () => {
             now,
         ).quests
         expect(quest?.status).toBe('completed')
+    })
+
+    test('concluída ainda dá para resgatar depois que a missão acaba', () => {
+        const done = {
+            enrolled_at: '2026-12-01T00:00:00Z',
+            completed_at: '2026-12-02T00:00:00Z',
+        }
+        const { quests } = listQuests(
+            {
+                quests: [
+                    raw('resgatavel', {
+                        config: {
+                            expires_at: '2026-12-05T00:00:00Z',
+                            rewards_config: {
+                                rewards: [{ type: 4, orb_quantity: 700 }],
+                                rewards_expire_at: '2027-01-05T00:00:00Z',
+                                platforms: [1, 2],
+                            },
+                        },
+                        user_status: done,
+                    }),
+                    raw('premio-vencido', {
+                        config: {
+                            expires_at: '2026-12-05T00:00:00Z',
+                            rewards_config: {
+                                rewards: [{ type: 4 }],
+                                rewards_expire_at: '2026-12-10T00:00:00Z',
+                            },
+                        },
+                        user_status: done,
+                    }),
+                    raw('sem-prazo', {
+                        config: { expires_at: '2026-12-05T00:00:00Z' },
+                        user_status: done,
+                    }),
+                ],
+            },
+            now,
+        )
+        expect(quests.map(q => q.id)).toEqual(['resgatavel'])
+        expect(quests[0]?.status).toBe('completed')
+        expect(quests[0]?.platforms).toEqual([1, 2])
+        expect(quests[0]?.claimUntil).toBe(Date.parse('2027-01-05T00:00:00Z'))
+    })
+
+    test('concluída de PC aparece para resgatar mesmo com PC desligado', () => {
+        const list = listQuests(
+            {
+                quests: [
+                    raw('pc', {
+                        ...tasks({
+                            PLAY_ON_DESKTOP: {
+                                type: 'PLAY_ON_DESKTOP',
+                                target: 900,
+                            },
+                        }),
+                        user_status: { completed_at: '2026-12-10T00:00:00Z' },
+                    }),
+                ],
+            },
+            now,
+        )
+        expect(list.quests.map(q => q.id)).toEqual(['pc'])
+        expect(list.elsewhere).toBe(0)
+    })
+
+    test('concluída com tarefa desconhecida ainda dá para resgatar', () => {
+        const list = listQuests(
+            {
+                quests: [
+                    raw('conquista', {
+                        ...tasks({
+                            ACHIEVEMENT_IN_GAME: {
+                                type: 'ACHIEVEMENT_IN_GAME',
+                                target: 1,
+                            },
+                        }),
+                        user_status: { completed_at: '2026-12-10T00:00:00Z' },
+                    }),
+                ],
+            },
+            now,
+        )
+        expect(list.quests[0]?.status).toBe('completed')
+        expect(list.quests[0]?.progress).toBe(list.quests[0]?.target)
+    })
+
+    test('resgata como a tela de missões do celular', () => {
+        expect(claimBody({ trafficMetadataSealed: 'sealed' }, 2)).toEqual({
+            platform: 2,
+            location: EnrollLocation,
+            metadata_sealed: null,
+            traffic_metadata_sealed: 'sealed',
+        })
     })
 
     test('separa para fazer e em andamento', () => {

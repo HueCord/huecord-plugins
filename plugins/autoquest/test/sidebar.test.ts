@@ -5,12 +5,12 @@ import type { Quest } from '../quests'
 const q = (status: Quest['status']) => ({ status }) as Quest
 
 describe('pendingCount', () => {
-    test('conta só as missões que ainda dá para fazer', () => {
+    test('conta as missões para fazer e os prêmios para coletar', () => {
         expect(
             pendingCount({
                 quests: [q('todo'), q('progress'), q('completed'), q('todo')],
             }),
-        ).toBe(3)
+        ).toBe(4)
         expect(pendingCount({ quests: [] })).toBe(0)
     })
 })

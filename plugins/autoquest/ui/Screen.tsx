@@ -9,6 +9,7 @@ import { DefaultSettings, EmptyState } from '../controller'
 import { groupQuests } from '../groups'
 import { instance } from '../instance'
 import AccountBanner from './AccountBanner'
+import { claimQuest } from './claim'
 import PaymentSheet from './PaymentSheet'
 import QuestCard from './QuestCard'
 import type { PluginSettingsComponent } from '@huecord/plugins/types'
@@ -37,7 +38,7 @@ const Orders: [QuestOrder, string][] = [
     ['fastest', 'As mais rápidas primeiro'],
 ]
 
-const CollapsedByDefault: ReadonlySet<QuestStatus> = new Set(['completed'])
+const CollapsedByDefault: ReadonlySet<QuestStatus> = new Set()
 
 const noop = () => () => {}
 
@@ -100,8 +101,10 @@ function QuestGroup({
                                 : null
                         }
                         disabled={!!state.running || blocked}
+                        claiming={state.claiming.includes(quest.id)}
                         onStart={() => void controller.start(quest.id)}
                         onCancel={() => controller.cancel()}
+                        onClaim={() => void claimQuest(controller, quest)}
                     />
                 ))}
         </Stack>

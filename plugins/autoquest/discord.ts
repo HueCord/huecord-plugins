@@ -1,4 +1,4 @@
-import { enrollBody } from './quests'
+import { claimBody, enrollBody } from './quests'
 import type { Quest } from './quests'
 
 export interface Reply {
@@ -20,6 +20,8 @@ export interface QuestApi {
     videoProgress(quest: Quest, timestamp: number): Promise<Reply>
     consoleStart(quest: Quest): Promise<Reply>
     consoleStop(quest: Quest): Promise<Reply>
+    claimReward(quest: Quest, platform: number): Promise<Reply>
+    fetchRewardCode(quest: Quest): Promise<Reply>
 }
 
 const TimeoutMs = 30_000
@@ -67,5 +69,11 @@ export function createQuestApi(
             post(`/quests/${quest.id}/video-progress`, { timestamp }),
         consoleStart: quest => post(`/quests/${quest.id}/console/start`),
         consoleStop: quest => post(`/quests/${quest.id}/console/stop`),
+        claimReward: (quest, platform) =>
+            post(
+                `/quests/${quest.id}/claim-reward`,
+                claimBody(quest, platform),
+            ),
+        fetchRewardCode: quest => get(`/quests/${quest.id}/reward-code`),
     }
 }

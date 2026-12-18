@@ -7,9 +7,9 @@ export interface QuestGroup {
 }
 
 const Groups: [QuestStatus, string][] = [
+    ['completed', 'Prêmios para coletar'],
     ['progress', 'Em andamento'],
     ['todo', 'Para fazer'],
-    ['completed', 'Concluídas'],
 ]
 
 export function groupQuests(

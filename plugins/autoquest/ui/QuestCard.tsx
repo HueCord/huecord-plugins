@@ -42,8 +42,10 @@ interface Props {
     quest: Quest
     running: RunningQuest | null
     disabled: boolean
+    claiming: boolean
     onStart(): void
     onCancel(): void
+    onClaim(): void
 }
 
 const percent = (progress: number, target: number) =>
@@ -53,8 +55,10 @@ export default function QuestCard({
     quest,
     running,
     disabled,
+    claiming,
     onStart,
     onCancel,
+    onClaim,
 }: Props) {
     const styles = useStyles()
     const [bannerFailed, setBannerFailed] = useState(false)
@@ -155,12 +159,25 @@ export default function QuestCard({
                 )}
 
                 {finished ? (
-                    <Text
-                        variant="text-sm/semibold"
-                        color="text-feedback-positive"
-                    >
-                        Concluída! Resgate o prêmio em Missões, no Discord
-                    </Text>
+                    <Stack spacing={8}>
+                        <Text
+                            variant="text-sm/semibold"
+                            color="text-feedback-positive"
+                        >
+                            {quest.claimUntil
+                                ? `Concluída! Colete até ${shortDate(quest.claimUntil)}`
+                                : 'Concluída! O prêmio está esperando por você'}
+                        </Text>
+                        <Button
+                            text={claiming ? 'Coletando...' : 'Coletar prêmio'}
+                            variant="primary"
+                            size="sm"
+                            icon={getAssetIdByName('GiftIcon')}
+                            loading={claiming}
+                            disabled={claiming}
+                            onPress={onClaim}
+                        />
+                    </Stack>
                 ) : running ? (
                     <Button
                         text="Cancelar"
