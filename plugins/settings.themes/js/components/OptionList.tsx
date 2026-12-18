@@ -12,6 +12,7 @@ import PluginSettingsButton from './PluginSettingsButton'
 import { subLabelOf } from './Previews'
 import ReloadButton from './ReloadButton'
 import type { EntryKind } from '@huecord/themes-api/store'
+import type { ReactNode } from 'react'
 import type { GroupRouteParams } from '../types'
 import type { Section } from '../utils/kinds'
 
@@ -36,9 +37,10 @@ export interface OptionListProps {
     kind: EntryKind
     sections: Section[]
     empty?: string
+    footer?: ReactNode
 }
 
-export function OptionList({ kind, sections, empty }: OptionListProps) {
+export function OptionList({ kind, sections, empty, footer }: OptionListProps) {
     const reloadNeeded = useReloadNeeded()
 
     return (
@@ -49,11 +51,14 @@ export function OptionList({ kind, sections, empty }: OptionListProps) {
             keyExtractor={section => section.key}
             ListHeaderComponent={reloadNeeded ? <ReloadButton /> : null}
             ListFooterComponent={
-                empty ? (
-                    <Text variant="text-sm/medium" color="text-muted">
-                        {empty}
-                    </Text>
-                ) : null
+                <Stack spacing={32}>
+                    {Boolean(empty) && (
+                        <Text variant="text-sm/medium" color="text-muted">
+                            {empty}
+                        </Text>
+                    )}
+                    {footer}
+                </Stack>
             }
             renderItem={({ item: section }) => (
                 <SectionGroup kind={kind} section={section} />

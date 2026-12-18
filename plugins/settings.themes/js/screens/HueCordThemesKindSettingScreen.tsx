@@ -2,6 +2,7 @@ import { getAssetIdByName } from '@huecord/assets'
 import Page from '@huecord/components/Page'
 import { Design } from '@huecord/discord/design'
 import { useLayoutEffect } from 'react'
+import { Downloadable } from '../components/Downloadable'
 import { OptionList } from '../components/OptionList'
 import { RouteNames, Setting } from '../constants'
 import { FontRoleLabels, Kinds, useKindSections } from '../utils/kinds'
@@ -65,6 +66,7 @@ export default function HueCordThemesKindSettingScreen({
                 kind={kind}
                 sections={sections}
                 empty={sections.length === 1 ? empty : undefined}
+                footer={role ? undefined : <Downloadable kind={kind} />}
             />
         </Page>
     )

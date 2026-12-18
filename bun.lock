@@ -113,8 +113,80 @@
         "@huecord/themes-api": "workspace:*",
       },
     },
+    "themes/emojis-blobmoji": {
+      "name": "@huecord/theme-emojis-blobmoji",
+      "devDependencies": {
+        "@huecord/themes-api": "workspace:*",
+      },
+    },
+    "themes/emojis-fluent": {
+      "name": "@huecord/theme-emojis-fluent",
+      "devDependencies": {
+        "@huecord/themes-api": "workspace:*",
+      },
+    },
+    "themes/emojis-noto": {
+      "name": "@huecord/theme-emojis-noto",
+      "devDependencies": {
+        "@huecord/themes-api": "workspace:*",
+      },
+    },
+    "themes/emojis-openmoji": {
+      "name": "@huecord/theme-emojis-openmoji",
+      "devDependencies": {
+        "@huecord/themes-api": "workspace:*",
+      },
+    },
+    "themes/emojis-twemoji": {
+      "name": "@huecord/theme-emojis-twemoji",
+      "devDependencies": {
+        "@huecord/themes-api": "workspace:*",
+      },
+    },
     "themes/google-sans-flex": {
       "name": "@palmdevs/huecord-google-sans-flex-font",
+      "devDependencies": {
+        "@huecord/themes-api": "workspace:*",
+      },
+    },
+    "themes/huecord-colors": {
+      "name": "@huecord/theme-huecord-colors",
+      "devDependencies": {
+        "@huecord/themes-api": "workspace:*",
+      },
+    },
+    "themes/huecord-fonts": {
+      "name": "@huecord/theme-huecord-fonts",
+      "devDependencies": {
+        "@huecord/themes-api": "workspace:*",
+      },
+    },
+    "themes/icons-fluent": {
+      "name": "@huecord/theme-icons-fluent",
+      "devDependencies": {
+        "@huecord/themes-api": "workspace:*",
+      },
+    },
+    "themes/icons-lucide": {
+      "name": "@huecord/theme-icons-lucide",
+      "devDependencies": {
+        "@huecord/themes-api": "workspace:*",
+      },
+    },
+    "themes/icons-material": {
+      "name": "@huecord/theme-icons-material",
+      "devDependencies": {
+        "@huecord/themes-api": "workspace:*",
+      },
+    },
+    "themes/icons-phosphor": {
+      "name": "@huecord/theme-icons-phosphor",
+      "devDependencies": {
+        "@huecord/themes-api": "workspace:*",
+      },
+    },
+    "themes/icons-tabler": {
+      "name": "@huecord/theme-icons-tabler",
       "devDependencies": {
         "@huecord/themes-api": "workspace:*",
       },
@@ -291,6 +363,30 @@
     "@huecord/plugin-cli": ["@huecord/plugin-cli@workspace:packages/plugin-cli"],
 
     "@huecord/shiki-codeblocks": ["@huecord/shiki-codeblocks@workspace:plugins/shiki-codeblocks"],
+
+    "@huecord/theme-emojis-blobmoji": ["@huecord/theme-emojis-blobmoji@workspace:themes/emojis-blobmoji"],
+
+    "@huecord/theme-emojis-fluent": ["@huecord/theme-emojis-fluent@workspace:themes/emojis-fluent"],
+
+    "@huecord/theme-emojis-noto": ["@huecord/theme-emojis-noto@workspace:themes/emojis-noto"],
+
+    "@huecord/theme-emojis-openmoji": ["@huecord/theme-emojis-openmoji@workspace:themes/emojis-openmoji"],
+
+    "@huecord/theme-emojis-twemoji": ["@huecord/theme-emojis-twemoji@workspace:themes/emojis-twemoji"],
+
+    "@huecord/theme-huecord-colors": ["@huecord/theme-huecord-colors@workspace:themes/huecord-colors"],
+
+    "@huecord/theme-huecord-fonts": ["@huecord/theme-huecord-fonts@workspace:themes/huecord-fonts"],
+
+    "@huecord/theme-icons-fluent": ["@huecord/theme-icons-fluent@workspace:themes/icons-fluent"],
+
+    "@huecord/theme-icons-lucide": ["@huecord/theme-icons-lucide@workspace:themes/icons-lucide"],
+
+    "@huecord/theme-icons-material": ["@huecord/theme-icons-material@workspace:themes/icons-material"],
+
+    "@huecord/theme-icons-phosphor": ["@huecord/theme-icons-phosphor@workspace:themes/icons-phosphor"],
+
+    "@huecord/theme-icons-tabler": ["@huecord/theme-icons-tabler@workspace:themes/icons-tabler"],
 
     "@huecord/themes-api": ["@huecord/themes-api@workspace:plugins/api.themes"],
 
