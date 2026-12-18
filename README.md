@@ -110,7 +110,7 @@
 | [**Painter**](plugins/painter) | Fornece uma biblioteca para facilitar temas dinâmicos | [cocobo1](https://github.com/c0c0b01), [kmmiio99o](https://github.com/kmmiio99o) | `1.0.2` |
 | [**Prévia de links de mensagens**](plugins/message-link-preview) | Veja a prévia e interaja com as mensagens para as quais você recebeu links. | [Palm](https://github.com/PalmDevs) | `1.0.2` |
 | [**Registro de mensagens**](plugins/message-logger) | Mantém mensagens excluídas, anexos e histórico de edições. | [Palm](https://github.com/PalmDevs) | `1.0.2` |
-| [**Rich Presence**](plugins/rich-presence) | Crie um Rich Presence personalizado no seu perfil: nome, textos, imagens, botões e tempo, direto do celular. | HueCord | `1.0.0` |
+| [**Rich Presence**](plugins/rich-presence) | Crie um Rich Presence personalizado no seu perfil: nome, textos, imagens, botões e tempo, direto do celular. | HueCord | `1.0.1` |
 | [**Sem cópia de incorporações**](plugins/no-embed-copy) | Faz com que tocar em uma incorporação não copie mais o conteúdo dela. | [thororen](https://github.com/thororen1234), [redstonekasi](https://github.com/redstonekasi) | `1.0.2` |
 | [**Sem hífens**](plugins/dashless) | Troca os hífens dos nomes de canais de texto por espaços. | k1ng_op | `1.0.2` |
 | [**Sem propaganda do Nitro**](plugins/no-nitro-ads) | Esconde as ofertas de Nitro, o botão de presente, a Loja e os avisos de exclusivo do Nitro. | HueCord | `1.0.1` |
