@@ -882,7 +882,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.1.0"
       },
       "versions": {
         "1.0.1": {
@@ -915,6 +915,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.api.themes@1.0.3.zip",
           "sha256": "4ec76c7133a00e6dd0aa06339a91716899d35019d7e3bfc5609d7bcdeac009dc",
           "size": 65664,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
+        },
+        "1.1.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.api.themes@1.1.0.zip",
+          "sha256": "835719d5f9766167e1622d73becd3c7b3b790e6deff57708f19b2039a539ebd4",
+          "size": 65821,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -1042,6 +1055,336 @@
               "version": ">=1 <2"
             },
             "huecord.settings.plugins": {}
+          }
+        }
+      }
+    },
+    "huecord.emojis.blobmoji": {
+      "name": "Emojis Blobmoji",
+      "description": "Troca os emojis do Discord pelos emojis Blobmoji.",
+      "author": "HueCord",
+      "icon": "ReactionIcon",
+      "i18n": {
+        "en": {
+          "name": "Blobmoji Emojis",
+          "description": "Replaces Discord's emojis with Blobmoji emojis."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.emojis.blobmoji@1.0.0.zip",
+          "sha256": "41c581905b1db2a3c20987fa05bf6f135d3debee58724ad362903f44a2e85f14",
+          "size": 12082510,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
+    "huecord.emojis.fluent": {
+      "name": "Emojis Fluent",
+      "description": "Troca os emojis do Discord pelos emojis Fluent.",
+      "author": "HueCord",
+      "icon": "ReactionIcon",
+      "i18n": {
+        "en": {
+          "name": "Fluent Emojis",
+          "description": "Replaces Discord's emojis with Fluent emojis."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.emojis.fluent@1.0.0.zip",
+          "sha256": "973683d74b4e20a29ac3b05895c101ead747d622cb40a1f68f65009743ea1f4f",
+          "size": 9026446,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
+    "huecord.emojis.noto": {
+      "name": "Emojis Noto",
+      "description": "Troca os emojis do Discord pelos emojis Noto.",
+      "author": "HueCord",
+      "icon": "ReactionIcon",
+      "i18n": {
+        "en": {
+          "name": "Noto Emojis",
+          "description": "Replaces Discord's emojis with Noto emojis."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.emojis.noto@1.0.0.zip",
+          "sha256": "facd497939d55233f4cce14b438048a43551f21f1611a2ac68e1306c89ec45fc",
+          "size": 15895943,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
+    "huecord.emojis.openmoji": {
+      "name": "Emojis OpenMoji",
+      "description": "Troca os emojis do Discord pelos emojis OpenMoji.",
+      "author": "HueCord",
+      "icon": "ReactionIcon",
+      "i18n": {
+        "en": {
+          "name": "OpenMoji Emojis",
+          "description": "Replaces Discord's emojis with OpenMoji emojis."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.emojis.openmoji@1.0.0.zip",
+          "sha256": "66180724db7ba2ffe41de00610deff3541f7770421c0b5855ddeae56571bba08",
+          "size": 11016390,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
+    "huecord.emojis.twemoji": {
+      "name": "Emojis Twemoji",
+      "description": "Troca os emojis do Discord pelos emojis Twemoji.",
+      "author": "HueCord",
+      "icon": "ReactionIcon",
+      "i18n": {
+        "en": {
+          "name": "Twemoji Emojis",
+          "description": "Replaces Discord's emojis with Twemoji emojis."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.emojis.twemoji@1.0.0.zip",
+          "sha256": "0728881697f117a5a13407d13e61c7ba883e7881114fd31680e3096105477619",
+          "size": 11286808,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
+    "huecord.icons.fluent": {
+      "name": "Ícones Fluent",
+      "description": "Troca os ícones do Discord pelos ícones Fluent.",
+      "author": "HueCord",
+      "icon": "ImageIcon",
+      "i18n": {
+        "en": {
+          "name": "Fluent Icons",
+          "description": "Replaces Discord's icons with Fluent icons."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.icons.fluent@1.0.0.zip",
+          "sha256": "427ef6317f0045021ecf036191c22f24e6ff9f1f4810f8519b8b759d05fdf081",
+          "size": 178877,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
+    "huecord.icons.lucide": {
+      "name": "Ícones Lucide",
+      "description": "Troca os ícones do Discord pelos ícones Lucide.",
+      "author": "HueCord",
+      "icon": "ImageIcon",
+      "i18n": {
+        "en": {
+          "name": "Lucide Icons",
+          "description": "Replaces Discord's icons with Lucide icons."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.icons.lucide@1.0.0.zip",
+          "sha256": "70d527e3c45a1e68ec5f8d9a85eeea9dd627998535187c17a40a7270e99cbcdb",
+          "size": 175777,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
+    "huecord.icons.material": {
+      "name": "Ícones Material",
+      "description": "Troca os ícones do Discord pelos ícones Material.",
+      "author": "HueCord",
+      "icon": "ImageIcon",
+      "i18n": {
+        "en": {
+          "name": "Material Icons",
+          "description": "Replaces Discord's icons with Material icons."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.icons.material@1.0.0.zip",
+          "sha256": "307c23d5a607f924a7f495aa77050e15da5434dcc4e326d174686bada6a38178",
+          "size": 143561,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
+    "huecord.icons.phosphor": {
+      "name": "Ícones Phosphor",
+      "description": "Troca os ícones do Discord pelos ícones Phosphor.",
+      "author": "HueCord",
+      "icon": "ImageIcon",
+      "i18n": {
+        "en": {
+          "name": "Phosphor Icons",
+          "description": "Replaces Discord's icons with Phosphor icons."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.icons.phosphor@1.0.0.zip",
+          "sha256": "7494ff313337eaefca68e77b4b85c40d6259185aed3190f404e6c12be36cad0c",
+          "size": 171443,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
+    "huecord.icons.tabler": {
+      "name": "Ícones Tabler",
+      "description": "Troca os ícones do Discord pelos ícones Tabler.",
+      "author": "HueCord",
+      "icon": "ImageIcon",
+      "i18n": {
+        "en": {
+          "name": "Tabler Icons",
+          "description": "Replaces Discord's icons with Tabler icons."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.icons.tabler@1.0.0.zip",
+          "sha256": "db0dda755c8f5538a3e1e90346b39056ac2ada38341085d0ba4354ac6552539f",
+          "size": 168027,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            }
           }
         }
       }
@@ -1283,7 +1626,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.1.0"
       },
       "versions": {
         "1.0.0": {
@@ -1326,6 +1669,24 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.settings.themes@1.0.2.zip",
           "sha256": "dc300e9f3c217aba64027e72524dd97f27bbebfa6cfb1058594cac9cf99d9d0a",
           "size": 9802,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.settings": {},
+            "huecord.api.themes": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {}
+          }
+        },
+        "1.1.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.settings.themes@1.1.0.zip",
+          "sha256": "68c9f14c81f35989795f0a5b336690be5bed76d1858b236fe7a5d5e2247ddaef",
+          "size": 10476,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -1396,6 +1757,72 @@
               "version": ">=1 <2"
             },
             "discord": {
+              "version": "*"
+            }
+          }
+        }
+      }
+    },
+    "huecord.themes.colors": {
+      "name": "Cores do HueCord",
+      "description": "Dezenas de temas de cores prontos: Catppuccin, Dracula, Nord, Tokyo Night, Rosé Pine, Gruvbox e os temas do HueCord.",
+      "author": "HueCord",
+      "icon": "PaintPaletteIcon",
+      "i18n": {
+        "en": {
+          "name": "HueCord Colors",
+          "description": "Dozens of ready color themes: Catppuccin, Dracula, Nord, Tokyo Night, Rosé Pine, Gruvbox and HueCord's own."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.themes.colors@1.0.0.zip",
+          "sha256": "67bc5bd907a1d4ec0c7c837e8520724c8d7d6ed03decd1610566d48b581daa81",
+          "size": 8466,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": ">=1.1.0"
+            }
+          }
+        }
+      }
+    },
+    "huecord.themes.fonts": {
+      "name": "Fontes do HueCord",
+      "description": "24 fontes livres para o Discord, como Inter, Poppins, Nunito, JetBrains Mono e Fira Code.",
+      "author": "HueCord",
+      "icon": "TextIcon",
+      "i18n": {
+        "en": {
+          "name": "HueCord Fonts",
+          "description": "24 free fonts for Discord, like Inter, Poppins, Nunito, JetBrains Mono and Fira Code."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.themes.fonts@1.0.0.zip",
+          "sha256": "7a0dba5c25888963f972a0f57435e9668282c5781eadd19668b1402ff66e6b18",
+          "size": 2364308,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
               "version": "*"
             }
           }
