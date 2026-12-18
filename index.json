@@ -928,17 +928,17 @@
     },
     "huecord.autoquest": {
       "name": "AutoQuest",
-      "description": "Faz as missões do Discord por você: vídeo, Xbox e PlayStation, e também jogo, transmissão e atividade de PC (experimental). Com o Premium, faz sozinho.",
+      "description": "Faz as missões do Discord por você e coleta os prêmios: vídeo, Xbox e PlayStation, e também jogo, transmissão e atividade de PC (experimental). Com o Premium, faz sozinho.",
       "author": "HueCord",
       "icon": "QuestsIcon",
       "i18n": {
         "en": {
           "name": "AutoQuest",
-          "description": "Completes Discord quests for you: video, Xbox and PlayStation, plus PC game, stream and activity quests (experimental). With Premium, it does them on its own."
+          "description": "Completes Discord quests for you and claims the rewards: video, Xbox and PlayStation, plus PC game, stream and activity quests (experimental). With Premium, it does them on its own."
         }
       },
       "channels": {
-        "latest": "2.2.1"
+        "latest": "2.3.0"
       },
       "versions": {
         "1.0.0": {
@@ -1026,6 +1026,23 @@
             },
             "huecord.settings.plugins": {}
           }
+        },
+        "2.3.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.3.0.zip",
+          "sha256": "2a846ba897cdda69bb811e98bce01faf7ba2998bf79c26de1bc1d2be1b5d7291",
+          "size": 13761,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {}
+          }
         }
       }
     },
@@ -1041,7 +1058,7 @@
         }
       },
       "channels": {
-        "latest": "2.0.1"
+        "latest": "2.0.2"
       },
       "versions": {
         "1.0.0": {
@@ -1099,6 +1116,26 @@
               "version": ">=1.0.0"
             }
           }
+        },
+        "2.0.2": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.minigerente@2.0.2.zip",
+          "sha256": "4ac5b64b65497323f7709c4e275cfc515511a8c9797ca2d1ec12617404c7de5b",
+          "size": 9696,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {},
+            "dev.tralwdwd.action-sheet-patcher": {
+              "version": ">=1.0.0"
+            }
+          }
         }
       }
     },
@@ -1134,6 +1171,36 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.no-nitro-ads@1.0.1.zip",
           "sha256": "12ddaa577919a6b62998f32526cfd99eca01fea477ae10a2d8ab706cb799bf2d",
           "size": 2294,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        }
+      }
+    },
+    "huecord.rich-presence": {
+      "name": "Rich Presence",
+      "description": "Crie um Rich Presence personalizado no seu perfil: nome, textos, imagens, botões e tempo, direto do celular.",
+      "author": "HueCord",
+      "icon": "GameControllerIcon",
+      "i18n": {
+        "en": {
+          "name": "Rich Presence",
+          "description": "Create a custom Rich Presence on your profile: name, text, images, buttons and elapsed time, right from your phone."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.rich-presence@1.0.0.zip",
+          "sha256": "e1f730509b697f4bfbb6b9fa6555cf851cf464a0accc9e8784ed907cf908e433",
+          "size": 3596,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -1278,7 +1345,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.1"
+        "latest": "1.1.0"
       },
       "versions": {
         "1.0.0": {
@@ -1298,6 +1365,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.sidebar@1.0.1.zip",
           "sha256": "a2f1cf60973b1fd0d95f917095d88d9a4be635e81c45c8e8bbd7d3123b13332b",
           "size": 3086,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.1.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.sidebar@1.1.0.zip",
+          "sha256": "71d67904b0430e3bc32f7473ba37e72e244055d1b8af0f241c2e4724008dfeba",
+          "size": 3422,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
