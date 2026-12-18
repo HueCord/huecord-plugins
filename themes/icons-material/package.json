@@ -1,0 +1,6 @@
+{
+  "name": "@huecord/theme-icons-material",
+  "devDependencies": {
+    "@huecord/themes-api": "workspace:*"
+  }
+}

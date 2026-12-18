@@ -1,0 +1,6 @@
+{
+  "name": "@huecord/theme-icons-tabler",
+  "devDependencies": {
+    "@huecord/themes-api": "workspace:*"
+  }
+}

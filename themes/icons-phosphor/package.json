@@ -1,0 +1,6 @@
+{
+  "name": "@huecord/theme-icons-phosphor",
+  "devDependencies": {
+    "@huecord/themes-api": "workspace:*"
+  }
+}

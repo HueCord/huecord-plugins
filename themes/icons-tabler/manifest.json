@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "huecord.icons.tabler",
+  "name": "Ícones Tabler",
+  "description": "Troca os ícones do Discord pelos ícones Tabler.",
+  "i18n": {
+    "en": {
+      "name": "Tabler Icons",
+      "description": "Replaces Discord's icons with Tabler icons."
+    }
+  },
+  "author": "HueCord",
+  "version": "1.0.0",
+  "icon": "ImageIcon",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": "*"
+    },
+    "huecord.api.themes": {
+      "version": "*"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

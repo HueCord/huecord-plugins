@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "huecord.icons.fluent",
+  "name": "Ícones Fluent",
+  "description": "Troca os ícones do Discord pelos ícones Fluent.",
+  "i18n": {
+    "en": {
+      "name": "Fluent Icons",
+      "description": "Replaces Discord's icons with Fluent icons."
+    }
+  },
+  "author": "HueCord",
+  "version": "1.0.0",
+  "icon": "ImageIcon",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": "*"
+    },
+    "huecord.api.themes": {
+      "version": "*"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

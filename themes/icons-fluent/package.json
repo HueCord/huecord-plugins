@@ -1,0 +1,6 @@
+{
+  "name": "@huecord/theme-icons-fluent",
+  "devDependencies": {
+    "@huecord/themes-api": "workspace:*"
+  }
+}
