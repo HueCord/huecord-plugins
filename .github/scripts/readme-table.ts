@@ -11,7 +11,7 @@ export interface TableRow {
     plugin: IndexPlugin
 }
 
-const escape = (text: string) =>
+const escapeCell = (text: string) =>
     text
         .replace(/\s*\n\s*/g, ' ')
         .replace(/[|[\]]/g, match => `\\${match}`)
@@ -30,7 +30,7 @@ function linkOf(author: string) {
 }
 
 export function authorLink(author: string) {
-    const name = escape(nameOf(author))
+    const name = escapeCell(nameOf(author))
     const link = linkOf(author)
     return link ? `[${name}](${link})` : name
 }
@@ -58,7 +58,7 @@ export function renderTable(rows: TableRow[]) {
             .map(({ path, plugin }) => {
                 const version =
                     plugin.channels.latest ?? plugin.channels.beta ?? ''
-                return `| [**${escape(plugin.name)}**](${path}) | ${escape(plugin.description)} | ${authorsOf(plugin)} | ${version ? `\`${version}\`` : ''} |`
+                return `| [**${escapeCell(plugin.name)}**](${path}) | ${escapeCell(plugin.description)} | ${authorsOf(plugin)} | ${version ? `\`${version}\`` : ''} |`
             }),
     ].join('\n')
 }

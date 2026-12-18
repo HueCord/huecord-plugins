@@ -24,7 +24,7 @@ export interface Settings {
 export interface Activity {
     name: string
     type: ActivityType
-    application_id: string
+    application_id?: string
     details?: string
     state?: string
     timestamps?: { start: number }
@@ -36,7 +36,7 @@ export interface Activity {
     }
     buttons?: string[]
     metadata?: { button_urls: string[] }
-    flags: number
+    flags?: number
 }
 
 export const ActivityTypes: [ActivityType, string][] = [
@@ -101,11 +101,11 @@ export function buildActivity(
     if (!settings.enabled || !name) return null
 
     const appId = clean(settings.appId)
-    const activity: Activity = {
-        name,
-        type: settings.type,
-        application_id: isAppId(appId) ? appId : '0',
-        flags: InstanceFlag,
+    const hasApp = isAppId(appId)
+    const activity: Activity = { name, type: settings.type }
+    if (hasApp) {
+        activity.application_id = appId
+        activity.flags = InstanceFlag
     }
 
     const details = clean(settings.details)
@@ -114,22 +114,22 @@ export function buildActivity(
     if (state) activity.state = state
     if (settings.timer === 'open') activity.timestamps = { start: startedAt }
 
-    if (isAppId(appId)) {
-        const large = imageKey(settings.largeImage, resolved)
-        const small = imageKey(settings.smallImage, resolved)
-        const assets: NonNullable<Activity['assets']> = {}
-        if (large) {
-            assets.large_image = large
-            const text = clean(settings.largeText)
-            if (text) assets.large_text = text
-        }
-        if (small) {
-            assets.small_image = small
-            const text = clean(settings.smallText)
-            if (text) assets.small_text = text
-        }
-        if (large || small) activity.assets = assets
+    if (!hasApp) return activity
+
+    const large = imageKey(settings.largeImage, resolved)
+    const small = imageKey(settings.smallImage, resolved)
+    const assets: NonNullable<Activity['assets']> = {}
+    if (large) {
+        assets.large_image = large
+        const text = clean(settings.largeText)
+        if (text) assets.large_text = text
     }
+    if (small) {
+        assets.small_image = small
+        const text = clean(settings.smallText)
+        if (text) assets.small_text = text
+    }
+    if (large || small) activity.assets = assets
 
     const buttons = (Array.isArray(settings.buttons) ? settings.buttons : [])
         .map(button => ({

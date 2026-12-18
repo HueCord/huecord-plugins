@@ -2,6 +2,8 @@ import Page from '@huecord/components/Page'
 import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
+import { lookupModule } from '@huecord/modules/finders'
+import { withProps } from '@huecord/modules/finders/filters'
 import { Image, ScrollView, View } from 'react-native'
 import {
     ActivityTypes,
@@ -10,11 +12,14 @@ import {
     MaxButtonLabel,
     MaxText,
 } from './activity'
+import { visibilityProblems } from './visibility'
 import type { PluginSettingsComponent } from '@huecord/plugins/types'
 import type { ComponentProps } from 'react'
 import type { ActivityButton, ActivityType, Settings, Timer } from './activity'
+import type { VisibilityProblem } from './visibility'
 
 const {
+    Button,
     Card,
     Stack,
     TableRadioGroup,
@@ -89,6 +94,69 @@ function Preview({ settings }: { settings: Settings }) {
     )
 }
 
+interface DiscordSetting<T> {
+    useSetting(): T
+    updateSetting(value: T): unknown
+}
+
+interface DiscordSettings {
+    ShowCurrentGame: DiscordSetting<boolean>
+    StatusSetting: DiscordSetting<string>
+}
+
+const ProblemText: Record<VisibilityProblem, string> = {
+    share: 'O compartilhamento de atividade do Discord está desligado, então os outros não veem o seu Rich Presence. Só você vê.',
+    invisible:
+        'Você está invisível, então o Discord não mostra nenhuma atividade para os outros.',
+    listening:
+        'O Discord só mostra "Ouvindo" para os outros com um Application ID. Cole um em Imagens ou escolha outro tipo.',
+}
+
+function Visibility({
+    settings,
+    discord,
+}: {
+    settings: Settings
+    discord: DiscordSettings
+}) {
+    const showCurrentGame = discord.ShowCurrentGame.useSetting()
+    const status = discord.StatusSetting.useSetting()
+    const problems = visibilityProblems({
+        enabled: settings.enabled && !!settings.name.trim(),
+        type: settings.type,
+        appId: settings.appId,
+        showCurrentGame: showCurrentGame !== false,
+        status: String(status),
+    })
+    if (!problems.length) return null
+
+    return (
+        <Card>
+            <Stack spacing={12}>
+                {problems.map(problem => (
+                    <Text
+                        key={problem}
+                        variant="text-sm/medium"
+                        color="text-feedback-warning"
+                    >
+                        {ProblemText[problem]}
+                    </Text>
+                ))}
+                {problems.includes('share') && (
+                    <Button
+                        size="md"
+                        variant="primary"
+                        text="Ligar compartilhamento de atividade"
+                        onPress={() =>
+                            discord.ShowCurrentGame.updateSetting(true)
+                        }
+                    />
+                )}
+            </Stack>
+        </Card>
+    )
+}
+
 function Field({
     label,
     value,
@@ -117,12 +185,15 @@ export default function SettingsComponent({
     api: { jsonStorage: storage },
 }: Props) {
     const settings = { ...DefaultSettings, ...storage.use() }
+    const [discord] = lookupModule(
+        withProps<DiscordSettings>('ShowCurrentGame', 'StatusSetting'),
+    )
     const buttons = [0, 1].map(
         index => settings.buttons[index] ?? { label: '', url: '' },
     )
-    const hasImage = !!(
-        settings.largeImage.trim() || settings.smallImage.trim()
-    )
+    const needsApp =
+        !!(settings.largeImage.trim() || settings.smallImage.trim()) ||
+        buttons.some(button => button.label.trim() && button.url.trim())
 
     const setButton = (index: number, change: Partial<ActivityButton>) =>
         storage.set({
@@ -136,6 +207,9 @@ export default function SettingsComponent({
             <Page>
                 <Stack spacing={24}>
                     <Preview settings={settings} />
+                    {discord && (
+                        <Visibility settings={settings} discord={discord} />
+                    )}
                     <TableRowGroup title="Rich Presence">
                         <TableSwitchRow
                             icon={
@@ -211,13 +285,13 @@ export default function SettingsComponent({
                             max={20}
                             onChange={appId => storage.set({ appId })}
                         />
-                        {hasImage && !isAppId(settings.appId) && (
+                        {needsApp && !isAppId(settings.appId) && (
                             <Text
                                 variant="text-sm/medium"
                                 color="text-feedback-warning"
                             >
-                                Sem um Application ID válido as imagens não
-                                aparecem.
+                                Sem um Application ID válido as imagens e os
+                                botões não aparecem.
                             </Text>
                         )}
                         <Field
@@ -248,7 +322,8 @@ export default function SettingsComponent({
                     <Stack spacing={12}>
                         <Text variant="heading-md/semibold">Botões</Text>
                         <Text variant="text-sm/medium" color="text-muted">
-                            Até dois botões com link. Os outros conseguem tocar
+                            Até dois botões com link. Precisam do Application
+                            ID, como as imagens. Os outros conseguem tocar
                             neles; no seu próprio perfil o Discord não deixa.
                         </Text>
                         {buttons.map((button, index) => (

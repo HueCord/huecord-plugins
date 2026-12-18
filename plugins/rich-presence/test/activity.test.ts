@@ -35,9 +35,7 @@ describe('buildActivity', () => {
         ).toEqual({
             name: 'HueCord',
             type: 0,
-            application_id: '0',
             details: 'Jogando',
-            flags: 1,
         })
     })
 
@@ -61,9 +59,26 @@ describe('buildActivity', () => {
         expect(activity?.timestamps).toEqual({ start: 1_000 })
     })
 
+    test('sem Application ID não manda ID falso, imagens nem botões', () => {
+        const activity = buildActivity(
+            base({
+                largeImage: 'logo',
+                buttons: [{ label: 'Site', url: 'https://huecord.github.io' }],
+            }),
+            0,
+            {},
+        )
+        expect(activity).not.toHaveProperty('application_id')
+        expect(activity).not.toHaveProperty('buttons')
+        expect(activity).not.toHaveProperty('metadata')
+        expect(activity).not.toHaveProperty('assets')
+        expect(activity).not.toHaveProperty('flags')
+    })
+
     test('botões só com nome e link http válidos, no máximo dois', () => {
         const activity = buildActivity(
             base({
+                appId: '1234567890123456789',
                 buttons: [
                     { label: ' Site ', url: 'https://huecord.github.io' },
                     { label: 'Ruim', url: 'javascript:alert(1)' },
