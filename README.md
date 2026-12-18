@@ -174,10 +174,3 @@ Os pacotes ficam em `build/dist/<id>@<versão>.zip`. Para testar no celular, rod
 ## 📄 Licença
 
 Licenciado sob a GPL-3.0, veja [LICENSE](LICENSE). Alguns plugins têm avisos próprios em `NOTICE` na pasta deles. Os autores de cada plugin estão no `manifest.json` dele. Veja também [CREDITS.md](CREDITS.md).
-
-<div align="center">
-<br>
-<img src="assets/logo.svg" width="48" alt="HueCord">
-<br>
-<sub>Feito com 💜 no Brasil · <a href="https://github.com/HueCord">HueCord</a></sub>
-</div>
