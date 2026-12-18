@@ -112,3 +112,69 @@ describe('themeColorsOf', () => {
             themeColorsOf(palette, { raw: { NEUTRAL_100: '#000000' } }),
         ).toEqual({ raw: { NEUTRAL_100: '#11111b' } }))
 })
+
+function luminance(hex: string) {
+    const [r, g, b] = [1, 3, 5].map(i => {
+        const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    }) as [number, number, number]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function contrast(a: string, b: string) {
+    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p) as [
+        number,
+        number,
+    ]
+    return (x + 0.05) / (y + 0.05)
+}
+
+describe('texto sobre o destaque', () => {
+    const semantic = {
+        dark: {
+            CONTROL_PRIMARY_TEXT_DEFAULT: '#ffffff',
+            CONTROL_BRAND_FOREGROUND: '#ffffff',
+            TEXT_STRONG: '#ffffff',
+            BUTTON_OUTLINE_PRIMARY_TEXT: '#ffffff',
+        },
+    }
+
+    test('texto de botão de destaque fica legível em paleta pastel', () => {
+        const colors = themeColorsOf(palette, { raw: {}, semantic })
+        for (const name of [
+            'CONTROL_PRIMARY_TEXT_DEFAULT',
+            'CONTROL_BRAND_FOREGROUND',
+        ])
+            expect(
+                contrast(colors.semantic!.dark![name]!, dark.accent),
+            ).toBeGreaterThanOrEqual(4.5)
+    })
+
+    test('texto comum e de contorno seguem os neutros da paleta', () => {
+        const colors = themeColorsOf(palette, { raw: {}, semantic })
+        expect(colors.semantic!.dark!.TEXT_STRONG).toBe('#cdd6f4')
+        expect(colors.semantic!.dark!.BUTTON_OUTLINE_PRIMARY_TEXT).toBe(
+            '#cdd6f4',
+        )
+    })
+
+    test('destaque escuro mantém texto branco', () => {
+        const deep: Palette = {
+            ...palette,
+            dark: { ...dark, accent: '#5b2bd6' },
+        }
+        const colors = themeColorsOf(deep, { raw: {}, semantic })
+        expect(colors.semantic!.dark!.CONTROL_PRIMARY_TEXT_DEFAULT).toBe(
+            '#ffffff',
+        )
+    })
+})
+
+describe('cache', () => {
+    test('mesma paleta e mesmas cores do Discord devolvem o mesmo resultado', () => {
+        const discord = { raw: {}, semantic: { dark: { BG: '#000000' } } }
+        expect(themeColorsOf(palette, discord)).toBe(
+            themeColorsOf(palette, discord),
+        )
+    })
+})

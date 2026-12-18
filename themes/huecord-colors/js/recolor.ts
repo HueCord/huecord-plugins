@@ -145,10 +145,26 @@ function hueOf(h: number): Hue {
     return 'red'
 }
 
+interface Stop {
+    rgb: Rgb
+    l: number
+}
+
+const stopsCache = new WeakMap<string[], Stop[]>()
+
+function stopsOf(neutrals: string[]) {
+    let stops = stopsCache.get(neutrals)
+    if (!stops) {
+        stops = neutrals
+            .map(hex => ({ rgb: rgbOf(hex)!, l: hslOf(hex)!.l }))
+            .sort((a, b) => a.l - b.l)
+        stopsCache.set(neutrals, stops)
+    }
+    return stops
+}
+
 function neutralOf(l: number, neutrals: string[]) {
-    const stops = neutrals
-        .map(hex => ({ rgb: rgbOf(hex)!, l: hslOf(hex)!.l }))
-        .sort((a, b) => a.l - b.l)
+    const stops = stopsOf(neutrals)
     const first = stops[0]!
     const last = stops[stops.length - 1]!
     if (l <= first.l) return first.rgb
@@ -192,17 +208,76 @@ export function recolor(hex: string, shades: Shades) {
     return hexOf(result) + (match[2]?.toLowerCase() ?? '')
 }
 
-function recolorAll(values: Record<string, string>, shades: Shades) {
-    const result: Record<string, string> = {}
-    for (const [name, value] of Object.entries(values))
-        result[name] = recolor(value, shades)
+const OnAccent =
+    /^(CONTROL|BADGE|BUTTON|REDESIGN_BUTTON)_(?!.*(OUTLINE|OVERLAY|SECONDARY|TERTIARY)).*(BRAND|PRIMARY).*(TEXT|FOREGROUND|ICON)/
+const White = '#ffffff'
+const ReadableContrast = 4.5
+
+function luminanceOf(hex: string) {
+    const { r, g, b } = rgbOf(hex)!
+    const [lr, lg, lb] = [r, g, b].map(c => {
+        const v = c / 255
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    }) as [number, number, number]
+    return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
+}
+
+function contrastOf(a: string, b: string) {
+    const x = luminanceOf(a)
+    const y = luminanceOf(b)
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}
+
+function onAccentOf(shades: Shades) {
+    if (contrastOf(White, shades.accent) >= ReadableContrast) return White
+    const darkest = hexOf(stopsOf(shades.neutrals)[0]!.rgb)
+    return contrastOf(darkest, shades.accent) > contrastOf(White, shades.accent)
+        ? darkest
+        : White
+}
+
+function isLightNeutral(hex: string) {
+    const color = hslOf(hex)
+    return Boolean(color && color.s < NeutralSaturation && color.l > 0.9)
+}
+
+const recolorCache = new WeakMap<Shades, Map<string, string>>()
+
+function cachedRecolor(hex: string, shades: Shades) {
+    let cache = recolorCache.get(shades)
+    if (!cache) recolorCache.set(shades, (cache = new Map()))
+    let result = cache.get(hex)
+    if (result === undefined) cache.set(hex, (result = recolor(hex, shades)))
     return result
 }
+
+function recolorAll(values: Record<string, string>, shades: Shades) {
+    const onAccent = onAccentOf(shades)
+    const result: Record<string, string> = {}
+    for (const [name, value] of Object.entries(values))
+        result[name] =
+            OnAccent.test(name) && isLightNeutral(value)
+                ? onAccent + (HexColor.exec(value)?.[2]?.toLowerCase() ?? '')
+                : cachedRecolor(value, shades)
+    return result
+}
+
+const themeCache = new WeakMap<object, WeakMap<Palette, ThemeColors>>()
 
 export function themeColorsOf(
     palette: Palette,
     discord: DiscordColors,
 ): ThemeColors {
+    const key = discord.semantic ?? discord.raw
+    let byPalette = themeCache.get(key)
+    if (!byPalette) themeCache.set(key, (byPalette = new WeakMap()))
+    let colors = byPalette.get(palette)
+    if (!colors)
+        byPalette.set(palette, (colors = computeColors(palette, discord)))
+    return colors
+}
+
+function computeColors(palette: Palette, discord: DiscordColors): ThemeColors {
     if (!discord.semantic) return { raw: recolorAll(discord.raw, palette.dark) }
 
     const semantic: NonNullable<ThemeColors['semantic']> = {}
