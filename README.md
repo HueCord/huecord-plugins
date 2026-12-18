@@ -73,7 +73,7 @@
 | Nome | Descrição | Autores | Versão |
 | --- | --- | --- | :---: |
 | [**Adicionar anexos**](plugins/add-attachments) | Adicione, veja e remova anexos ao editar mensagens. | [Wolfie](https://github.com/Wolfkid200444), [hieuxyz](https://github.com/hieuxyz00) | `1.0.3` |
-| [**API de temas**](plugins/api.themes) | Permite que plugins de tema ofereçam temas de cores e pacotes de fontes, ícones e emojis. | HueCord, [Palm](https://github.com/PalmDevs), [Ushie](https://github.com/Ushie), [cocobo1](https://github.com/C0C0B01) | `1.0.3` |
+| [**API de temas**](plugins/api.themes) | Permite que plugins de tema ofereçam temas de cores e pacotes de fontes, ícones e emojis. | HueCord, [Palm](https://github.com/PalmDevs), [Ushie](https://github.com/Ushie), [cocobo1](https://github.com/C0C0B01) | `1.1.0` |
 | [**API de toasts**](plugins/toast-api) | Oferece uma API de notificações toast personalizadas para outros plugins. | [kmmiio99o](https://github.com/kmmiio99o) | `1.0.2` |
 | [**AutoQuest**](plugins/autoquest) | Faz as missões do Discord por você e coleta os prêmios: vídeo, Xbox e PlayStation, e também jogo, transmissão e atividade de PC (experimental). Com o Premium, faz sozinho. | HueCord | `2.3.0` |
 | [**Avatares nas menções**](plugins/mention-avatars) | Avatares nas menções de usuários, ícones de cargo nas menções de cargos e ícones de grupo nos links de DMs em grupo. | [Palm](https://github.com/PalmDevs) | `1.0.2` |
@@ -116,7 +116,7 @@
 | [**Sem propaganda do Nitro**](plugins/no-nitro-ads) | Esconde as ofertas de Nitro, o botão de presente, a Loja e os avisos de exclusivo do Nitro. | HueCord | `1.0.1` |
 | [**Status rotativo**](plugins/rotating-status) | Troca o seu status personalizado entre várias frases de tempos em tempos. | HueCord | `1.0.1` |
 | [**Tamanho do arquivo no seletor**](plugins/file-size-on-picker) | Mostra o tamanho dos arquivos no seletor de mídia. | [contrabags](https://github.com/contrabag), [Palm](https://github.com/PalmDevs) | `1.0.3` |
-| [**Temas**](plugins/settings.themes) | Temas de cores e pacotes de fontes, ícones e emojis. | HueCord, [Palm](https://github.com/PalmDevs) | `1.0.2` |
+| [**Temas**](plugins/settings.themes) | Temas de cores e pacotes de fontes, ícones e emojis. | HueCord, [Palm](https://github.com/PalmDevs) | `1.1.0` |
 | [**Temas legados**](plugins/themes.legacy) | Importe e use temas e pacotes de fontes legados pela URL. | HueCord | `1.0.2` |
 | [**Usuário válido**](plugins/valid-user) | Transforma menções @unknown-user em menções normais e clicáveis. | [k1ng_op](https://github.com/k1ng0p) | `1.0.2` |
 | [**YouBar+**](plugins/youbar-plus) | Adiciona botões de configurações, DMs e favoritos à YouBar. | [Purple_Ξye™](https://github.com/Purple-EyeZ) | `1.0.2` |
@@ -131,7 +131,19 @@
 
 | Nome | Descrição | Autores | Versão |
 | --- | --- | --- | :---: |
+| [**Cores do HueCord**](themes/huecord-colors) | Dezenas de temas de cores prontos: Catppuccin, Dracula, Nord, Tokyo Night, Rosé Pine, Gruvbox e os temas do HueCord. | HueCord | `1.0.0` |
+| [**Emojis Blobmoji**](themes/emojis-blobmoji) | Troca os emojis do Discord pelos emojis Blobmoji. | HueCord | `1.0.0` |
+| [**Emojis Fluent**](themes/emojis-fluent) | Troca os emojis do Discord pelos emojis Fluent. | HueCord | `1.0.0` |
+| [**Emojis Noto**](themes/emojis-noto) | Troca os emojis do Discord pelos emojis Noto. | HueCord | `1.0.0` |
+| [**Emojis OpenMoji**](themes/emojis-openmoji) | Troca os emojis do Discord pelos emojis OpenMoji. | HueCord | `1.0.0` |
+| [**Emojis Twemoji**](themes/emojis-twemoji) | Troca os emojis do Discord pelos emojis Twemoji. | HueCord | `1.0.0` |
+| [**Fontes do HueCord**](themes/huecord-fonts) | 24 fontes livres para o Discord, como Inter, Poppins, Nunito, JetBrains Mono e Fira Code. | HueCord | `1.0.0` |
 | [**Google Sans Flex**](themes/google-sans-flex) | Substitui a gg sans do Discord pela Google Sans Flex. | [Palm](https://github.com/PalmDevs) | `1.0.2` |
+| [**Ícones Fluent**](themes/icons-fluent) | Troca os ícones do Discord pelos ícones Fluent. | HueCord | `1.0.0` |
+| [**Ícones Lucide**](themes/icons-lucide) | Troca os ícones do Discord pelos ícones Lucide. | HueCord | `1.0.0` |
+| [**Ícones Material**](themes/icons-material) | Troca os ícones do Discord pelos ícones Material. | HueCord | `1.0.0` |
+| [**Ícones Phosphor**](themes/icons-phosphor) | Troca os ícones do Discord pelos ícones Phosphor. | HueCord | `1.0.0` |
+| [**Ícones Tabler**](themes/icons-tabler) | Troca os ícones do Discord pelos ícones Tabler. | HueCord | `1.0.0` |
 | [**ShapeCord**](themes/shapecord) | Personaliza a interface do Discord com círculos ou quadrados | [cocobo1](https://github.com/c0c0b01) | `1.0.2` |
 
 <!-- THEMES_TABLE_END -->
