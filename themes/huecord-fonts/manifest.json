@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "huecord.themes.fonts",
+  "name": "Fontes do HueCord",
+  "description": "24 fontes livres para o Discord, como Inter, Poppins, Nunito, JetBrains Mono e Fira Code.",
+  "i18n": {
+    "en": {
+      "name": "HueCord Fonts",
+      "description": "24 free fonts for Discord, like Inter, Poppins, Nunito, JetBrains Mono and Fira Code."
+    }
+  },
+  "author": "HueCord",
+  "version": "1.0.0",
+  "icon": "TextIcon",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": "*"
+    },
+    "huecord.api.themes": {
+      "version": "*"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

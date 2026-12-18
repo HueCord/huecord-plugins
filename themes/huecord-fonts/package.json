@@ -1,0 +1,6 @@
+{
+  "name": "@huecord/theme-huecord-fonts",
+  "devDependencies": {
+    "@huecord/themes-api": "workspace:*"
+  }
+}
