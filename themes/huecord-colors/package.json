@@ -1,0 +1,6 @@
+{
+  "name": "@huecord/theme-huecord-colors",
+  "devDependencies": {
+    "@huecord/themes-api": "workspace:*"
+  }
+}

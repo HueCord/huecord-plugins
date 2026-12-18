@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "huecord.themes.colors",
+  "name": "Cores do HueCord",
+  "description": "Dezenas de temas de cores prontos: Catppuccin, Dracula, Nord, Tokyo Night, Rosé Pine, Gruvbox e os temas do HueCord.",
+  "i18n": {
+    "en": {
+      "name": "HueCord Colors",
+      "description": "Dozens of ready color themes: Catppuccin, Dracula, Nord, Tokyo Night, Rosé Pine, Gruvbox and HueCord's own."
+    }
+  },
+  "author": "HueCord",
+  "version": "1.0.0",
+  "icon": "PaintPaletteIcon",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": "*"
+    },
+    "huecord.api.themes": {
+      "version": ">=1.1.0"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}
