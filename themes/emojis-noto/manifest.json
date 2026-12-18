@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "huecord.emojis.noto",
+  "name": "Emojis Noto",
+  "description": "Troca os emojis do Discord pelos emojis Noto.",
+  "i18n": {
+    "en": {
+      "name": "Noto Emojis",
+      "description": "Replaces Discord's emojis with Noto emojis."
+    }
+  },
+  "author": "HueCord",
+  "version": "1.0.0",
+  "icon": "ReactionIcon",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": "*"
+    },
+    "huecord.api.themes": {
+      "version": "*"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

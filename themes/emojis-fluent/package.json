@@ -1,0 +1,6 @@
+{
+  "name": "@huecord/theme-emojis-fluent",
+  "devDependencies": {
+    "@huecord/themes-api": "workspace:*"
+  }
+}

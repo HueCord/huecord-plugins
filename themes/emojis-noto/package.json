@@ -1,0 +1,6 @@
+{
+  "name": "@huecord/theme-emojis-noto",
+  "devDependencies": {
+    "@huecord/themes-api": "workspace:*"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "huecord.emojis.openmoji",
+  "name": "Emojis OpenMoji",
+  "description": "Troca os emojis do Discord pelos emojis OpenMoji.",
+  "i18n": {
+    "en": {
+      "name": "OpenMoji Emojis",
+      "description": "Replaces Discord's emojis with OpenMoji emojis."
+    }
+  },
+  "author": "HueCord",
+  "version": "1.0.0",
+  "icon": "ReactionIcon",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": "*"
+    },
+    "huecord.api.themes": {
+      "version": "*"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

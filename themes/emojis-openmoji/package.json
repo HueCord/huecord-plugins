@@ -1,0 +1,6 @@
+{
+  "name": "@huecord/theme-emojis-openmoji",
+  "devDependencies": {
+    "@huecord/themes-api": "workspace:*"
+  }
+}
