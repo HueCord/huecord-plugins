@@ -43,6 +43,7 @@ export interface PluginMatchInfo {
   dependencies: Record<string, {
     optional: boolean;
   }>;
+  library: boolean;
 }
 export type PluginMatch = (plugin: PluginMatchInfo) => boolean;
 export interface PluginsPageProps {

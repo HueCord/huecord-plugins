@@ -13,7 +13,8 @@
   "contributors": [
     "kmmiio99o <879393496627306587> (https://github.com/kmmiio99o \"GitHub\")"
   ],
-  "version": "2.0.2",
+  "version": "2.0.3",
+  "library": true,
   "icon": "AppsIcon",
   "dependencies": {
     "huecord.api": {

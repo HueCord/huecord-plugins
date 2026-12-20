@@ -69,6 +69,11 @@ const KindOf: Record<TaskType, QuestKind> = {
     STREAM_ON_DESKTOP: 'desktop',
     PLAY_ACTIVITY: 'desktop',
 }
+const DesktopFirst: readonly TaskType[] = [
+    ...TaskPriority.filter(type => KindOf[type] === 'video'),
+    ...TaskPriority.filter(type => KindOf[type] === 'desktop'),
+    ...TaskPriority.filter(type => KindOf[type] === 'console'),
+]
 
 const TaskText: Record<TaskType, string> = {
     WATCH_VIDEO_ON_MOBILE: 'Vídeo de',
@@ -139,7 +144,8 @@ function pickTask(taskConfig: any, desktop: boolean) {
         names.length > 1
     )
         return null
-    const usable = TaskPriority.filter(type => {
+    const priority = desktop ? DesktopFirst : TaskPriority
+    const usable = priority.filter(type => {
         const target = Number(tasks[type]?.target)
         return (
             names.includes(type) &&

@@ -289,6 +289,28 @@ describe('Pool integrity', () => {
         ).toBe(false)
     })
 
+    test('marks libraries and leaves the flag out for plugins', () => {
+        const dir = emptyPool()
+        const lib = writeArtifact(
+            dir,
+            'com.example.lib@1.0.0.zip',
+            'com.example.lib',
+            '1.0.0',
+            { library: true },
+        )
+        const plugin = writeArtifact(
+            dir,
+            'com.example.demo@1.0.0.zip',
+            'com.example.demo',
+            '1.0.0',
+        )
+        const index = generateIndex([...artifacts(lib), ...artifacts(plugin)])
+        expect(index.plugins['com.example.lib']?.library).toBe(true)
+        expect('library' in (index.plugins['com.example.demo'] ?? {})).toBe(
+            false,
+        )
+    })
+
     test('reports a name that disagrees with the manifest inside', () => {
         const dir = emptyPool()
         const path = writeArtifact(

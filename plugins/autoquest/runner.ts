@@ -262,7 +262,7 @@ export async function runQuest(
         } else if (started.body?.started !== true) {
             fail(
                 hintText(started.body) ??
-                    `O Discord não conseguiu começar a missão. Confira se a conta do ${platform} está conectada ao Discord e se o jogo está aberto`,
+                    `O Discord só conta missões de console com você jogando de verdade no ${platform}, com a conta conectada ao Discord. Se a missão também aceitar PC, ligue "Fazer missões de PC" para o AutoQuest fazer sozinho`,
                 true,
             )
         } else {

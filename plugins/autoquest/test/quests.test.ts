@@ -436,6 +436,24 @@ describe('listQuests', () => {
         expect(quest?.kind).toBe('video')
     })
 
+    test('com as missões de PC ligadas prefere o PC ao console', () => {
+        const both = tasks({
+            PLAY_ON_XBOX: { target: 900 },
+            PLAY_ON_PLAYSTATION: { target: 900 },
+            PLAY_ON_DESKTOP: { target: 900 },
+        })
+        const [pc] = listQuests({ quests: [raw('1', both)] }, now, {
+            desktop: true,
+        }).quests
+        expect([pc?.kind, pc?.taskType]).toEqual(['desktop', 'PLAY_ON_DESKTOP'])
+
+        const [consoleOnly] = listQuests(
+            { quests: [raw('1', both)] },
+            now,
+        ).quests
+        expect(consoleOnly?.kind).toBe('console')
+    })
+
     test('usa a tarefa possível quando a missão aceita qualquer uma', () => {
         const [quest] = listQuests(
             {

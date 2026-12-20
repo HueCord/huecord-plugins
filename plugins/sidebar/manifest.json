@@ -15,7 +15,8 @@
     "kemo (https://github.com/kem0x \"GitHub\")"
   ],
   "icon": "AppsIcon",
-  "version": "1.1.0",
+  "version": "1.1.1",
+  "library": true,
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"
