@@ -74,14 +74,14 @@
 | --- | --- | --- | :---: |
 | [**Adicionar anexos**](plugins/add-attachments) | Adicione, veja e remova anexos ao editar mensagens. | [Wolfie](https://github.com/Wolfkid200444), [hieuxyz](https://github.com/hieuxyz00) | `1.0.3` |
 | [**API de temas**](plugins/api.themes) | Permite que plugins de tema ofereçam temas de cores e pacotes de fontes, ícones e emojis. | HueCord, [Palm](https://github.com/PalmDevs), [Ushie](https://github.com/Ushie), [cocobo1](https://github.com/C0C0B01) | `1.1.0` |
-| [**API de toasts**](plugins/toast-api) | Oferece uma API de notificações toast personalizadas para outros plugins. | [kmmiio99o](https://github.com/kmmiio99o) | `1.0.2` |
-| [**AutoQuest**](plugins/autoquest) | Faz as missões do Discord por você e coleta os prêmios: vídeo, Xbox e PlayStation, e também jogo, transmissão e atividade de PC (experimental). Com o Premium, faz sozinho. | HueCord | `2.3.0` |
+| [**API de toasts**](plugins/toast-api) | Oferece uma API de notificações toast personalizadas para outros plugins. | [kmmiio99o](https://github.com/kmmiio99o) | `1.0.3` |
+| [**AutoQuest**](plugins/autoquest) | Faz as missões do Discord por você e coleta os prêmios: vídeo, Xbox e PlayStation, e também jogo, transmissão e atividade de PC (experimental). Com o Premium, faz sozinho. | HueCord | `2.3.1` |
 | [**Avatares nas menções**](plugins/mention-avatars) | Avatares nas menções de usuários, ícones de cargo nas menções de cargos e ícones de grupo nos links de DMs em grupo. | [Palm](https://github.com/PalmDevs) | `1.0.2` |
-| [**Biblioteca de comandos do Coco**](plugins/cocos-command-lib) | Oferece uma biblioteca que facilita a criação de comandos | [cocobo1](https://github.com/c0c0b01), [kmmiio99o](https://github.com/kmmiio99o) | `2.0.2` |
-| [**Biblioteca de menus de ações do tralwdwd**](plugins/action-sheet-patcher) | Fornece uma biblioteca para modificar menus de ações com facilidade. | [tralwdwdd](https://github.com/tralwdwd) | `1.0.2` |
+| [**Biblioteca de comandos do Coco**](plugins/cocos-command-lib) | Oferece uma biblioteca que facilita a criação de comandos | [cocobo1](https://github.com/c0c0b01), [kmmiio99o](https://github.com/kmmiio99o) | `2.0.3` |
+| [**Biblioteca de menus de ações do tralwdwd**](plugins/action-sheet-patcher) | Fornece uma biblioteca para modificar menus de ações com facilidade. | [tralwdwdd](https://github.com/tralwdwd) | `1.0.3` |
 | [**Blocos de código Shiki**](plugins/shiki-codeblocks) | Blocos de código com destaque de sintaxe e texto selecionável no chat, com Shiki e temas personalizados. | [Palm](https://github.com/PalmDevs) | `1.0.2` |
 | [**Bloquear anúncios do YouTube**](plugins/block-youtube-ads) | Bloqueia anúncios em vídeos do YouTube reproduzidos dentro do app, usando o script do AdGuard. | [Palm](https://github.com/PalmDevs) | `1.0.2` |
-| [**Botões da barra lateral**](plugins/sidebar) | Biblioteca que deixa os plugins colocarem botões na barra de servidores, abaixo das suas DMs. | HueCord, [unalivin](https://github.com/unalivin), [kemo](https://github.com/kem0x) | `1.1.0` |
+| [**Botões da barra lateral**](plugins/sidebar) | Biblioteca que deixa os plugins colocarem botões na barra de servidores, abaixo das suas DMs. | HueCord, [unalivin](https://github.com/unalivin), [kemo](https://github.com/kem0x) | `1.1.1` |
 | [**Botões de chat melhores**](plugins/better-chat-buttons) | Oculte todos os botões incômodos do chat ou faça com que eles nunca se recolham, tudo configurável. | [Palm](https://github.com/PalmDevs) | `1.0.2` |
 | [**Contador de caracteres**](plugins/character-counter) | Adiciona um contador de caracteres à caixa de mensagem. | [thororen](https://github.com/thororen1234), [creations](https://github.com/creationsss) | `1.0.2` |
 | [**Controles de som**](plugins/sound-controls) | Silencie individualmente efeitos de chamada, toques e sons de notificação do app. | [Wolfie](https://github.com/Wolfkid200444) | `1.0.2` |
@@ -107,7 +107,7 @@
 | [**Nunca ausente**](plugins/no-idle) | Impede que seu status fique ausente quando o Discord está em segundo plano. | k1ng_op, amsryq | `1.0.2` |
 | [**Ocultar botões de chamada**](plugins/hide-call-buttons) | Oculta os botões de chamada e de vídeo nos perfis, no topo das DMs, na lista de amigos e nos canais de voz. | bleelblep, [John](https://github.com/janisslsm) | `1.0.2` |
 | [**Ocultar mensagens bloqueadas**](plugins/hide-blocked-messages) | Oculta mensagens de usuários bloqueados ou ignorados, remove opcionalmente as respostas a eles e os oculta do indicador de digitação. | [Palm](https://github.com/PalmDevs) | `1.1.2` |
-| [**Painter**](plugins/painter) | Fornece uma biblioteca para facilitar temas dinâmicos | [cocobo1](https://github.com/c0c0b01), [kmmiio99o](https://github.com/kmmiio99o) | `1.0.2` |
+| [**Painter**](plugins/painter) | Fornece uma biblioteca para facilitar temas dinâmicos | [cocobo1](https://github.com/c0c0b01), [kmmiio99o](https://github.com/kmmiio99o) | `1.0.3` |
 | [**Prévia de links de mensagens**](plugins/message-link-preview) | Veja a prévia e interaja com as mensagens para as quais você recebeu links. | [Palm](https://github.com/PalmDevs) | `1.0.2` |
 | [**Registro de mensagens**](plugins/message-logger) | Mantém mensagens excluídas, anexos e histórico de edições. | [Palm](https://github.com/PalmDevs) | `1.0.2` |
 | [**Rich Presence**](plugins/rich-presence) | Crie um Rich Presence personalizado no seu perfil: nome, textos, imagens, botões e tempo, direto do celular. | HueCord | `1.0.1` |
