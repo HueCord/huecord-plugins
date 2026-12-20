@@ -253,8 +253,9 @@
           "description": "Provides a library that makes creating commands easier."
         }
       },
+      "library": true,
       "channels": {
-        "latest": "2.0.2"
+        "latest": "2.0.3"
       },
       "versions": {
         "2.0.0": {
@@ -287,6 +288,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.command-lib@2.0.2.zip",
           "sha256": "35f5fab1a6b0ba7eddbc80ecf76d868742061b49bf8e3cd5244c2aa1b3cea406",
           "size": 2994,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "2.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.command-lib@2.0.3.zip",
+          "sha256": "d1c1a326f32dc16ac9602978a58eaf8dad8e629c60e03b98be82db45866d56c9",
+          "size": 3003,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -368,8 +382,9 @@
           "description": "Provides a library that makes dynamic theming easier."
         }
       },
+      "library": true,
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -402,6 +417,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.painter-lib@1.0.2.zip",
           "sha256": "b2a4aaeec04c589be063d45c01183588bd2e1167d35a55f2c16f0e365b36ec6c",
           "size": 22337,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.painter-lib@1.0.3.zip",
+          "sha256": "77cf6489607229762176fb3a295c8a6a9049129d0671b448844907e11d34e2be",
+          "size": 22345,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -576,8 +604,9 @@
           "description": "Provides a library to easily patch action sheets."
         }
       },
+      "library": true,
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -610,6 +639,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/dev.tralwdwd.action-sheet-patcher@1.0.2.zip",
           "sha256": "849b3571eb98c4556d6e12fb160aa6122d9ff96a0e6c5f31b396efe09bf75e21",
           "size": 1311,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.tralwdwd.action-sheet-patcher@1.0.3.zip",
+          "sha256": "c8900d0c437a415886f58fdb2529c6023445e19562fc2bf791e15c0a0692f304",
+          "size": 1320,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -762,8 +804,9 @@
           "description": "Provides API for custom toast notifications used by other plugins."
         }
       },
+      "library": true,
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -796,6 +839,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/dev.zaveqo.toast-api@1.0.2.zip",
           "sha256": "e818708e0cbda65bd9b9d86a7cf101b37bf5ebe30431ba6a21e7013c5c6c1bae",
           "size": 6589,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.zaveqo.toast-api@1.0.3.zip",
+          "sha256": "2791b558da6ca2245f022b061505eb203a75f1ed01e0768d005597c92010468c",
+          "size": 6600,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -951,7 +1007,7 @@
         }
       },
       "channels": {
-        "latest": "2.3.0"
+        "latest": "2.3.1"
       },
       "versions": {
         "1.0.0": {
@@ -1044,6 +1100,23 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.3.0.zip",
           "sha256": "2a846ba897cdda69bb811e98bce01faf7ba2998bf79c26de1bc1d2be1b5d7291",
           "size": 13761,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {}
+          }
+        },
+        "2.3.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.3.1.zip",
+          "sha256": "00adba9a80aa5d755fefe26cb87c99c189e7a562931e2bdddbf9611a51cf4108",
+          "size": 13812,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -1718,8 +1791,9 @@
           "description": "Library that lets plugins add buttons to the server list, below your DMs."
         }
       },
+      "library": true,
       "channels": {
-        "latest": "1.1.0"
+        "latest": "1.1.1"
       },
       "versions": {
         "1.0.0": {
@@ -1752,6 +1826,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.sidebar@1.1.0.zip",
           "sha256": "71d67904b0430e3bc32f7473ba37e72e244055d1b8af0f241c2e4724008dfeba",
           "size": 3422,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.1.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.sidebar@1.1.1.zip",
+          "sha256": "50e457b74ba919097dac0685fdad8e25e25070033de8b769bfc876f4c17fb91e",
+          "size": 3429,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
