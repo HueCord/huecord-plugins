@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "dev.tralwdwd.action-sheet-patcher",
-  "name": "Biblioteca de menus de ações do tralwdwd",
-  "description": "Fornece uma biblioteca para modificar menus de ações com facilidade.",
+  "name": "Biblioteca de menus de ações",
+  "description": "Ajuda outros plugins a adicionar opções nos menus que abrem ao segurar uma mensagem, um usuário ou um canal.",
   "i18n": {
     "en": {
       "name": "tralwdwd's action sheet patcher library",
@@ -10,7 +10,7 @@
     }
   },
   "author": "tralwdwdd <1278723517436788897> (https://github.com/tralwdwd \"GitHub\")",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "library": true,
   "icon": "FileIcon",
   "dependencies": {

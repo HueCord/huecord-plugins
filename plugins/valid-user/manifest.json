@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "k1ngop.valid-user",
-  "name": "Usuário válido",
-  "description": "Transforma menções @unknown-user em menções normais e clicáveis.",
+  "name": "Corrigir menções desconhecidas",
+  "description": "Troca as menções @unknown-user pela menção normal da pessoa, que dá para tocar.",
   "i18n": {
     "en": {
       "name": "ValidUser",
@@ -10,7 +10,7 @@
     }
   },
   "author": "k1ng_op <641266820187160576> (https://github.com/k1ng0p \"GitHub\")",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "icon": "AtIcon",
   "dependencies": {
     "huecord.api": {

@@ -2,7 +2,7 @@
   "format": 1,
   "id": "k1ngop.no-idle",
   "name": "Nunca ausente",
-  "description": "Impede que seu status fique ausente quando o Discord está em segundo plano.",
+  "description": "Impede que seu status mude para Ausente quando o Discord fica em segundo plano.",
   "i18n": {
     "en": {
       "name": "No Idle",
@@ -11,7 +11,7 @@
   },
   "author": "k1ng_op <641266820187160576>",
   "contributors": ["amsryq"],
-  "version": "1.0.2",
+  "version": "1.0.3",
   "icon": "StatusIdle",
   "dependencies": {
     "huecord.api": {

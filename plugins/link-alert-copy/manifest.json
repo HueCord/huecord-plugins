@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "palmdevs.link-alert-copy",
-  "name": "Copiar link no alerta",
-  "description": "Mostra um botão Copiar link no alerta \"Saindo do Discord\".",
+  "name": "Copiar link antes de abrir",
+  "description": "Adiciona o botão Copiar link no aviso que aparece antes de abrir um link fora do Discord.",
   "i18n": {
     "en": {
       "name": "Link Alert Copy",
@@ -11,7 +11,7 @@
   },
   "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
   "icon": "LinkIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

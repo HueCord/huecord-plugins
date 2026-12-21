@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "dev.cocobo1.easy-experiments",
-  "name": "Experimentos fáceis",
-  "description": "Use com facilidade recursos ocultos do Discord, como a troca de contas!",
+  "name": "Recursos ocultos do Discord",
+  "description": "Ative com facilidade recursos escondidos do Discord, como a troca rápida de contas.",
   "i18n": {
     "en": {
       "name": "Easy Experiments",
@@ -10,7 +10,7 @@
     }
   },
   "author": "cocobo1 <767650984175992833> (https://cocobo1.dev \"Website\") (https://github.com/c0c0b01 \"GitHub\") (https://github.com/sponsors/c0c0b01 \"Donate\")",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "icon": "BeakerIcon",
   "dependencies": {
     "huecord.api": {

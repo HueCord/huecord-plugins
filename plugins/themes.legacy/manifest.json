@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "huecord.themes.legacy",
-  "name": "Temas legados",
-  "description": "Importe e use temas e pacotes de fontes legados pela URL.",
+  "name": "Temas antigos por link",
+  "description": "Importe temas e pacotes de fontes no formato antigo usando o link deles.",
   "i18n": {
     "en": {
       "name": "Legacy Themes",
@@ -11,7 +11,7 @@
   },
   "author": "HueCord",
   "icon": "PaintPaletteIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

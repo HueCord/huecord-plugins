@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "dev.benjii.gtci",
-  "name": "GIF na caixa de mensagem",
-  "description": "Impede que GIFs sejam enviados automaticamente pelo seletor e os deixa na caixa de mensagem.",
+  "name": "GIF sem envio automático",
+  "description": "Ao escolher um GIF, ele vai para a caixa de mensagem em vez de ser enviado na hora.",
   "i18n": {
     "en": {
       "name": "GIF to Chat Input",
@@ -12,7 +12,7 @@
   "author": "j <1356632712861192242>",
   "contributors": ["Benjii <463702169443368970>"],
   "icon": "GifIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

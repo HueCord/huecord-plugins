@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "bleelblep.show-tag",
-  "name": "Mostrar tag",
-  "description": "Mostra os nomes de usuário ao lado dos nomes exibidos no chat, inclusive nas respostas.",
+  "name": "Mostrar nome de usuário",
+  "description": "Mostra o nome de usuário (@) ao lado do nome exibido no chat, inclusive nas respostas.",
   "i18n": {
     "en": {
       "name": "Show Tag",
@@ -14,7 +14,7 @@
     "Cynosphere <150745989836308480> (https://github.com/Cynosphere \"GitHub\")"
   ],
   "icon": "AtIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

@@ -2,7 +2,7 @@
   "format": 1,
   "id": "purpleeyez.youbar-plus",
   "name": "YouBar+",
-  "description": "Adiciona botões de configurações, DMs e favoritos à YouBar.",
+  "description": "Adiciona botões de configurações, DMs e favoritos na barra de navegação de baixo.",
   "i18n": {
     "en": {
       "name": "YouBar+",
@@ -11,7 +11,7 @@
   },
   "author": "Purple_Ξye™ <646535537334812682> (https://github.com/Purple-EyeZ \"GitHub\")",
   "icon": "UserCircleIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

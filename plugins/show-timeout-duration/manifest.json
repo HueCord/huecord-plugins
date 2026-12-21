@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "palmdevs.show-timeout-duration",
-  "name": "Mostrar duração do castigo",
-  "description": "Mostra o tempo restante do castigo acima dos nomes de usuário no chat.",
+  "name": "Tempo restante do castigo",
+  "description": "Mostra quanto tempo falta para o castigo (timeout) acabar, acima do nome no chat.",
   "i18n": {
     "en": {
       "name": "Show Timeout Duration",
@@ -11,7 +11,7 @@
   },
   "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
   "icon": "ClockWarningIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

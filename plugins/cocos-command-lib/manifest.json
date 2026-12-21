@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "dev.cocobo1.command-lib",
-  "name": "Biblioteca de comandos do Coco",
-  "description": "Oferece uma biblioteca que facilita a criação de comandos",
+  "name": "Biblioteca de comandos",
+  "description": "Ajuda outros plugins a criar comandos de barra (/).",
   "i18n": {
     "en": {
       "name": "Coco's Command Lib",
@@ -13,7 +13,7 @@
   "contributors": [
     "kmmiio99o <879393496627306587> (https://github.com/kmmiio99o \"GitHub\")"
   ],
-  "version": "2.0.3",
+  "version": "2.0.4",
   "library": true,
   "icon": "AppsIcon",
   "dependencies": {

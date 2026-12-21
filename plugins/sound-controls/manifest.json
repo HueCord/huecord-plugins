@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "wolfie.sound-controls",
-  "name": "Controles de som",
-  "description": "Silencie individualmente efeitos de chamada, toques e sons de notificação do app.",
+  "name": "Controle de sons",
+  "description": "Silencie um por um os efeitos de chamada, os toques e os sons de notificação do Discord.",
   "i18n": {
     "en": {
       "name": "Sound Controls",
@@ -11,7 +11,7 @@
   },
   "author": "Wolfie <347096063569559553> (https://wolfies.org/ \"Website\") (https://github.com/Wolfkid200444 \"GitHub\")",
   "icon": "SoundboardSlashIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "thororen.nsfw-blur",
-  "name": "Desfoque NSFW",
-  "description": "Desfoca imagens e desativa mídias incorporadas em canais NSFW.",
+  "name": "Desfocar canais +18",
+  "description": "Desfoca as imagens e desliga as prévias de mídia nos canais marcados como +18 (NSFW).",
   "i18n": {
     "en": {
       "name": "NSFW Blur",
@@ -15,7 +15,7 @@
     "siguma <737597276339437578>"
   ],
   "icon": "ImageIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

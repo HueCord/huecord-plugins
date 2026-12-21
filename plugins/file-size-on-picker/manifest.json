@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "contrabag.file-size-on-picker",
-  "name": "Tamanho do arquivo no seletor",
-  "description": "Mostra o tamanho dos arquivos no seletor de mídia.",
+  "name": "Tamanho dos arquivos no seletor",
+  "description": "Mostra o tamanho de cada arquivo ao escolher fotos e vídeos para enviar.",
   "i18n": {
     "en": {
       "name": "File Size on Picker",
@@ -14,7 +14,7 @@
     "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
   ],
   "icon": "FileIcon",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

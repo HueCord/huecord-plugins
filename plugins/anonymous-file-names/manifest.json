@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "k1ngop.anonymous-file-names",
-  "name": "Nomes de arquivo anônimos",
-  "description": "Deixa aleatórios os nomes dos arquivos antes de você enviá-los.",
+  "name": "Nomes de arquivo aleatórios",
+  "description": "Troca o nome dos arquivos por um nome aleatório antes de enviar, para não mostrar o nome original.",
   "i18n": {
     "en": {
       "name": "Anonymous File Names",
@@ -15,7 +15,7 @@
     "siguma",
     "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
   ],
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "palmdevs.better-chat-buttons",
-  "name": "Botões de chat melhores",
-  "description": "Oculte todos os botões incômodos do chat ou faça com que eles nunca se recolham, tudo configurável.",
+  "name": "Botões da caixa de mensagem",
+  "description": "Esconda os botões da caixa de mensagem que você não usa ou impeça que eles se recolham. Tudo configurável.",
   "i18n": {
     "en": {
       "name": "Better Chat Buttons",
@@ -11,7 +11,7 @@
   },
   "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
   "icon": "ChatCheckIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

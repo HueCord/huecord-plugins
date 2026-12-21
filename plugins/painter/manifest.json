@@ -2,7 +2,7 @@
   "format": 1,
   "id": "dev.cocobo1.painter-lib",
   "name": "Painter",
-  "description": "Fornece uma biblioteca para facilitar temas dinâmicos",
+  "description": "Ajuda outros plugins a criar temas que mudam de cor.",
   "i18n": {
     "en": {
       "name": "Painter",
@@ -13,7 +13,7 @@
   "contributors": [
     "kmmiio99o <879393496627306587> (https://github.com/kmmiio99o \"GitHub\")"
   ],
-  "version": "1.0.3",
+  "version": "1.0.4",
   "library": true,
   "icon": "PaintbrushThinIcon",
   "dependencies": {

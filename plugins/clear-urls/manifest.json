@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "hakuxyz.clear-urls",
-  "name": "Limpar URLs",
-  "description": "Remove parâmetros de rastreamento das URLs que você vê, envia ou edita.",
+  "name": "Links sem rastreamento",
+  "description": "Tira dos links os parâmetros de rastreamento, como utm e fbclid, ao ver, enviar ou editar mensagens.",
   "i18n": {
     "en": {
       "name": "Clear URLs",
@@ -13,7 +13,7 @@
   "contributors": [
     "nexpid <853550207039832084> (https://github.com/nexpid \"GitHub\")"
   ],
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

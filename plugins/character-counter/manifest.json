@@ -2,7 +2,7 @@
   "format": 1,
   "id": "thororen.character-counter",
   "name": "Contador de caracteres",
-  "description": "Adiciona um contador de caracteres à caixa de mensagem.",
+  "description": "Mostra quantos caracteres você já digitou na caixa de mensagem.",
   "i18n": {
     "en": {
       "name": "Character Counter",
@@ -14,7 +14,7 @@
     "creations <209830981060788225> (https://creations.works \"Website\") (https://github.com/creationsss \"GitHub\")"
   ],
   "icon": "LettersIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

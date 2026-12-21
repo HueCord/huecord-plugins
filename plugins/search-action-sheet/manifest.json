@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "dev.tralwdwdd.search-action-sheet",
-  "name": "Menu de ações na pesquisa",
-  "description": "Faz os resultados da pesquisa abrirem o menu de ações ao manter pressionado.",
+  "name": "Menu ao segurar na pesquisa",
+  "description": "Segurar um resultado da pesquisa abre o menu de opções da mensagem.",
   "i18n": {
     "en": {
       "name": "Search Action Sheet",
@@ -10,7 +10,7 @@
     }
   },
   "author": "tralwdwdd <1278723517436788897> (https://github.com/tralwdwd \"GitHub\")",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "icon": "icon-search",
   "dependencies": {
     "huecord.api": {

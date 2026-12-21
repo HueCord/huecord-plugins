@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "k1ngop.disable-call-idle",
-  "name": "Desativar inatividade em chamadas",
-  "description": "Pare de ser removido de chamadas de voz vazias depois de 3 minutos.",
+  "name": "Ficar em chamada vazia",
+  "description": "Impede que o Discord tire você de uma chamada de voz vazia depois de 3 minutos.",
   "i18n": {
     "en": {
       "name": "Disable Call Idle",
@@ -11,7 +11,7 @@
   },
   "author": "k1ng_op <641266820187160576>",
   "icon": "PhoneCallIcon",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

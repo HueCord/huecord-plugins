@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "k1ngop.dashless",
-  "name": "Sem hífens",
-  "description": "Troca os hífens dos nomes de canais de texto por espaços.",
+  "name": "Canais sem hífens",
+  "description": "Mostra os nomes dos canais de texto com espaços no lugar dos hífens.",
   "i18n": {
     "en": {
       "name": "Dashless",
@@ -10,7 +10,7 @@
     }
   },
   "author": "k1ng_op <641266820187160576>",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "icon": "ChannelListIcon",
   "dependencies": {
     "huecord.api": {

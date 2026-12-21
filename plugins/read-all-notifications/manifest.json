@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "dev.nexza.read-all-notifications",
-  "name": "Ler todas as notificações",
-  "description": "Marca como lidos os canais de servidor não lidos com um botão abaixo das suas DMs na lista de servidores.",
+  "name": "Marcar tudo como lido",
+  "description": "Botão abaixo das suas DMs que marca como lidos todos os canais dos servidores.",
   "i18n": {
     "en": {
       "name": "Read All Notifications",
@@ -12,7 +12,7 @@
   "author": "unalivin (https://github.com/unalivin \"GitHub\")",
   "contributors": ["kemo (https://github.com/kem0x \"GitHub\")"],
   "icon": "ChatCheckIcon",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

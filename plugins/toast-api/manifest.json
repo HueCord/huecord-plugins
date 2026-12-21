@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "dev.zaveqo.toast-api",
-  "name": "API de toasts",
-  "description": "Oferece uma API de notificações toast personalizadas para outros plugins.",
+  "name": "Avisos para plugins",
+  "description": "Ajuda outros plugins a mostrar avisos rápidos (toasts) personalizados.",
   "i18n": {
     "en": {
       "name": "Toast API",
@@ -11,7 +11,7 @@
   },
   "author": "kmmiio99o <879393496627306587> (https://github.com/sponsors/kmmiio99o \"Donations\") (https://kmmiio99o.dev \"Website\") (https://github.com/kmmiio99o \"GitHub\")",
   "icon": "PollsIcon",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "library": true,
   "dependencies": {
     "huecord.api": {
