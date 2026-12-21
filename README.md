@@ -75,7 +75,7 @@
 | [**Anexos ao editar**](plugins/add-attachments) | Adicione, veja e remova anexos quando editar uma mensagem. | [Wolfie](https://github.com/Wolfkid200444), [hieuxyz](https://github.com/hieuxyz00) | `1.0.4` |
 | [**API de temas**](plugins/api.themes) | Permite que outros plugins ofereçam temas de cores e pacotes de fontes, ícones e emojis. | HueCord, [Palm](https://github.com/PalmDevs), [Ushie](https://github.com/Ushie), [cocobo1](https://github.com/C0C0B01) | `1.1.1` |
 | [**Áudio Bluetooth nas chamadas**](plugins/bluetooth-audio-fix) | Impede que o fone Bluetooth troque para o modo viva-voz, de som pior, durante as chamadas. | [NoReplyUI5](https://github.com/NoReplyUI5) | `1.0.1.3` |
-| [**AutoQuest**](plugins/autoquest) | Faz as missões de vídeo do Discord por você e coleta os prêmios. Com o Premium, faz sozinho. | HueCord | `2.4.0` |
+| [**AutoQuest**](plugins/autoquest) | Faz as missões do Discord por você e coleta os prêmios. Missões de vídeo por padrão e, como opção experimental, de PC e console. Com o Premium, faz e coleta sozinho. | HueCord | `2.5.0` |
 | [**Avisos para plugins**](plugins/toast-api) | Ajuda outros plugins a mostrar avisos rápidos (toasts) personalizados. | [kmmiio99o](https://github.com/kmmiio99o) | `1.0.4` |
 | [**Biblioteca de comandos**](plugins/cocos-command-lib) | Ajuda outros plugins a criar comandos de barra (/). | [cocobo1](https://github.com/c0c0b01), [kmmiio99o](https://github.com/kmmiio99o) | `2.0.4` |
 | [**Biblioteca de menus de ações**](plugins/action-sheet-patcher) | Ajuda outros plugins a adicionar opções nos menus que abrem ao segurar uma mensagem, um usuário ou um canal. | [tralwdwdd](https://github.com/tralwdwd) | `1.0.4` |
