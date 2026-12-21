@@ -1118,6 +1118,36 @@
         }
       }
     },
+    "huecord.always-trust": {
+      "name": "Confiar em todos os links",
+      "description": "Abre links direto, sem o aviso de que você está saindo do Discord, e tira o alerta de arquivo suspeito ao baixar.",
+      "author": "HueCord",
+      "icon": "LinkIcon",
+      "i18n": {
+        "en": {
+          "name": "Always Trust",
+          "description": "Opens links right away without the \"Leaving Discord\" warning and removes the suspicious file download alert."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.always-trust@1.0.0.zip",
+          "sha256": "b33c36bfdc041124b5136149367d8cf021f9f8c03abdf7620ff8f75beaefe53c",
+          "size": 1578,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        }
+      }
+    },
     "huecord.api.themes": {
       "name": "API de temas",
       "description": "Permite que outros plugins ofereçam temas de cores e pacotes de fontes, ícones e emojis.",
@@ -1376,6 +1406,36 @@
         }
       }
     },
+    "huecord.call-timer": {
+      "name": "Tempo de chamada",
+      "description": "Mostra há quanto tempo você está na chamada ou no canal de voz atual (HH:MM:SS) no topo do painel de voz. Zera ao sair ou trocar de canal.",
+      "author": "HueCord",
+      "icon": "PhoneCallIcon",
+      "i18n": {
+        "en": {
+          "name": "Call Timer",
+          "description": "Shows how long you have been in the current call or voice channel (HH:MM:SS) at the top of the voice panel. Resets when you leave or switch channels."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.call-timer@1.0.0.zip",
+          "sha256": "a6423e81c656f339ad2e59b166cc20c65fde34e6e46e852143d2644ba89d5af9",
+          "size": 1750,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        }
+      }
+    },
     "huecord.emojis.blobmoji": {
       "name": "Emojis Blobmoji",
       "description": "Troca os emojis do Discord pelos emojis Blobmoji.",
@@ -1536,6 +1596,66 @@
             },
             "huecord.api.themes": {
               "version": "*"
+            }
+          }
+        }
+      }
+    },
+    "huecord.fix-images-quality": {
+      "name": "Imagens em qualidade original",
+      "description": "Carrega as imagens do chat, dos embeds e do visualizador no tamanho e qualidade originais, sem a versão reduzida do Discord.",
+      "author": "HueCord",
+      "icon": "ImageIcon",
+      "i18n": {
+        "en": {
+          "name": "Fix Images Quality",
+          "description": "Loads images in chat, embeds and the media viewer at their original size and quality instead of Discord's downscaled version."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.fix-images-quality@1.0.0.zip",
+          "sha256": "9c1a68f11bc9c2fb713dc75507a8a57236d2d65e905938ec1bfceba3f7574d77",
+          "size": 1874,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        }
+      }
+    },
+    "huecord.force-owner-crown": {
+      "name": "Coroa do dono sempre visível",
+      "description": "Sempre mostra a coroa ao lado do dono do servidor na lista de membros, mesmo quando o Discord a esconde.",
+      "author": "HueCord",
+      "icon": "GroupIcon",
+      "i18n": {
+        "en": {
+          "name": "Force Owner Crown",
+          "description": "Always show the crown next to the server owner in the member list, even when Discord hides it."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.force-owner-crown@1.0.0.zip",
+          "sha256": "d2dbffccd0aeb76ab97b4a5ea5907a5e54f7ff3de450e0509395f2a1e0a56941",
+          "size": 820,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
             }
           }
         }
@@ -1951,6 +2071,36 @@
         }
       }
     },
+    "huecord.role-color-everywhere": {
+      "name": "Cor do cargo em todo lugar",
+      "description": "Mostra a cor do cargo das pessoas nas @menções, em quem está digitando, nos canais de voz e na lista de reações.",
+      "author": "HueCord",
+      "icon": "PaintPaletteIcon",
+      "i18n": {
+        "en": {
+          "name": "Role Color Everywhere",
+          "description": "Show members' role colors in @mentions, the typing indicator, voice channels and the reactions list."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.role-color-everywhere@1.0.0.zip",
+          "sha256": "62ecd3c494599a492754bc65c20f74f4fb9fd5a643189e85395f66dd8a43772b",
+          "size": 2937,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        }
+      }
+    },
     "huecord.rotating-status": {
       "name": "Status rotativo",
       "description": "Troca o seu status personalizado entre várias frases de tempos em tempos.",
@@ -1983,6 +2133,36 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.rotating-status@1.0.1.zip",
           "sha256": "0d687ac07e1038cdf4548efa44aa7bd3cb4a41792f39996b651985d7b31df07d",
           "size": 2328,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        }
+      }
+    },
+    "huecord.server-info": {
+      "name": "Informações do servidor",
+      "description": "Segure um servidor e toque em Informações do servidor para ver ID, dono, data de criação, membros, canais, cargos, impulsos, verificação, recursos, URL personalizada e imagens.",
+      "author": "HueCord",
+      "icon": "CircleInformationIcon",
+      "i18n": {
+        "en": {
+          "name": "Server Info",
+          "description": "Long-press a server and tap Server Info to see its ID, owner, creation date, members, channels, roles, boosts, verification level, features, vanity URL and images."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.server-info@1.0.0.zip",
+          "sha256": "9d52798fb93833f765e3a150cc09801eff23737269f6c5e9d8407efbe52ddbb1",
+          "size": 4730,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -2320,6 +2500,36 @@
               "version": ">=1 <2"
             },
             "huecord.settings.themes": {}
+          }
+        }
+      }
+    },
+    "huecord.valid-reply": {
+      "name": "Respostas sempre carregadas",
+      "description": "Quando uma resposta mostra que não foi possível carregar a mensagem original, busca essa mensagem no Discord e mostra a prévia certinha, sem exagerar nas requisições.",
+      "author": "HueCord",
+      "icon": "ChatCheckIcon",
+      "i18n": {
+        "en": {
+          "name": "Valid Reply",
+          "description": "When a reply says the original message could not be loaded, fetches that message from Discord and shows the proper preview, without flooding requests."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.valid-reply@1.0.0.zip",
+          "sha256": "9289c79f34ff2d9be4cea4c2eed59651e8cf2ed34af1df595bd4e2c52d6ba283",
+          "size": 3175,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
           }
         }
       }
