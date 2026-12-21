@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "huecord.valid-reply",
+  "name": "Respostas sempre carregadas",
+  "description": "Quando uma resposta mostra que não foi possível carregar a mensagem original, busca essa mensagem no Discord e mostra a prévia certinha, sem exagerar nas requisições.",
+  "i18n": {
+    "en": {
+      "name": "Valid Reply",
+      "description": "When a reply says the original message could not be loaded, fetches that message from Discord and shows the proper preview, without flooding requests."
+    }
+  },
+  "author": "HueCord",
+  "icon": "ChatCheckIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

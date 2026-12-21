@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "huecord.call-timer",
+  "name": "Tempo de chamada",
+  "description": "Mostra há quanto tempo você está na chamada ou no canal de voz atual (HH:MM:SS) no topo do painel de voz. Zera ao sair ou trocar de canal.",
+  "i18n": {
+    "en": {
+      "name": "Call Timer",
+      "description": "Shows how long you have been in the current call or voice channel (HH:MM:SS) at the top of the voice panel. Resets when you leave or switch channels."
+    }
+  },
+  "author": "HueCord",
+  "icon": "PhoneCallIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "huecord.fix-images-quality",
+  "name": "Imagens em qualidade original",
+  "description": "Carrega as imagens do chat, dos embeds e do visualizador no tamanho e qualidade originais, sem a versão reduzida do Discord.",
+  "i18n": {
+    "en": {
+      "name": "Fix Images Quality",
+      "description": "Loads images in chat, embeds and the media viewer at their original size and quality instead of Discord's downscaled version."
+    }
+  },
+  "author": "HueCord",
+  "icon": "ImageIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

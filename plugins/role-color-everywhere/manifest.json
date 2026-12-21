@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "huecord.role-color-everywhere",
+  "name": "Cor do cargo em todo lugar",
+  "description": "Mostra a cor do cargo das pessoas nas @menções, em quem está digitando, nos canais de voz e na lista de reações.",
+  "i18n": {
+    "en": {
+      "name": "Role Color Everywhere",
+      "description": "Show members' role colors in @mentions, the typing indicator, voice channels and the reactions list."
+    }
+  },
+  "author": "HueCord",
+  "icon": "PaintPaletteIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

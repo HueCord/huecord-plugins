@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "huecord.force-owner-crown",
+  "name": "Coroa do dono sempre visível",
+  "description": "Sempre mostra a coroa ao lado do dono do servidor na lista de membros, mesmo quando o Discord a esconde.",
+  "i18n": {
+    "en": {
+      "name": "Force Owner Crown",
+      "description": "Always show the crown next to the server owner in the member list, even when Discord hides it."
+    }
+  },
+  "author": "HueCord",
+  "icon": "GroupIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "huecord.always-trust",
+  "name": "Confiar em todos os links",
+  "description": "Abre links direto, sem o aviso de que você está saindo do Discord, e tira o alerta de arquivo suspeito ao baixar.",
+  "i18n": {
+    "en": {
+      "name": "Always Trust",
+      "description": "Opens links right away without the \"Leaving Discord\" warning and removes the suspicious file download alert."
+    }
+  },
+  "author": "HueCord",
+  "icon": "LinkIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}

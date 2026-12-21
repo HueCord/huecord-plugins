@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "huecord.server-info",
+  "name": "Informações do servidor",
+  "description": "Segure um servidor e toque em Informações do servidor para ver ID, dono, data de criação, membros, canais, cargos, impulsos, verificação, recursos, URL personalizada e imagens.",
+  "i18n": {
+    "en": {
+      "name": "Server Info",
+      "description": "Long-press a server and tap Server Info to see its ID, owner, creation date, members, channels, roles, boosts, verification level, features, vanity URL and images."
+    }
+  },
+  "author": "HueCord",
+  "icon": "CircleInformationIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}
