@@ -5,7 +5,7 @@
   "plugins": {
     "bleelblep.hide-call-buttons": {
       "name": "Ocultar botões de chamada",
-      "description": "Oculta os botões de chamada e de vídeo nos perfis, no topo das DMs, na lista de amigos e nos canais de voz.",
+      "description": "Esconde os botões de chamada de voz e de vídeo nos perfis, no topo das DMs, na lista de amigos e nos canais de voz.",
       "author": "bleelblep <119043674385547264>",
       "contributors": [
         "John <780819226839220265> (https://github.com/janisslsm \"GitHub\")"
@@ -18,7 +18,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -59,12 +59,25 @@
               "version": ">=350.2"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/bleelblep.hide-call-buttons@1.0.3.zip",
+          "sha256": "8c964a2846fec785b3d190d8d90728ba6758d27f234e63360d0ac5f62aa8fb17",
+          "size": 2347,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
         }
       }
     },
     "bleelblep.show-tag": {
-      "name": "Mostrar tag",
-      "description": "Mostra os nomes de usuário ao lado dos nomes exibidos no chat, inclusive nas respostas.",
+      "name": "Mostrar nome de usuário",
+      "description": "Mostra o nome de usuário (@) ao lado do nome exibido no chat, inclusive nas respostas.",
       "author": "bleelblep <119043674385547264>",
       "contributors": [
         "Cynosphere <150745989836308480> (https://github.com/Cynosphere \"GitHub\")"
@@ -77,7 +90,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -118,12 +131,25 @@
               "version": ">=350.2"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/bleelblep.show-tag@1.0.3.zip",
+          "sha256": "b92f2c6051e36affaf60d45a564ea852ae4519975fbde356a64bffcd749c2279",
+          "size": 1543,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
         }
       }
     },
     "contrabag.file-size-on-picker": {
-      "name": "Tamanho do arquivo no seletor",
-      "description": "Mostra o tamanho dos arquivos no seletor de mídia.",
+      "name": "Tamanho dos arquivos no seletor",
+      "description": "Mostra o tamanho de cada arquivo ao escolher fotos e vídeos para enviar.",
       "author": "contrabags <780075200950566933> (https://github.com/contrabag \"GitHub\")",
       "contributors": [
         "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
@@ -136,7 +162,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.1": {
@@ -177,12 +203,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.4": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/contrabag.file-size-on-picker@1.0.4.zip",
+          "sha256": "d40752849f5ff92dc27ce33646b862d443c9946d255f39c3374a8cd17ac2868a",
+          "size": 1958,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "dev.benjii.gtci": {
-      "name": "GIF na caixa de mensagem",
-      "description": "Impede que GIFs sejam enviados automaticamente pelo seletor e os deixa na caixa de mensagem.",
+      "name": "GIF sem envio automático",
+      "description": "Ao escolher um GIF, ele vai para a caixa de mensagem em vez de ser enviado na hora.",
       "author": "j <1356632712861192242>",
       "contributors": [
         "Benjii <463702169443368970>"
@@ -195,7 +234,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -236,12 +275,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.benjii.gtci@1.0.3.zip",
+          "sha256": "a425574652d46b67a9c50a4014504be2a9e26717af49cd9ef202523292173d58",
+          "size": 966,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "dev.cocobo1.command-lib": {
-      "name": "Biblioteca de comandos do Coco",
-      "description": "Oferece uma biblioteca que facilita a criação de comandos",
+      "name": "Biblioteca de comandos",
+      "description": "Ajuda outros plugins a criar comandos de barra (/).",
       "author": "cocobo1 <767650984175992833> (https://cocobo1.dev \"Website\") (https://github.com/c0c0b01 \"GitHub\") (https://github.com/sponsors/c0c0b01 \"Donate\")",
       "contributors": [
         "kmmiio99o <879393496627306587> (https://github.com/kmmiio99o \"GitHub\")"
@@ -255,7 +307,7 @@
       },
       "library": true,
       "channels": {
-        "latest": "2.0.3"
+        "latest": "2.0.4"
       },
       "versions": {
         "2.0.0": {
@@ -309,12 +361,25 @@
               "version": "*"
             }
           }
+        },
+        "2.0.4": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.command-lib@2.0.4.zip",
+          "sha256": "cafa811506eda02b89c6aef31905c235d2e1d9bc260d38029546a9c2ce55a45d",
+          "size": 2993,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "dev.cocobo1.easy-experiments": {
-      "name": "Experimentos fáceis",
-      "description": "Use com facilidade recursos ocultos do Discord, como a troca de contas!",
+      "name": "Recursos ocultos do Discord",
+      "description": "Ative com facilidade recursos escondidos do Discord, como a troca rápida de contas.",
       "author": "cocobo1 <767650984175992833> (https://cocobo1.dev \"Website\") (https://github.com/c0c0b01 \"GitHub\") (https://github.com/sponsors/c0c0b01 \"Donate\")",
       "icon": "BeakerIcon",
       "i18n": {
@@ -324,7 +389,7 @@
         }
       },
       "channels": {
-        "latest": "1.1.2"
+        "latest": "1.1.3"
       },
       "versions": {
         "1.1.0": {
@@ -365,12 +430,25 @@
               "version": "*"
             }
           }
+        },
+        "1.1.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.easy-experiments@1.1.3.zip",
+          "sha256": "75328b1b8a2506e19c9578b123011fac7eb1cdb4fc58e91b4e70c66c43aa8d71",
+          "size": 1875,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "dev.cocobo1.painter-lib": {
       "name": "Painter",
-      "description": "Fornece uma biblioteca para facilitar temas dinâmicos",
+      "description": "Ajuda outros plugins a criar temas que mudam de cor.",
       "author": "cocobo1 <767650984175992833> (https://cocobo1.dev \"Website\") (https://github.com/c0c0b01 \"GitHub\") (https://github.com/sponsors/c0c0b01 \"Donate\")",
       "contributors": [
         "kmmiio99o <879393496627306587> (https://github.com/kmmiio99o \"GitHub\")"
@@ -384,7 +462,7 @@
       },
       "library": true,
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.0": {
@@ -438,12 +516,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.4": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.painter-lib@1.0.4.zip",
+          "sha256": "401a3cade670cd72280271bc81276d66f695458bae7304e7f4413d515487073d",
+          "size": 22339,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "dev.cocobo1.shapecord": {
       "name": "ShapeCord",
-      "description": "Personaliza a interface do Discord com círculos ou quadrados",
+      "description": "Deixa os elementos da interface do Discord redondos ou quadrados.",
       "author": "cocobo1 <767650984175992833> (https://cocobo1.dev \"Website\") (https://github.com/c0c0b01 \"GitHub\") (https://github.com/sponsors/c0c0b01 \"Donate\")",
       "icon": "ServerGridIcon",
       "i18n": {
@@ -453,7 +544,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -512,12 +603,31 @@
               "version": ">=1 <2"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.shapecord@1.0.3.zip",
+          "sha256": "af2592a1bfab6b9b0ca7ed51ff57bcdbb5038bf0fd21a089b73f0131bc85bbc0",
+          "size": 8836,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": "*"
+            },
+            "dev.cocobo1.painter-lib": {
+              "version": ">=1 <2"
+            }
+          }
         }
       }
     },
     "dev.nexza.read-all-notifications": {
-      "name": "Ler todas as notificações",
-      "description": "Marca como lidos os canais de servidor não lidos com um botão abaixo das suas DMs na lista de servidores.",
+      "name": "Marcar tudo como lido",
+      "description": "Botão abaixo das suas DMs que marca como lidos todos os canais dos servidores.",
       "author": "unalivin (https://github.com/unalivin \"GitHub\")",
       "contributors": [
         "kemo (https://github.com/kem0x \"GitHub\")"
@@ -530,7 +640,7 @@
         }
       },
       "channels": {
-        "latest": "1.1.1"
+        "latest": "1.1.2"
       },
       "versions": {
         "1.0.2": {
@@ -590,12 +700,28 @@
               "version": ">=1 <2"
             }
           }
+        },
+        "1.1.2": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.nexza.read-all-notifications@1.1.2.zip",
+          "sha256": "bd84c68369593d7699cf0c3c78b479a865f57bcdcc256f1d0bd331bc88b78cbb",
+          "size": 1472,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            }
+          }
         }
       }
     },
     "dev.tralwdwd.action-sheet-patcher": {
-      "name": "Biblioteca de menus de ações do tralwdwd",
-      "description": "Fornece uma biblioteca para modificar menus de ações com facilidade.",
+      "name": "Biblioteca de menus de ações",
+      "description": "Ajuda outros plugins a adicionar opções nos menus que abrem ao segurar uma mensagem, um usuário ou um canal.",
       "author": "tralwdwdd <1278723517436788897> (https://github.com/tralwdwd \"GitHub\")",
       "icon": "FileIcon",
       "i18n": {
@@ -606,7 +732,7 @@
       },
       "library": true,
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.0": {
@@ -660,12 +786,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.4": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.tralwdwd.action-sheet-patcher@1.0.4.zip",
+          "sha256": "acd7801c455f3704a7de2318dd2c27de21fb13558ac3a28d957a07df2bb9fe6b",
+          "size": 1357,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "dev.tralwdwdd.jump-to-top": {
-      "name": "Ir para o topo",
-      "description": "Adiciona um botão para ir até a primeira mensagem de um chat.",
+      "name": "Ir para o início da conversa",
+      "description": "Adiciona um botão para pular até a primeira mensagem do chat.",
       "author": "tralwdwdd <1278723517436788897> (https://github.com/tralwdwd \"GitHub\")",
       "icon": "ArrowSmallUpIcon",
       "i18n": {
@@ -675,7 +814,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -725,12 +864,28 @@
               "version": ">=1.0.0"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.tralwdwdd.jump-to-top@1.0.3.zip",
+          "sha256": "5a200c889797c6970100b5c2ed171ca6b68e9823cf128bb3b3c112b3dd4262f3",
+          "size": 1765,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "dev.tralwdwd.action-sheet-patcher": {
+              "version": ">=1.0.0"
+            }
+          }
         }
       }
     },
     "dev.tralwdwdd.search-action-sheet": {
-      "name": "Menu de ações na pesquisa",
-      "description": "Faz os resultados da pesquisa abrirem o menu de ações ao manter pressionado.",
+      "name": "Menu ao segurar na pesquisa",
+      "description": "Segurar um resultado da pesquisa abre o menu de opções da mensagem.",
       "author": "tralwdwdd <1278723517436788897> (https://github.com/tralwdwd \"GitHub\")",
       "icon": "icon-search",
       "i18n": {
@@ -740,7 +895,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -790,12 +945,28 @@
               "version": ">=1.0.0"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.tralwdwdd.search-action-sheet@1.0.3.zip",
+          "sha256": "63e6ad53aebe06a8dae290782f47aa5db703763e8a028541e73d72b04583b9ad",
+          "size": 1125,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "dev.tralwdwd.action-sheet-patcher": {
+              "version": ">=1.0.0"
+            }
+          }
         }
       }
     },
     "dev.zaveqo.toast-api": {
-      "name": "API de toasts",
-      "description": "Oferece uma API de notificações toast personalizadas para outros plugins.",
+      "name": "Avisos para plugins",
+      "description": "Ajuda outros plugins a mostrar avisos rápidos (toasts) personalizados.",
       "author": "kmmiio99o <879393496627306587> (https://github.com/sponsors/kmmiio99o \"Donations\") (https://kmmiio99o.dev \"Website\") (https://github.com/kmmiio99o \"GitHub\")",
       "icon": "PollsIcon",
       "i18n": {
@@ -806,7 +977,7 @@
       },
       "library": true,
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.0": {
@@ -860,12 +1031,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.4": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.zaveqo.toast-api@1.0.4.zip",
+          "sha256": "fa6672d0685804288aad3b1cc743ac826bb8f7972d5c4a668e24496b03862f70",
+          "size": 6605,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "hakuxyz.clear-urls": {
-      "name": "Limpar URLs",
-      "description": "Remove parâmetros de rastreamento das URLs que você vê, envia ou edita.",
+      "name": "Links sem rastreamento",
+      "description": "Tira dos links os parâmetros de rastreamento, como utm e fbclid, ao ver, enviar ou editar mensagens.",
       "author": "hakuxyz (https://github.com/hakuxyz \"GitHub\")",
       "contributors": [
         "nexpid <853550207039832084> (https://github.com/nexpid \"GitHub\")"
@@ -877,7 +1061,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -918,12 +1102,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/hakuxyz.clear-urls@1.0.3.zip",
+          "sha256": "59872277e0f5a33303468d5b6a3d91d0e96660069ac20eb4487b577beb81a602",
+          "size": 1695,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "huecord.api.themes": {
       "name": "API de temas",
-      "description": "Permite que plugins de tema ofereçam temas de cores e pacotes de fontes, ícones e emojis.",
+      "description": "Permite que outros plugins ofereçam temas de cores e pacotes de fontes, ícones e emojis.",
       "author": "HueCord",
       "contributors": [
         "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
@@ -938,7 +1135,7 @@
         }
       },
       "channels": {
-        "latest": "1.1.0"
+        "latest": "1.1.1"
       },
       "versions": {
         "1.0.1": {
@@ -984,6 +1181,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.api.themes@1.1.0.zip",
           "sha256": "835719d5f9766167e1622d73becd3c7b3b790e6deff57708f19b2039a539ebd4",
           "size": 65821,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
+        },
+        "1.1.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.api.themes@1.1.1.zip",
+          "sha256": "b64133c2c258e52838ba4bb8ea8a0ccce3a566a2c7b2dd1cd4696f92494f6456",
+          "size": 65824,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -1464,7 +1674,7 @@
     },
     "huecord.minigerente": {
       "name": "MiniGerente",
-      "description": "Faxina da conta num botão na barra lateral: feche DMs, saia de servidores, organize amigos e bloqueados e, segurando uma conversa, apague suas mensagens.",
+      "description": "Faxina da conta num botão da barra lateral: feche DMs, saia de servidores, organize amigos e bloqueados e apague suas mensagens segurando uma conversa.",
       "author": "HueCord",
       "icon": "TrashIcon",
       "i18n": {
@@ -1474,7 +1684,7 @@
         }
       },
       "channels": {
-        "latest": "2.0.2"
+        "latest": "2.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -1552,12 +1762,32 @@
               "version": ">=1.0.0"
             }
           }
+        },
+        "2.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.minigerente@2.0.3.zip",
+          "sha256": "b203afc0e2996697f09844b95525acf24fa93643f3449dd2f6fdedc5231b6c66",
+          "size": 9696,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {},
+            "dev.tralwdwd.action-sheet-patcher": {
+              "version": ">=1.0.0"
+            }
+          }
         }
       }
     },
     "huecord.no-nitro-ads": {
       "name": "Sem propaganda do Nitro",
-      "description": "Esconde as ofertas de Nitro, o botão de presente, a Loja e os avisos de exclusivo do Nitro.",
+      "description": "Esconde as ofertas de Nitro, o botão de presente, a Loja e os avisos de recurso exclusivo do Nitro.",
       "author": "HueCord",
       "icon": "NitroWheelIcon",
       "i18n": {
@@ -1567,7 +1797,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.1"
+        "latest": "1.0.2"
       },
       "versions": {
         "1.0.0": {
@@ -1587,6 +1817,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.no-nitro-ads@1.0.1.zip",
           "sha256": "12ddaa577919a6b62998f32526cfd99eca01fea477ae10a2d8ab706cb799bf2d",
           "size": 2294,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        },
+        "1.0.2": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.no-nitro-ads@1.0.2.zip",
+          "sha256": "96becea2ba456ef26bfca89e63bccacbaffa823c6a1cb86b62f1fb8aa3979690",
+          "size": 2299,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -1778,7 +2021,7 @@
     },
     "huecord.sidebar": {
       "name": "Botões da barra lateral",
-      "description": "Biblioteca que deixa os plugins colocarem botões na barra de servidores, abaixo das suas DMs.",
+      "description": "Ajuda outros plugins a colocar botões na barra de servidores, abaixo das suas DMs.",
       "author": "HueCord",
       "contributors": [
         "unalivin (https://github.com/unalivin \"GitHub\")",
@@ -1793,7 +2036,7 @@
       },
       "library": true,
       "channels": {
-        "latest": "1.1.1"
+        "latest": "1.1.2"
       },
       "versions": {
         "1.0.0": {
@@ -1839,6 +2082,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.sidebar@1.1.1.zip",
           "sha256": "50e457b74ba919097dac0685fdad8e25e25070033de8b769bfc876f4c17fb91e",
           "size": 3429,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.1.2": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.sidebar@1.1.2.zip",
+          "sha256": "157d1171c540bfd7a78a5d7a06e238fc8e8186732745790b8593ffbf9e567c2f",
+          "size": 3422,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -1917,8 +2173,8 @@
       }
     },
     "huecord.themes.legacy": {
-      "name": "Temas legados",
-      "description": "Importe e use temas e pacotes de fontes legados pela URL.",
+      "name": "Temas antigos por link",
+      "description": "Importe temas e pacotes de fontes no formato antigo usando o link deles.",
       "author": "HueCord",
       "icon": "PaintPaletteIcon",
       "i18n": {
@@ -1928,7 +2184,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -1981,12 +2237,29 @@
             },
             "huecord.settings.themes": {}
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.themes.legacy@1.0.3.zip",
+          "sha256": "fb8b4881be39f275a858099b4d05089951725654077778cefe5fc458e11d262b",
+          "size": 2915,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.themes": {}
+          }
         }
       }
     },
     "k1ngop.anonymous-file-names": {
-      "name": "Nomes de arquivo anônimos",
-      "description": "Deixa aleatórios os nomes dos arquivos antes de você enviá-los.",
+      "name": "Nomes de arquivo aleatórios",
+      "description": "Troca o nome dos arquivos por um nome aleatório antes de enviar, para não mostrar o nome original.",
       "author": "k1ng_op <641266820187160576>",
       "contributors": [
         "siguma",
@@ -2000,7 +2273,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2041,12 +2314,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/k1ngop.anonymous-file-names@1.0.3.zip",
+          "sha256": "f62cf4e71a18be90c9c2e381fe4e05b06c75e6a6f8e9464be6eb2f910935a284",
+          "size": 1905,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "k1ngop.dashless": {
-      "name": "Sem hífens",
-      "description": "Troca os hífens dos nomes de canais de texto por espaços.",
+      "name": "Canais sem hífens",
+      "description": "Mostra os nomes dos canais de texto com espaços no lugar dos hífens.",
       "author": "k1ng_op <641266820187160576>",
       "icon": "ChannelListIcon",
       "i18n": {
@@ -2056,7 +2342,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2097,12 +2383,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/k1ngop.dashless@1.0.3.zip",
+          "sha256": "3f56222d3bfc996f0214aed392656c4b77449ab7013dedaa1d485922a6e05a4f",
+          "size": 1205,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "k1ngop.disable-call-idle": {
-      "name": "Desativar inatividade em chamadas",
-      "description": "Pare de ser removido de chamadas de voz vazias depois de 3 minutos.",
+      "name": "Ficar em chamada vazia",
+      "description": "Impede que o Discord tire você de uma chamada de voz vazia depois de 3 minutos.",
       "author": "k1ng_op <641266820187160576>",
       "icon": "PhoneCallIcon",
       "i18n": {
@@ -2112,7 +2411,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2153,12 +2452,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/k1ngop.disable-call-idle@1.0.3.zip",
+          "sha256": "5e9514ac607b773bc6dad65ba733c7486cbc3409476ddb7aaba35d378d703f52",
+          "size": 809,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "k1ngop.no-idle": {
       "name": "Nunca ausente",
-      "description": "Impede que seu status fique ausente quando o Discord está em segundo plano.",
+      "description": "Impede que seu status mude para Ausente quando o Discord fica em segundo plano.",
       "author": "k1ng_op <641266820187160576>",
       "contributors": [
         "amsryq"
@@ -2171,7 +2483,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2212,12 +2524,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/k1ngop.no-idle@1.0.3.zip",
+          "sha256": "eba977dcba0c2586c165bba8904028b7af71dae7f13e35289d9309b62d83e5eb",
+          "size": 710,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "k1ngop.valid-user": {
-      "name": "Usuário válido",
-      "description": "Transforma menções @unknown-user em menções normais e clicáveis.",
+      "name": "Corrigir menções desconhecidas",
+      "description": "Troca as menções @unknown-user pela menção normal da pessoa, que dá para tocar.",
       "author": "k1ng_op <641266820187160576> (https://github.com/k1ng0p \"GitHub\")",
       "icon": "AtIcon",
       "i18n": {
@@ -2227,7 +2552,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2268,12 +2593,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/k1ngop.valid-user@1.0.3.zip",
+          "sha256": "a6176acfec0d2892500a6c65bfbbe33f10b22156cba18293b2c3d2ad01c5137b",
+          "size": 1806,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "mxtiy.audiofix": {
-      "name": "Correção de áudio Bluetooth",
-      "description": "Impede que o Discord mude para o modo viva-voz durante chamadas.",
+      "name": "Áudio Bluetooth nas chamadas",
+      "description": "Impede que o fone Bluetooth troque para o modo viva-voz, de som pior, durante as chamadas.",
       "author": "NoReplyUI5 <1053918356375351386> (https://github.com/NoReplyUI5 \"GitHub\")",
       "icon": "voice_bar_bluetooth",
       "i18n": {
@@ -2283,7 +2621,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.0.3"
+        "latest": "1.0.1.3"
       },
       "versions": {
         "1.0.0.1": {
@@ -2324,12 +2662,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.1.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/mxtiy.audiofix@1.0.1.3.zip",
+          "sha256": "bb7e784173344649b3a019df809e776c370487597d9639c14de18b06e4715dd2",
+          "size": 1116,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "palmdevs.better-chat-buttons": {
-      "name": "Botões de chat melhores",
-      "description": "Oculte todos os botões incômodos do chat ou faça com que eles nunca se recolham, tudo configurável.",
+      "name": "Botões da caixa de mensagem",
+      "description": "Esconda os botões da caixa de mensagem que você não usa ou impeça que eles se recolham. Tudo configurável.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "ChatCheckIcon",
       "i18n": {
@@ -2339,7 +2690,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2380,12 +2731,25 @@
               "version": ">=350.2"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.better-chat-buttons@1.0.3.zip",
+          "sha256": "6ba77896e1c74bc7038f43a263b1efcb5a084972abddb29e5be7139fd3a2e80b",
+          "size": 2128,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
         }
       }
     },
     "palmdevs.better-typing-indicators": {
-      "name": "Indicadores de digitação melhores",
-      "description": "Indicador de digitação nos canais, com avatares dos usuários, toque para abrir o perfil e mais.",
+      "name": "Quem está digitando",
+      "description": "Mostra quem está digitando no canal com a foto de perfil. Toque para abrir o perfil.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "SuperReactionIcon",
       "i18n": {
@@ -2395,7 +2759,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2436,12 +2800,25 @@
               "version": ">=352.2"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.better-typing-indicators@1.0.3.zip",
+          "sha256": "0f9f96f07e63d5f54c1b3ae25490f0c48967d8101f06a330af9ad7a378e2524b",
+          "size": 14988,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
         }
       }
     },
     "palmdevs.block-youtube-ads": {
       "name": "Bloquear anúncios do YouTube",
-      "description": "Bloqueia anúncios em vídeos do YouTube reproduzidos dentro do app, usando o script do AdGuard.",
+      "description": "Bloqueia os anúncios dos vídeos do YouTube que tocam dentro do Discord, com o script do AdGuard.",
       "author": "Palm <629368283354628116> (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "YoutubeNeutralIcon",
       "i18n": {
@@ -2451,7 +2828,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2492,12 +2869,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.block-youtube-ads@1.0.3.zip",
+          "sha256": "c401f4d0479657e271fb41e52be1be553d86807a58a47951fa5f4f8ce100248d",
+          "size": 11775,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "palmdevs.fake-nitro": {
       "name": "Nitro falso",
-      "description": "Use alguns recursos do Nitro sem ter Nitro.",
+      "description": "Use alguns recursos do Nitro sem precisar assinar.",
       "author": "Palm <629368283354628116> (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "contributors": [
         "contrabags <780075200950566933> (https://github.com/contrabag \"GitHub\")",
@@ -2513,7 +2903,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2546,6 +2936,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.fake-nitro@1.0.2.zip",
           "sha256": "c5c6b8369ed265fe822a99e6a79b5a520fc854996a914fc1ee1fb933a7f95705",
           "size": 5841,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.fake-nitro@1.0.3.zip",
+          "sha256": "ee52ac6fb55b7464d1a863df15109fb52c7c0b16f52bffc6f12a522a1fc85e78",
+          "size": 5849,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -2624,7 +3027,7 @@
     },
     "palmdevs.hide-blocked-messages": {
       "name": "Ocultar mensagens bloqueadas",
-      "description": "Oculta mensagens de usuários bloqueados ou ignorados, remove opcionalmente as respostas a eles e os oculta do indicador de digitação.",
+      "description": "Esconde as mensagens de usuários bloqueados ou ignorados e, se você quiser, também as respostas a eles e o aviso de que estão digitando.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "DenyIcon",
       "i18n": {
@@ -2634,7 +3037,7 @@
         }
       },
       "channels": {
-        "latest": "1.1.2"
+        "latest": "1.1.3"
       },
       "versions": {
         "1.1.0": {
@@ -2675,12 +3078,25 @@
               "version": "*"
             }
           }
+        },
+        "1.1.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.hide-blocked-messages@1.1.3.zip",
+          "sha256": "abc3fc6db620b12765e3870c8a4a2c9154cae54028f7086518b327468b06954d",
+          "size": 1717,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "palmdevs.join-as-lurker": {
-      "name": "Entrar como observador",
-      "description": "Entra em servidores descobríveis no modo observador (prévia do servidor) em vez de entrar como membro.",
+      "name": "Espiar servidores",
+      "description": "Entra em servidores públicos só para olhar, na prévia do servidor, sem virar membro.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "EyeIcon",
       "i18n": {
@@ -2690,7 +3106,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2731,12 +3147,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.join-as-lurker@1.0.3.zip",
+          "sha256": "a87c91727d0670b6e671ab35463303603c374ad5a08d6613211ec16f82055f02",
+          "size": 1323,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "palmdevs.link-alert-copy": {
-      "name": "Copiar link no alerta",
-      "description": "Mostra um botão Copiar link no alerta \"Saindo do Discord\".",
+      "name": "Copiar link antes de abrir",
+      "description": "Adiciona o botão Copiar link no aviso que aparece antes de abrir um link fora do Discord.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "LinkIcon",
       "i18n": {
@@ -2746,7 +3175,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2787,12 +3216,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.link-alert-copy@1.0.3.zip",
+          "sha256": "8605c1ce1fcecd0d580ce5bad3ecf27d81d361f158173d4e525cb28ee23ad8d6",
+          "size": 1010,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "palmdevs.mention-avatars": {
-      "name": "Avatares nas menções",
-      "description": "Avatares nas menções de usuários, ícones de cargo nas menções de cargos e ícones de grupo nos links de DMs em grupo.",
+      "name": "Fotos nas menções",
+      "description": "Mostra a foto de perfil nas menções de usuários, o ícone do cargo nas menções de cargos e o ícone do grupo nos links de grupos.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "AtIcon",
       "i18n": {
@@ -2802,7 +3244,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2843,12 +3285,25 @@
               "version": ">=352.2"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.mention-avatars@1.0.3.zip",
+          "sha256": "4dca0e0395c68cde592d918bc8ee5d415cc77a1be171fe34fee887ceda45a5c5",
+          "size": 13876,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
         }
       }
     },
     "palmdevs.message-link-preview": {
       "name": "Prévia de links de mensagens",
-      "description": "Veja a prévia e interaja com as mensagens para as quais você recebeu links.",
+      "description": "Mostra a mensagem quando alguém envia o link dela, sem precisar abrir. Dá para interagir com ela ali mesmo.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "ChatIcon",
       "i18n": {
@@ -2858,7 +3313,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2899,12 +3354,25 @@
               "version": ">=352.2"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.message-link-preview@1.0.3.zip",
+          "sha256": "aff75739bb306bdfa30cb2424946e6a9a57e1fe6943a3fe460ceec0e634b8308",
+          "size": 33650,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
         }
       }
     },
     "palmdevs.message-logger": {
-      "name": "Registro de mensagens",
-      "description": "Mantém mensagens excluídas, anexos e histórico de edições.",
+      "name": "Registro de mensagens apagadas",
+      "description": "Guarda as mensagens apagadas, os anexos e o histórico de edições.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "ChatXIcon",
       "i18n": {
@@ -2914,7 +3382,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -2955,12 +3423,25 @@
               "version": ">=352.2"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.message-logger@1.0.3.zip",
+          "sha256": "e92987de6f94c36d250b0eff6a8a58c84154fa495eb227cd9175f01652f0aa37",
+          "size": 22503,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
         }
       }
     },
     "palmdevs.reactions-sheet-fix": {
-      "name": "Correção do painel de reações",
-      "description": "Corrige o painel de reações que fica carregando para sempre quando alguém reage depois de ele ter sido aberto pela primeira vez.",
+      "name": "Correção da lista de reações",
+      "description": "Corrige a lista de reações que fica carregando para sempre quando alguém reage depois que você já abriu ela.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "WrenchIcon",
       "i18n": {
@@ -2970,7 +3451,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -3011,12 +3492,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.reactions-sheet-fix@1.0.3.zip",
+          "sha256": "89821a9a55fc0221511bc6ab421706b924d61da3e58dd5e9ecfec804d74fc8af",
+          "size": 1904,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "palmdevs.shiki-codeblocks": {
-      "name": "Blocos de código Shiki",
-      "description": "Blocos de código com destaque de sintaxe e texto selecionável no chat, com Shiki e temas personalizados.",
+      "name": "Blocos de código coloridos",
+      "description": "Blocos de código no chat com cores de sintaxe e texto que dá para selecionar, usando o Shiki e temas personalizados.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "PollsIcon",
       "i18n": {
@@ -3026,7 +3520,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -3067,12 +3561,25 @@
               "version": ">=352.2"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.shiki-codeblocks@1.0.3.zip",
+          "sha256": "61f256d73215ca27653d4eca9f0b1659c22e219b6572862f106eccce4ffc9821",
+          "size": 749655,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
         }
       }
     },
     "palmdevs.show-timeout-duration": {
-      "name": "Mostrar duração do castigo",
-      "description": "Mostra o tempo restante do castigo acima dos nomes de usuário no chat.",
+      "name": "Tempo restante do castigo",
+      "description": "Mostra quanto tempo falta para o castigo (timeout) acabar, acima do nome no chat.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "ClockWarningIcon",
       "i18n": {
@@ -3082,7 +3589,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -3123,12 +3630,25 @@
               "version": ">=352.2"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.show-timeout-duration@1.0.3.zip",
+          "sha256": "d064e188c10567b6423400c709a45758abda491d0adb9c3680edc2ab86c09a3f",
+          "size": 21130,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
         }
       }
     },
     "palmdevs.silent-typing": {
-      "name": "Digitação silenciosa",
-      "description": "Desativa o indicador de digitação quando você digita.",
+      "name": "Digitar sem aparecer",
+      "description": "Os outros não veem o aviso de que você está digitando.",
       "author": "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")",
       "icon": "KeyboardIcon",
       "i18n": {
@@ -3138,7 +3658,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -3179,12 +3699,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.silent-typing@1.0.3.zip",
+          "sha256": "0d4f5b183d0b89b19caa487625fc89c2676b79a52976a002e779375ae1d0d037",
+          "size": 2099,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "purpleeyez.youbar-plus": {
       "name": "YouBar+",
-      "description": "Adiciona botões de configurações, DMs e favoritos à YouBar.",
+      "description": "Adiciona botões de configurações, DMs e favoritos na barra de navegação de baixo.",
       "author": "Purple_Ξye™ <646535537334812682> (https://github.com/Purple-EyeZ \"GitHub\")",
       "icon": "UserCircleIcon",
       "i18n": {
@@ -3194,7 +3727,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -3235,12 +3768,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/purpleeyez.youbar-plus@1.0.3.zip",
+          "sha256": "b6c2b6800cc62e8005bc2b6a9515fa54931a82b97d1b7c698540ef699defa9a4",
+          "size": 1772,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "thororen.character-counter": {
       "name": "Contador de caracteres",
-      "description": "Adiciona um contador de caracteres à caixa de mensagem.",
+      "description": "Mostra quantos caracteres você já digitou na caixa de mensagem.",
       "author": "thororen <848339671629299742> (https://www.thororen.com \"Website\") (https://github.com/thororen1234 \"GitHub\")",
       "contributors": [
         "creations <209830981060788225> (https://creations.works \"Website\") (https://github.com/creationsss \"GitHub\")"
@@ -3253,7 +3799,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -3294,12 +3840,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/thororen.character-counter@1.0.3.zip",
+          "sha256": "d46dddf887b9d5688ed73de9f2b44ab3a578df3e01bb1f6a6819c84e0c89a644",
+          "size": 1627,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "thororen.no-embed-copy": {
-      "name": "Sem cópia de incorporações",
-      "description": "Faz com que tocar em uma incorporação não copie mais o conteúdo dela.",
+      "name": "Não copiar ao tocar em prévias",
+      "description": "Tocar na prévia de um link não copia mais o conteúdo dela.",
       "author": "thororen <848339671629299742> (https://www.thororen.com \"Website\") (https://github.com/thororen1234 \"GitHub\")",
       "contributors": [
         "redstonekasi <265064055490871297> (https://github.com/redstonekasi \"GitHub\")"
@@ -3312,7 +3871,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -3353,12 +3912,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/thororen.no-embed-copy@1.0.3.zip",
+          "sha256": "b118ed870467d38c9c4395b525940d0392a727ec34a2cc6e855694d6488f3a29",
+          "size": 883,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "thororen.nsfw-blur": {
-      "name": "Desfoque NSFW",
-      "description": "Desfoca imagens e desativa mídias incorporadas em canais NSFW.",
+      "name": "Desfocar canais +18",
+      "description": "Desfoca as imagens e desliga as prévias de mídia nos canais marcados como +18 (NSFW).",
       "author": "thororen <848339671629299742> (https://www.thororen.com \"Website\") (https://github.com/thororen1234 \"GitHub\")",
       "contributors": [
         "sylv256 <209015289990348800>",
@@ -3372,7 +3944,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -3413,12 +3985,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/thororen.nsfw-blur@1.0.3.zip",
+          "sha256": "eba2c8d29470429b29edcf12d3435d4ffe30033587dbbdf3c406f9d37ff07304",
+          "size": 1013,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "wolfie.add-attachments": {
-      "name": "Adicionar anexos",
-      "description": "Adicione, veja e remova anexos ao editar mensagens.",
+      "name": "Anexos ao editar",
+      "description": "Adicione, veja e remova anexos quando editar uma mensagem.",
       "author": "Wolfie <347096063569559553> (https://wolfies.org/ \"Website\") (https://github.com/Wolfkid200444 \"GitHub\")",
       "contributors": [
         "hieuxyz <994819569795485747> (https://github.com/hieuxyz00 \"GitHub\")"
@@ -3431,7 +4016,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.1": {
@@ -3472,12 +4057,25 @@
               "version": "*"
             }
           }
+        },
+        "1.0.4": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/wolfie.add-attachments@1.0.4.zip",
+          "sha256": "4b07f70d9b607acae1bdd31c362b0fea5915f2eac6ba25a2a2476b34c51514be",
+          "size": 4593,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
     "wolfie.sound-controls": {
-      "name": "Controles de som",
-      "description": "Silencie individualmente efeitos de chamada, toques e sons de notificação do app.",
+      "name": "Controle de sons",
+      "description": "Silencie um por um os efeitos de chamada, os toques e os sons de notificação do Discord.",
       "author": "Wolfie <347096063569559553> (https://wolfies.org/ \"Website\") (https://github.com/Wolfkid200444 \"GitHub\")",
       "icon": "SoundboardSlashIcon",
       "i18n": {
@@ -3487,7 +4085,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.2"
+        "latest": "1.0.3"
       },
       "versions": {
         "1.0.0": {
@@ -3520,6 +4118,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/wolfie.sound-controls@1.0.2.zip",
           "sha256": "310834631c20a83c7f01abc6e70531c3b9a2a61d1ac49da7b618430f0ecb5c18",
           "size": 2664,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/wolfie.sound-controls@1.0.3.zip",
+          "sha256": "c1f9d1a8fa35ed54e6d888287484057b7124ce7ec0b5a6b9c18fa80f0769f5a5",
+          "size": 2672,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
