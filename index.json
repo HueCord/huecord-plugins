@@ -1207,17 +1207,17 @@
     },
     "huecord.autoquest": {
       "name": "AutoQuest",
-      "description": "Faz as missões de vídeo do Discord por você e coleta os prêmios. Com o Premium, faz sozinho.",
+      "description": "Faz as missões do Discord por você e coleta os prêmios. Missões de vídeo por padrão e, como opção experimental, de PC e console. Com o Premium, faz e coleta sozinho.",
       "author": "HueCord",
       "icon": "QuestsIcon",
       "i18n": {
         "en": {
           "name": "AutoQuest",
-          "description": "Completes Discord video quests for you and claims the rewards. With Premium, it does them on its own."
+          "description": "Completes Discord quests for you and claims the rewards. Video quests by default and, as an experimental option, PC and console quests. With Premium, it completes and claims them on its own."
         }
       },
       "channels": {
-        "latest": "2.4.0"
+        "latest": "2.5.0"
       },
       "versions": {
         "1.0.0": {
@@ -1344,6 +1344,23 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.4.0.zip",
           "sha256": "dad859d4b8da90f897453ad462f92d4c191a8261f574a014c4c7fa77f2b612a7",
           "size": 12243,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {}
+          }
+        },
+        "2.5.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.5.0.zip",
+          "sha256": "fef98183c1128a492ad4aca60258d3efa00cb707e6fa36aeffe1edbb68517913",
+          "size": 14589,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
