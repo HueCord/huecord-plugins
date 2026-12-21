@@ -4,6 +4,7 @@ import { lookupModule } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { useSyncExternalStore } from 'react'
 import { createController, DefaultSettings } from './controller'
+import { createDesktopApi } from './desktop'
 import { createQuestApi } from './discord'
 import { instance } from './instance'
 import { createPremiumClient, PremiumApiUrl } from './premium'
@@ -28,6 +29,7 @@ interface PluginSettingsApi {
     openPluginSettings(id: string): void
 }
 
+type AuthenticationStore = { getToken(): string | null | undefined }
 type UserStore = {
     getCurrentUser():
         | { id: string; username: string; globalName?: string }
@@ -71,6 +73,15 @@ export default plugin<{ jsonStorage: Settings }>({
 
         const controller = createController({
             api: createQuestApi(nativeHttp),
+            desktop: createDesktopApi({
+                token: () =>
+                    (
+                        Stores.AuthenticationStore as unknown as
+                            | AuthenticationStore
+                            | undefined
+                    )?.getToken(),
+                fetch: (input, init) => fetch(input, init),
+            }),
             settings: () => ({ ...DefaultSettings, ...jsonStorage.cache }),
             saveSettings: change => void jsonStorage.set(change),
             isPremium: premiumClient.isPremium,

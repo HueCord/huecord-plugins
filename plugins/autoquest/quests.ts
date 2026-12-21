@@ -13,6 +13,10 @@ export const TaskPriority = [
 
 export type TaskType = (typeof TaskPriority)[number]
 export type QuestKind = 'video' | 'console' | 'desktop'
+
+export interface ListOptions {
+    experimental?: boolean
+}
 export type QuestStatus = 'todo' | 'progress' | 'completed'
 export type QuestOrder = 'orbs' | 'expiring' | 'fastest'
 
@@ -65,6 +69,11 @@ const KindOf: Record<TaskType, QuestKind> = {
     STREAM_ON_DESKTOP: 'desktop',
     PLAY_ACTIVITY: 'desktop',
 }
+const ExperimentalPriority: readonly TaskType[] = [
+    ...TaskPriority.filter(type => KindOf[type] === 'video'),
+    ...TaskPriority.filter(type => KindOf[type] === 'desktop'),
+    ...TaskPriority.filter(type => KindOf[type] === 'console'),
+]
 
 const TaskText: Record<TaskType, string> = {
     WATCH_VIDEO_ON_MOBILE: 'Vídeo de',
@@ -127,7 +136,7 @@ export function taskLabel(taskTypes: readonly TaskType[], target: number) {
     return `${text} ${duration(target)}`
 }
 
-function pickTask(taskConfig: any, completed: boolean) {
+function pickTask(taskConfig: any, anyKind: boolean) {
     const tasks = isRecord(taskConfig?.tasks) ? taskConfig.tasks : {}
     const names = Object.keys(tasks)
     if (
@@ -135,15 +144,17 @@ function pickTask(taskConfig: any, completed: boolean) {
         names.length > 1
     )
         return null
-    const usable = TaskPriority.filter(type => {
-        const target = Number(tasks[type]?.target)
-        return (
-            names.includes(type) &&
-            (completed || KindOf[type] === 'video') &&
-            Number.isFinite(target) &&
-            target > 0
-        )
-    })
+    const usable = (anyKind ? ExperimentalPriority : TaskPriority).filter(
+        type => {
+            const target = Number(tasks[type]?.target)
+            return (
+                names.includes(type) &&
+                (anyKind || KindOf[type] === 'video') &&
+                Number.isFinite(target) &&
+                target > 0
+            )
+        },
+    )
     const first = usable[0]
     if (first) {
         const types = usable.filter(type => KindOf[type] === KindOf[first])
@@ -157,7 +168,7 @@ function pickTask(taskConfig: any, completed: boolean) {
     return names.some(
         name =>
             !(TaskPriority as readonly string[]).includes(name) ||
-            KindOf[name as TaskType] !== 'video',
+            (!anyKind && KindOf[name as TaskType] !== 'video'),
     )
         ? null
         : undefined
@@ -184,7 +195,11 @@ function platformsOf(value: unknown): number[] {
     return list.length ? [...new Set(list)] : [0]
 }
 
-export function listQuests(data: any, now: number): QuestList {
+export function listQuests(
+    data: any,
+    now: number,
+    { experimental = false }: ListOptions = {},
+): QuestList {
     const excluded = new Set<string>(
         (Array.isArray(data?.excluded_quests) ? data.excluded_quests : []).map(
             (q: any) => String(q?.id),
@@ -223,7 +238,7 @@ export function listQuests(data: any, now: number): QuestList {
         const task = completed
             ? (pickTask(config.task_config_v2, true) ??
               anyTask(config.task_config_v2))
-            : pickTask(config.task_config_v2, false)
+            : pickTask(config.task_config_v2, experimental)
         if (!task) {
             if (task === null && !completed) elsewhere++
             continue

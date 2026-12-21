@@ -70,6 +70,8 @@ function setup({
             status: 200,
             body: { code: 'ABCD-1234' },
         }),
+        consoleStart: async () => ({ status: 200, body: { started: true } }),
+        consoleStop: async () => ({ status: 204, body: null }),
     }
     const wrapped = Object.fromEntries(
         Object.entries(base).map(([kind, fn]) => [
@@ -81,8 +83,22 @@ function setup({
         ]),
     ) as unknown as QuestApi
 
+    const desktop = {
+        heartbeat: async (_q: unknown, terminal: boolean) => {
+            calls.push(terminal ? 'heartbeat-terminal' : 'heartbeat')
+            return {
+                status: 200,
+                body: {
+                    progress: { PLAY_ON_DESKTOP: { value: 30 } },
+                    completed_at: 'x',
+                },
+            }
+        },
+    }
+
     const controller = createController({
         api: wrapped,
+        desktop,
         settings: () => ({ ...DefaultSettings, ...settings }),
         saveSettings: change => Object.assign(settings, change),
         isPremium: async () => {
@@ -482,6 +498,155 @@ describe('controller', () => {
         calls.length = 0
         await controller.autoTick()
         expect(calls).toContain('enroll')
+    })
+
+    test('PC e console só aparecem com a opção experimental', async () => {
+        const quests = list(raw('pc', 'PLAY_ON_DESKTOP'))
+        const off = setup({ api: { fetchQuests: async () => quests } })
+        await off.controller.refresh()
+        expect(off.controller.getState().quests).toEqual([])
+        expect(off.controller.getState().elsewhere).toBe(1)
+
+        const on = setup({
+            settings: { experimental: true },
+            api: { fetchQuests: async () => quests },
+        })
+        await on.controller.refresh()
+        expect(on.controller.getState().quests.map(q => q.kind)).toEqual([
+            'desktop',
+        ])
+        await on.controller.start('pc')
+        expect(on.calls).toContain('heartbeat')
+        expect(on.controller.getState().lastResult?.completed).toBe(true)
+    })
+
+    test('desligar a opção experimental no meio impede começar missão de PC', async () => {
+        const settings: Partial<Settings> = { experimental: true }
+        const { controller, calls } = setup({
+            settings,
+            api: {
+                fetchQuests: async () => list(raw('pc', 'PLAY_ON_DESKTOP')),
+            },
+        })
+        await controller.refresh()
+        settings.experimental = false
+        calls.length = 0
+        await controller.start('pc')
+        expect(calls).not.toContain('heartbeat')
+    })
+
+    test('o automático faz PC só com a opção experimental', async () => {
+        const quests = list(raw('pc', 'PLAY_ON_DESKTOP'))
+        const on = setup({
+            settings: { auto: true, experimental: true },
+            api: { fetchQuests: async () => quests },
+        })
+        await on.controller.refresh()
+        await on.controller.autoTick()
+        expect(on.calls).toContain('heartbeat')
+    })
+
+    test('coleta automática resgata as concluídas com Premium', async () => {
+        const done = { user_status: { completed_at: '2026-12-10T00:00:00Z' } }
+        let claimed = false
+        const { controller, calls, notes } = setup({
+            settings: { autoClaim: true },
+            api: {
+                fetchQuests: async () =>
+                    claimed
+                        ? list(raw('v', 'WATCH_VIDEO'))
+                        : list(
+                              raw('feita', 'WATCH_VIDEO', done),
+                              raw('v', 'WATCH_VIDEO'),
+                          ),
+                claimReward: async () => {
+                    claimed = true
+                    return {
+                        status: 200,
+                        body: { claimed_at: 'x', entitlements: [], errors: [] },
+                    }
+                },
+            },
+        })
+        await controller.refresh()
+        await controller.autoTick()
+        expect(calls.filter(c => c === 'claimReward')).toHaveLength(1)
+        expect(calls).not.toContain('videoProgress')
+        expect(notes).toContainEqual([
+            'Prêmio de Missão feita resgatado!',
+            true,
+        ])
+    })
+
+    test('coleta automática sem Premium ou desligada não resgata', async () => {
+        const done = { user_status: { completed_at: '2026-12-10T00:00:00Z' } }
+        const quests = async () => list(raw('feita', 'WATCH_VIDEO', done))
+        const free = setup({
+            premium: false,
+            settings: { autoClaim: true },
+            api: { fetchQuests: quests },
+        })
+        await free.controller.refresh()
+        await free.controller.autoTick()
+        expect(free.calls).not.toContain('claimReward')
+
+        const off = setup({ api: { fetchQuests: quests } })
+        await off.controller.refresh()
+        await off.controller.autoTick()
+        expect(off.calls).not.toContain('claimReward')
+    })
+
+    test('coleta automática pula prêmio que pede escolher plataforma', async () => {
+        const done = {
+            user_status: { completed_at: '2026-12-10T00:00:00Z' },
+        }
+        const quest = raw('feita', 'WATCH_VIDEO', done)
+        quest.config.rewards_config = {
+            ...quest.config.rewards_config,
+            platforms: [1, 2],
+        } as any
+        const { controller, calls } = setup({
+            settings: { autoClaim: true },
+            api: { fetchQuests: async () => list(quest) },
+        })
+        await controller.refresh()
+        await controller.autoTick()
+        expect(calls).not.toContain('claimReward')
+    })
+
+    test('coleta automática não insiste quando o resgate falha', async () => {
+        const done = { user_status: { completed_at: '2026-12-10T00:00:00Z' } }
+        const { controller, calls } = setup({
+            settings: { autoClaim: true },
+            api: {
+                fetchQuests: async () =>
+                    list(raw('feita', 'WATCH_VIDEO', done)),
+                claimReward: async () => ({
+                    status: 400,
+                    body: { captcha_key: ['captcha-required'] },
+                }),
+            },
+        })
+        await controller.refresh()
+        await controller.autoTick()
+        await controller.autoTick()
+        expect(calls.filter(c => c === 'claimReward')).toHaveLength(1)
+    })
+
+    test('trocar de conta desliga a coleta automática', async () => {
+        const settings: Partial<Settings> = { autoClaim: true, autoUser: '1' }
+        const { controller, account } = setup({ settings })
+        await controller.refresh()
+        account.user = '2'
+        await controller.refresh()
+        expect(settings.autoClaim).toBe(false)
+    })
+
+    test('ligar a coleta automática guarda a conta', () => {
+        const settings: Partial<Settings> = {}
+        const { controller } = setup({ settings })
+        controller.setAutoClaim(true)
+        expect(settings).toMatchObject({ autoClaim: true, autoUser: '1' })
     })
 
     test('não roda dois ciclos automáticos ao mesmo tempo', async () => {

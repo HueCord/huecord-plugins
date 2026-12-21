@@ -10,6 +10,7 @@ import { groupQuests } from '../groups'
 import { instance } from '../instance'
 import AccountBanner from './AccountBanner'
 import { claimQuest } from './claim'
+import { confirmExperimental } from './experimental'
 import PaymentSheet from './PaymentSheet'
 import QuestCard from './QuestCard'
 import type { PluginSettingsComponent } from '@huecord/plugins/types'
@@ -191,6 +192,43 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
                                 if (auto) void controller.autoTick()
                             }}
                         />
+                        <TableSwitchRow
+                            icon={<TableRowAssetIcon name="GiftIcon" />}
+                            label="Coletar prêmios automaticamente"
+                            subLabel="Resgata sozinho os prêmios das missões concluídas. Prêmios em que é preciso escolher a plataforma continuam no botão Coletar prêmio."
+                            value={settings.autoClaim && state.premium}
+                            disabled={!state.premium}
+                            onValueChange={autoClaim => {
+                                controller.setAutoClaim(autoClaim)
+                                if (autoClaim) void controller.autoTick()
+                            }}
+                        />
+                    </TableRowGroup>
+
+                    <TableRowGroup title="Missões de PC e console">
+                        <TableSwitchRow
+                            icon={<TableRowAssetIcon name="ScreenStreamIcon" />}
+                            label="Missões de PC e console (experimental)"
+                            subLabel="Mostra as missões de jogar, transmitir e atividades no PC e as de Xbox e PlayStation. Pode desconectar ou limitar sua conta."
+                            value={settings.experimental}
+                            onValueChange={experimental => {
+                                void (async () => {
+                                    if (
+                                        experimental &&
+                                        !(await confirmExperimental())
+                                    )
+                                        return
+                                    if (
+                                        !experimental &&
+                                        state.running &&
+                                        state.running.quest.kind !== 'video'
+                                    )
+                                        controller.cancel()
+                                    await storage.set({ experimental })
+                                    void controller.refresh()
+                                })()
+                            }}
+                        />
                     </TableRowGroup>
 
                     {state.premium && (
@@ -267,7 +305,10 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
 
                     {state.elsewhere > 0 && (
                         <Text variant="text-xs/medium" color="text-muted">
-                            {elsewhereText(state.elsewhere)}
+                            {elsewhereText(
+                                state.elsewhere,
+                                settings.experimental,
+                            )}
                         </Text>
                     )}
                 </Stack>
@@ -276,10 +317,12 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
     )
 }
 
-function elsewhereText(count: number) {
+function elsewhereText(count: number, experimental: boolean) {
     const many = count > 1
     const head = many ? `${count} missões não aparecem` : '1 missão não aparece'
-    return `${head} aqui porque ${many ? 'são' : 'é'} de PC, console ou dentro do jogo. No celular o AutoQuest faz só missões de vídeo.`
+    return experimental
+        ? `${head} aqui porque só ${many ? 'contam' : 'conta'} dentro do jogo.`
+        : `${head} aqui porque ${many ? 'são' : 'é'} de PC, console ou dentro do jogo. Ligue "Missões de PC e console (experimental)" para ver as de PC e console.`
 }
 
 export function notify(text: string, ok: boolean) {
