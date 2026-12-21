@@ -2,7 +2,12 @@ import { Dispatcher } from '@huecord/discord/common/flux'
 import { lookupModule } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { getErrorStack } from '@huecord/utils/error'
-import { buildActivity, DefaultSettings, imagesToResolve } from './activity'
+import {
+    appIdOf,
+    buildActivity,
+    DefaultSettings,
+    imagesToResolve,
+} from './activity'
 import { createAssetResolver } from './assets'
 import SettingsComponent from './settings'
 import type { Activity, Settings } from './activity'
@@ -15,7 +20,6 @@ interface NativeHttp {
 }
 
 const SocketId = 'huecord.rich-presence'
-const Pid = 7777
 const ApplyDelayMs = 800
 
 let http: NativeHttp | undefined
@@ -34,7 +38,6 @@ const send = (activity: Activity | null) =>
     Dispatcher.dispatch({
         type: 'LOCAL_ACTIVITY_UPDATE',
         activity,
-        pid: Pid,
         socketId: SocketId,
     })
 
@@ -58,7 +61,7 @@ export default plugin<{ jsonStorage: Settings }>({
 
             const urls = imagesToResolve(settings)
             const resolved = urls.length
-                ? await resolveAssets(settings.appId.trim(), urls)
+                ? await resolveAssets(appIdOf(settings), urls)
                 : {}
             if (current !== version) return
 

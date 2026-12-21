@@ -11,7 +11,7 @@
   },
   "author": "HueCord",
   "icon": "TrashIcon",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

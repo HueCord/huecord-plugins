@@ -13,10 +13,6 @@ export const TaskPriority = [
 
 export type TaskType = (typeof TaskPriority)[number]
 export type QuestKind = 'video' | 'console' | 'desktop'
-
-export interface ListOptions {
-    desktop?: boolean
-}
 export type QuestStatus = 'todo' | 'progress' | 'completed'
 export type QuestOrder = 'orbs' | 'expiring' | 'fastest'
 
@@ -69,11 +65,6 @@ const KindOf: Record<TaskType, QuestKind> = {
     STREAM_ON_DESKTOP: 'desktop',
     PLAY_ACTIVITY: 'desktop',
 }
-const DesktopFirst: readonly TaskType[] = [
-    ...TaskPriority.filter(type => KindOf[type] === 'video'),
-    ...TaskPriority.filter(type => KindOf[type] === 'desktop'),
-    ...TaskPriority.filter(type => KindOf[type] === 'console'),
-]
 
 const TaskText: Record<TaskType, string> = {
     WATCH_VIDEO_ON_MOBILE: 'Vídeo de',
@@ -136,7 +127,7 @@ export function taskLabel(taskTypes: readonly TaskType[], target: number) {
     return `${text} ${duration(target)}`
 }
 
-function pickTask(taskConfig: any, desktop: boolean) {
+function pickTask(taskConfig: any, completed: boolean) {
     const tasks = isRecord(taskConfig?.tasks) ? taskConfig.tasks : {}
     const names = Object.keys(tasks)
     if (
@@ -144,12 +135,11 @@ function pickTask(taskConfig: any, desktop: boolean) {
         names.length > 1
     )
         return null
-    const priority = desktop ? DesktopFirst : TaskPriority
-    const usable = priority.filter(type => {
+    const usable = TaskPriority.filter(type => {
         const target = Number(tasks[type]?.target)
         return (
             names.includes(type) &&
-            (desktop || KindOf[type] !== 'desktop') &&
+            (completed || KindOf[type] === 'video') &&
             Number.isFinite(target) &&
             target > 0
         )
@@ -167,7 +157,7 @@ function pickTask(taskConfig: any, desktop: boolean) {
     return names.some(
         name =>
             !(TaskPriority as readonly string[]).includes(name) ||
-            KindOf[name as TaskType] === 'desktop',
+            KindOf[name as TaskType] !== 'video',
     )
         ? null
         : undefined
@@ -194,11 +184,7 @@ function platformsOf(value: unknown): number[] {
     return list.length ? [...new Set(list)] : [0]
 }
 
-export function listQuests(
-    data: any,
-    now: number,
-    { desktop = false }: ListOptions = {},
-): QuestList {
+export function listQuests(data: any, now: number): QuestList {
     const excluded = new Set<string>(
         (Array.isArray(data?.excluded_quests) ? data.excluded_quests : []).map(
             (q: any) => String(q?.id),
@@ -237,7 +223,7 @@ export function listQuests(
         const task = completed
             ? (pickTask(config.task_config_v2, true) ??
               anyTask(config.task_config_v2))
-            : pickTask(config.task_config_v2, desktop)
+            : pickTask(config.task_config_v2, false)
         if (!task) {
             if (task === null && !completed) elsewhere++
             continue

@@ -43,7 +43,7 @@ interface ChannelLike {
 type UserStore = { getCurrentUser(): { id: string } | undefined }
 type ChannelStore = { getChannel(id: string): ChannelLike | undefined }
 
-const TextChannelTypes = new Set([0, 1, 2, 3, 5, 10, 11, 12, 13, 15, 16])
+const TextChannelTypes = new Set([0, 1, 2, 3, 5, 10, 11, 12, 13])
 
 let http: NativeHttp | undefined
 

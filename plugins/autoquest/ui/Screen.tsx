@@ -182,34 +182,13 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
                             subLabel={
                                 blocked
                                     ? 'Parado enquanto a conta estiver bloqueada.'
-                                    : settings.pcQuests
-                                      ? 'Faz as missões de vídeo e de PC sozinho, uma por vez, enquanto o HueCord está aberto.'
-                                      : 'Faz as missões de vídeo sozinho, uma por vez, enquanto o HueCord está aberto.'
+                                    : 'Faz as missões de vídeo sozinho, uma por vez, enquanto o HueCord está aberto. Desliga sozinho se você sair ou trocar de conta.'
                             }
                             value={settings.auto && state.premium}
                             disabled={!state.premium}
                             onValueChange={auto => {
-                                storage.set({ auto })
+                                controller.setAuto(auto)
                                 if (auto) void controller.autoTick()
-                            }}
-                        />
-                    </TableRowGroup>
-
-                    <TableRowGroup title="Missões de PC">
-                        <TableSwitchRow
-                            icon={<TableRowAssetIcon name="ScreenStreamIcon" />}
-                            label="Fazer missões de PC (experimental)"
-                            subLabel="Jogar, transmitir e atividades. Para isso o AutoQuest se passa pelo Discord do PC, o que pode desconectar sua conta ou suspender as missões. Se desconectar, desligue esta opção."
-                            value={settings.pcQuests}
-                            onValueChange={pcQuests => {
-                                if (
-                                    !pcQuests &&
-                                    state.running?.quest.kind === 'desktop'
-                                )
-                                    controller.cancel()
-                                void Promise.resolve(
-                                    storage.set({ pcQuests }),
-                                ).then(() => controller.refresh())
                             }}
                         />
                     </TableRowGroup>
@@ -288,7 +267,7 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
 
                     {state.elsewhere > 0 && (
                         <Text variant="text-xs/medium" color="text-muted">
-                            {elsewhereText(state.elsewhere, settings.pcQuests)}
+                            {elsewhereText(state.elsewhere)}
                         </Text>
                     )}
                 </Stack>
@@ -297,12 +276,10 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
     )
 }
 
-function elsewhereText(count: number, pcQuests: boolean) {
+function elsewhereText(count: number) {
     const many = count > 1
     const head = many ? `${count} missões não aparecem` : '1 missão não aparece'
-    return pcQuests
-        ? `${head} aqui porque só ${many ? 'contam' : 'conta'} dentro do jogo.`
-        : `${head} aqui porque ${many ? 'precisam' : 'precisa'} das Missões de PC ligadas ou só ${many ? 'contam' : 'conta'} dentro do jogo.`
+    return `${head} aqui porque ${many ? 'são' : 'é'} de PC, console ou dentro do jogo. No celular o AutoQuest faz só missões de vídeo.`
 }
 
 export function notify(text: string, ok: boolean) {

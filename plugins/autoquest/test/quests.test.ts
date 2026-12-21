@@ -247,8 +247,8 @@ describe('listQuests', () => {
         ])
     })
 
-    test('aceita vídeo, vídeo no celular e console', () => {
-        const kinds = listQuests(
+    test('no celular mostra só missões de vídeo e conta as de console', () => {
+        const list = listQuests(
             {
                 quests: [
                     raw('video', tasks({ WATCH_VIDEO: { target: 60 } })),
@@ -261,15 +261,30 @@ describe('listQuests', () => {
                 ],
             },
             now,
-        ).quests.map(q => [q.id, q.kind, q.taskType])
-        expect(kinds).toEqual([
+        )
+        expect(list.quests.map(q => [q.id, q.kind, q.taskType])).toEqual([
             ['video', 'video', 'WATCH_VIDEO'],
             ['mobile', 'video', 'WATCH_VIDEO_ON_MOBILE'],
-            ['xbox', 'console', 'PLAY_ON_XBOX'],
-            ['ps', 'console', 'PLAY_ON_PLAYSTATION'],
         ])
+        expect(list.elsewhere).toBe(2)
     })
 
+    test('concluída de console aparece para resgatar', () => {
+        const list = listQuests(
+            {
+                quests: [
+                    raw('xbox', {
+                        ...tasks({ PLAY_ON_XBOX: { target: 900 } }),
+                        user_status: { completed_at: '2026-12-10T00:00:00Z' },
+                    }),
+                ],
+            },
+            now,
+        )
+        expect(list.quests.map(q => [q.id, q.status])).toEqual([
+            ['xbox', 'completed'],
+        ])
+    })
     test('prefere o vídeo do celular quando a missão aceita os dois', () => {
         const [quest] = listQuests(
             {
@@ -293,32 +308,6 @@ describe('listQuests', () => {
             'WATCH_VIDEO_ON_MOBILE',
             'WATCH_VIDEO',
         ])
-    })
-
-    test('console com Xbox e PlayStation guarda os dois e lê o maior progresso', () => {
-        const [quest] = listQuests(
-            {
-                quests: [
-                    raw('1', {
-                        ...tasks({
-                            PLAY_ON_XBOX: { target: 900 },
-                            PLAY_ON_PLAYSTATION: { target: 900 },
-                        }),
-                        user_status: {
-                            enrolled_at: '2026-12-17T10:00:00Z',
-                            progress: { PLAY_ON_PLAYSTATION: { value: 300 } },
-                        },
-                    }),
-                ],
-            },
-            now,
-        ).quests
-        expect(quest?.taskTypes).toEqual([
-            'PLAY_ON_XBOX',
-            'PLAY_ON_PLAYSTATION',
-        ])
-        expect(quest?.progress).toBe(300)
-        expect(quest?.status).toBe('progress')
     })
 
     test('não mistura vídeo com console na mesma missão', () => {
@@ -376,82 +365,6 @@ describe('listQuests', () => {
         )
         expect(list.quests.map(q => q.id)).toEqual(['video'])
         expect(list.elsewhere).toBe(5)
-    })
-
-    test('com as missões de PC ligadas mostra jogo, transmissão e atividade', () => {
-        const list = listQuests(
-            {
-                quests: [
-                    raw('pc', {
-                        config: {
-                            application: { id: '777', name: 'Jogo' },
-                            task_config_v2: {
-                                join_operator: 'or',
-                                tasks: {
-                                    PLAY_ON_DESKTOP: {
-                                        target: 900,
-                                        applications: [{ id: '555' }],
-                                    },
-                                },
-                            },
-                        },
-                    }),
-                    raw('live', tasks({ STREAM_ON_DESKTOP: { target: 900 } })),
-                    raw('atividade', tasks({ PLAY_ACTIVITY: { target: 600 } })),
-                    raw(
-                        'conquista',
-                        tasks({ ACHIEVEMENT_IN_GAME: { target: 1 } }),
-                    ),
-                ],
-            },
-            now,
-            { desktop: true },
-        )
-        expect(
-            list.quests.map(q => [q.id, q.kind, q.taskType, q.applicationId]),
-        ).toEqual([
-            ['pc', 'desktop', 'PLAY_ON_DESKTOP', '555'],
-            ['live', 'desktop', 'STREAM_ON_DESKTOP', '900'],
-            ['atividade', 'desktop', 'PLAY_ACTIVITY', '900'],
-        ])
-        expect(list.elsewhere).toBe(1)
-    })
-
-    test('prefere vídeo a PC mesmo com as missões de PC ligadas', () => {
-        const [quest] = listQuests(
-            {
-                quests: [
-                    raw(
-                        '1',
-                        tasks({
-                            PLAY_ON_DESKTOP: { target: 900 },
-                            WATCH_VIDEO: { target: 60 },
-                        }),
-                    ),
-                ],
-            },
-            now,
-            { desktop: true },
-        ).quests
-        expect(quest?.kind).toBe('video')
-    })
-
-    test('com as missões de PC ligadas prefere o PC ao console', () => {
-        const both = tasks({
-            PLAY_ON_XBOX: { target: 900 },
-            PLAY_ON_PLAYSTATION: { target: 900 },
-            PLAY_ON_DESKTOP: { target: 900 },
-        })
-        const [pc] = listQuests({ quests: [raw('1', both)] }, now, {
-            desktop: true,
-        }).quests
-        expect([pc?.kind, pc?.taskType]).toEqual(['desktop', 'PLAY_ON_DESKTOP'])
-
-        const [consoleOnly] = listQuests(
-            { quests: [raw('1', both)] },
-            now,
-        ).quests
-        expect(consoleOnly?.kind).toBe('console')
     })
 
     test('usa a tarefa possível quando a missão aceita qualquer uma', () => {

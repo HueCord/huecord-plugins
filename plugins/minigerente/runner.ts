@@ -4,14 +4,18 @@ import type { MessageFilter, SearchTarget } from './filters'
 export interface Reply {
     status: number
     body: any
+    headers?: Record<string, string>
+}
+
+export interface RequestOptions {
+    query?: Record<string, string>
+    body?: unknown
+    context?: Record<string, string>
 }
 
 export interface RestApi {
     get(path: string, query?: Record<string, string>): Promise<Reply>
-    del(
-        path: string,
-        options?: { query?: Record<string, string>; body?: unknown },
-    ): Promise<Reply>
+    del(path: string, options?: RequestOptions): Promise<Reply>
 }
 
 export interface Env {
@@ -78,8 +82,15 @@ export function createJob(kind: JobKind) {
 
 export type Job = ReturnType<typeof createJob>
 
+const headerOf = (reply: Reply, name: string) =>
+    Object.entries(reply.headers ?? {}).find(
+        ([key]) => key.toLowerCase() === name,
+    )?.[1]
+
 const retryAfterMs = (reply: Reply, fallback = 1000) => {
-    const seconds = Number(reply.body?.retry_after)
+    const seconds =
+        Number(reply.body?.retry_after) ||
+        Number(headerOf(reply, 'retry-after'))
     return seconds > 0 ? Math.ceil(seconds * 1000) + 500 : fallback
 }
 

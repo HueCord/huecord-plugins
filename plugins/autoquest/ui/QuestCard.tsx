@@ -28,16 +28,6 @@ const useStyles = Design.createStyles({
     titles: { flex: 1, gap: 2 },
 })
 
-const BothConsolesHint =
-    'Precisa jogar de verdade no Xbox ou no PlayStation, com a conta do console conectada ao Discord.'
-
-const ConsoleHint: Record<string, string> = {
-    PLAY_ON_XBOX:
-        'Precisa jogar de verdade no Xbox, com a conta do Xbox conectada ao Discord.',
-    PLAY_ON_PLAYSTATION:
-        'Precisa jogar de verdade no PlayStation, com a conta da PSN conectada ao Discord.',
-}
-
 interface Props {
     quest: Quest
     running: RunningQuest | null
@@ -72,11 +62,7 @@ export default function QuestCard({
         finished ? null : `até ${shortDate(quest.expiresAt)}`,
     ].filter(Boolean)
 
-    const runningText = running
-        ? quest.kind === 'console'
-            ? 'jogue no console; o progresso aparece aqui'
-            : 'mantenha o HueCord aberto'
-        : null
+    const runningText = running ? 'mantenha o HueCord aberto' : null
 
     return (
         <Card style={styles.card}>
@@ -141,23 +127,6 @@ export default function QuestCard({
                     </Stack>
                 )}
 
-                {running?.note && (
-                    <Text
-                        variant="text-sm/medium"
-                        color="text-feedback-positive"
-                    >
-                        {running.note}
-                    </Text>
-                )}
-
-                {quest.kind === 'console' && !finished && !running && (
-                    <Text variant="text-sm/medium" color="text-muted">
-                        {quest.taskTypes.length > 1
-                            ? BothConsolesHint
-                            : ConsoleHint[quest.taskType]}
-                    </Text>
-                )}
-
                 {finished ? (
                     <Stack spacing={8}>
                         <Text
@@ -187,13 +156,7 @@ export default function QuestCard({
                     />
                 ) : (
                     <Button
-                        text={
-                            quest.kind === 'console'
-                                ? 'Começar no console'
-                                : progress > 0
-                                  ? 'Continuar'
-                                  : 'Fazer'
-                        }
+                        text={progress > 0 ? 'Continuar' : 'Fazer'}
                         variant="primary"
                         size="sm"
                         icon={getAssetIdByName('PlayIcon')}

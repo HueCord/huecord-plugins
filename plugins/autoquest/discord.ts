@@ -18,8 +18,6 @@ export interface QuestApi {
     fetchStanding(): Promise<Reply>
     enroll(quest: Quest): Promise<Reply>
     videoProgress(quest: Quest, timestamp: number): Promise<Reply>
-    consoleStart(quest: Quest): Promise<Reply>
-    consoleStop(quest: Quest): Promise<Reply>
     claimReward(quest: Quest, platform: number): Promise<Reply>
     fetchRewardCode(quest: Quest): Promise<Reply>
 }
@@ -67,8 +65,6 @@ export function createQuestApi(
         enroll: quest => post(`/quests/${quest.id}/enroll`, enrollBody(quest)),
         videoProgress: (quest, timestamp) =>
             post(`/quests/${quest.id}/video-progress`, { timestamp }),
-        consoleStart: quest => post(`/quests/${quest.id}/console/start`),
-        consoleStop: quest => post(`/quests/${quest.id}/console/stop`),
         claimReward: (quest, platform) =>
             post(
                 `/quests/${quest.id}/claim-reward`,

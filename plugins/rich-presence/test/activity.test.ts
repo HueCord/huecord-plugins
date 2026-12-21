@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import {
+    appIdOf,
     buildActivity,
     DefaultSettings,
+    FallbackAppId,
     imagesToResolve,
     isAppId,
 } from '../activity'
@@ -35,6 +37,8 @@ describe('buildActivity', () => {
         ).toEqual({
             name: 'HueCord',
             type: 0,
+            application_id: FallbackAppId,
+            flags: 1,
             details: 'Jogando',
         })
     })
@@ -59,20 +63,20 @@ describe('buildActivity', () => {
         expect(activity?.timestamps).toEqual({ start: 1_000 })
     })
 
-    test('sem Application ID não manda ID falso, imagens nem botões', () => {
+    test('sem Application ID usa o ID padrão e ainda manda links e botões', () => {
         const activity = buildActivity(
             base({
-                largeImage: 'logo',
+                largeImage: 'https://i.imgur.com/a.png',
+                smallImage: 'logo',
                 buttons: [{ label: 'Site', url: 'https://huecord.github.io' }],
             }),
             0,
-            {},
+            { 'https://i.imgur.com/a.png': 'mp:external/xyz' },
         )
-        expect(activity).not.toHaveProperty('application_id')
-        expect(activity).not.toHaveProperty('buttons')
-        expect(activity).not.toHaveProperty('metadata')
-        expect(activity).not.toHaveProperty('assets')
-        expect(activity).not.toHaveProperty('flags')
+        expect(activity?.application_id).toBe(FallbackAppId)
+        expect(activity?.flags).toBe(1)
+        expect(activity?.assets).toEqual({ large_image: 'mp:external/xyz' })
+        expect(activity?.buttons).toEqual(['Site'])
     })
 
     test('botões só com nome e link http válidos, no máximo dois', () => {
@@ -95,16 +99,16 @@ describe('buildActivity', () => {
         })
     })
 
-    test('imagens precisam de um Application ID', () => {
-        const activity = buildActivity(
-            base({ largeImage: 'logo', largeText: 'Logo' }),
-            0,
-            {},
-        )
-        expect(activity?.assets).toBeUndefined()
+    test('nome de imagem só vale com o Application ID do aplicativo', () => {
+        const settings = base({ largeImage: 'logo', largeText: 'Logo' })
+        expect(buildActivity(settings, 0, {})?.assets).toBeUndefined()
+        expect(
+            buildActivity({ ...settings, appId: '1234567890123456789' }, 0, {})
+                ?.assets,
+        ).toEqual({ large_image: 'logo', large_text: 'Logo' })
     })
 
-    test('imagens por nome, mp: e link já resolvido', () => {
+    test('imagens por mp: e link já resolvido', () => {
         const activity = buildActivity(
             base({
                 appId: '1234567890123456789',
@@ -125,6 +129,22 @@ describe('buildActivity', () => {
         })
     })
 
+    test('link do CDN do Discord vira chave mp: direto', () => {
+        const activity = buildActivity(
+            base({
+                largeImage:
+                    'https://cdn.discordapp.com/avatars/1/abc.png?size=512',
+                smallImage: 'https://media.discordapp.net/icons/2/def.png',
+            }),
+            0,
+            {},
+        )
+        expect(activity?.assets).toEqual({
+            large_image: 'mp:avatars/1/abc.png?size=512',
+            small_image: 'mp:icons/2/def.png',
+        })
+    })
+
     test('link ainda não resolvido fica de fora', () => {
         const activity = buildActivity(
             base({
@@ -140,19 +160,39 @@ describe('buildActivity', () => {
 })
 
 describe('imagesToResolve', () => {
-    test('só links, sem repetir, e só com Application ID', () => {
+    test('só links de fora do Discord, sem repetir, com ou sem Application ID', () => {
         const settings = base({
-            appId: '1234567890123456789',
             largeImage: ' https://a.com/x.png ',
             smallImage: 'https://a.com/x.png',
         })
         expect(imagesToResolve(settings)).toEqual(['https://a.com/x.png'])
-        expect(imagesToResolve({ ...settings, appId: '' })).toEqual([])
+        expect(
+            imagesToResolve({ ...settings, appId: '1234567890123456789' }),
+        ).toEqual(['https://a.com/x.png'])
+        expect(imagesToResolve(base({ largeImage: 'logo' }))).toEqual([])
         expect(
             imagesToResolve(
-                base({ appId: '1234567890123456789', largeImage: 'logo' }),
+                base({
+                    largeImage: 'https://cdn.discordapp.com/avatars/1/a.png',
+                }),
             ),
         ).toEqual([])
+    })
+
+    test('link longo demais o Discord não aceita', () =>
+        expect(
+            imagesToResolve(
+                base({ largeImage: `https://a.com/${'x'.repeat(260)}.png` }),
+            ),
+        ).toEqual([]))
+})
+
+describe('appIdOf', () => {
+    test('usa o Application ID válido ou o padrão', () => {
+        expect(appIdOf(base({ appId: ' 1234567890123456789 ' }))).toBe(
+            '1234567890123456789',
+        )
+        expect(appIdOf(base({ appId: 'abc' }))).toBe(FallbackAppId)
     })
 })
 

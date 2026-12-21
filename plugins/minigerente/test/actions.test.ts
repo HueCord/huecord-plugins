@@ -27,12 +27,14 @@ function setup(
     const calls: string[] = []
     const asked: string[] = []
     const notes: string[] = []
+    const contexts: Record<string, string>[] = []
     const api: RestApi = {
         async get(path) {
             calls.push(`GET ${path}`)
             return reply(200, data[path] ?? [])
         },
         async del(path, options) {
+            if (options?.context) contexts.push(options.context)
             calls.push(
                 `DELETE ${path}${options?.query ? `?${new URLSearchParams(options.query)}` : ''}`,
             )
@@ -62,7 +64,7 @@ function setup(
         tasks,
     })
     const deletes = () => calls.filter(c => c.startsWith('DELETE'))
-    return { actions, calls, deletes, asked, notes, tasks, control }
+    return { actions, calls, deletes, asked, notes, tasks, control, contexts }
 }
 
 describe('fechar DMs', () => {
@@ -158,6 +160,13 @@ describe('amigos', () => {
         await s.actions.relations('incoming')
         await s.tasks.idle()
         expect(s.deletes()).toEqual(['DELETE /users/@me/relationships/c'])
+    })
+
+    test('remove como a tela de amigos do Discord', async () => {
+        const s = setup(rels)
+        await s.actions.relations('incoming')
+        await s.tasks.idle()
+        expect(s.contexts).toEqual([{ location: 'Friends' }])
     })
 
     test('sem nada para fazer, só avisa', async () => {

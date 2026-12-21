@@ -2,16 +2,16 @@
   "format": 1,
   "id": "huecord.autoquest",
   "name": "AutoQuest",
-  "description": "Faz as missões do Discord por você e coleta os prêmios: vídeo, Xbox e PlayStation, e também jogo, transmissão e atividade de PC (experimental). Com o Premium, faz sozinho.",
+  "description": "Faz as missões de vídeo do Discord por você e coleta os prêmios. Com o Premium, faz sozinho.",
   "i18n": {
     "en": {
       "name": "AutoQuest",
-      "description": "Completes Discord quests for you and claims the rewards: video, Xbox and PlayStation, plus PC game, stream and activity quests (experimental). With Premium, it does them on its own."
+      "description": "Completes Discord video quests for you and claims the rewards. With Premium, it does them on its own."
     }
   },
   "author": "HueCord",
   "icon": "QuestsIcon",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

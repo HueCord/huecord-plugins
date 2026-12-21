@@ -57,6 +57,26 @@ describe('runEach', () => {
         expect(job.ok).toBe(1)
     })
 
+    test('sem retry_after no corpo usa o cabeçalho Retry-After', async () => {
+        const { env: e, waits } = env()
+        let calls = 0
+        await runEach(
+            createJob('guilds'),
+            ['a'],
+            async () =>
+                ++calls === 1
+                    ? {
+                          status: 429,
+                          body: null,
+                          headers: { 'Retry-After': '2' },
+                      }
+                    : reply(204),
+            [0, 0],
+            e,
+        )
+        expect(waits.reduce((sum, ms) => sum + ms, 0)).toBe(2500)
+    })
+
     test('sessão expirada encerra e parar interrompe', async () => {
         const { env: e } = env()
         expect(

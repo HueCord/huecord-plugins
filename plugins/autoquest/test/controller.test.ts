@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { createController, DefaultSettings } from '../controller'
+import { AutoOffText, createController, DefaultSettings } from '../controller'
 import type { Controller, Settings } from '../controller'
 import type { QuestApi, Reply } from '../discord'
 
@@ -62,8 +62,6 @@ function setup({
                 ...(t >= 30 ? { completed_at: 'x' } : {}),
             },
         }),
-        consoleStart: async () => ({ status: 200, body: { started: true } }),
-        consoleStop: async () => ({ status: 204, body: null }),
         claimReward: async () => ({
             status: 200,
             body: { claimed_at: 'x', entitlements: [], errors: [] },
@@ -83,24 +81,10 @@ function setup({
         ]),
     ) as unknown as QuestApi
 
-    const desktop = {
-        heartbeat: async (_q: unknown, terminal: boolean) => {
-            calls.push(terminal ? 'heartbeat-terminal' : 'heartbeat')
-            return {
-                status: 200,
-                body: {
-                    progress: { PLAY_ON_DESKTOP: { value: 30 } },
-                    completed_at: 'x',
-                },
-            }
-        },
-    }
-
     const controller = createController({
         api: wrapped,
-        desktop,
         settings: () => ({ ...DefaultSettings, ...settings }),
-        saveSettings: () => {},
+        saveSettings: change => Object.assign(settings, change),
         isPremium: async () => {
             premiumChecks.count++
             return premium
@@ -118,7 +102,10 @@ function setup({
         autoTickMs: 0,
     })
     controllers.push(controller)
-    return { controller, notes, calls, account, premiumChecks }
+    const advance = (ms: number) => {
+        clock += ms
+    }
+    return { controller, notes, calls, account, premiumChecks, advance }
 }
 
 describe('controller', () => {
@@ -253,7 +240,9 @@ describe('controller', () => {
         premium.calls.length = 0
         await premium.controller.autoTick()
         expect(premium.calls).toContain('videoProgress')
-        expect(premium.calls).not.toContain('consoleStart')
+        expect(premium.controller.getState().quests.map(q => q.id)).toEqual([
+            'v',
+        ])
 
         const free = setup({
             premium: false,
@@ -356,6 +345,145 @@ describe('controller', () => {
         expect(calls).not.toContain('videoProgress')
     })
 
+    test('trocar de conta desliga o automático', async () => {
+        const settings: Partial<Settings> = { auto: true, autoUser: '1' }
+        const { controller, account, notes } = setup({ settings })
+        await controller.refresh()
+        expect(settings.auto).toBe(true)
+        account.user = '2'
+        await controller.refresh()
+        expect(settings.auto).toBe(false)
+        expect(notes.at(-1)).toEqual([AutoOffText, false])
+    })
+
+    test('sair da conta desliga o automático na hora', async () => {
+        const settings: Partial<Settings> = { auto: true, autoUser: '1' }
+        const { controller, account } = setup({ settings })
+        await controller.refresh()
+        account.user = undefined
+        controller.loggedOut()
+        expect(settings.auto).toBe(false)
+    })
+
+    test('conta ainda carregando ao abrir não desliga o automático', async () => {
+        const settings: Partial<Settings> = { auto: true, autoUser: '1' }
+        const { controller, account } = setup({ settings, loggedOut: true })
+        await controller.refresh()
+        controller.checkAccount()
+        expect(settings.auto).toBe(true)
+        account.user = '1'
+        await controller.refresh()
+        expect(settings.auto).toBe(true)
+    })
+
+    test('abrir com outra conta desliga o automático da conta anterior', async () => {
+        const settings: Partial<Settings> = { auto: true, autoUser: '9' }
+        const { controller, calls } = setup({ settings })
+        await controller.autoTick()
+        expect(settings.auto).toBe(false)
+        expect(calls).not.toContain('videoProgress')
+    })
+
+    test('automático ligado antes desta versão fica com a conta atual', async () => {
+        const settings: Partial<Settings> = { auto: true }
+        const { controller } = setup({ settings })
+        await controller.refresh()
+        expect(settings).toMatchObject({ auto: true, autoUser: '1' })
+    })
+
+    test('ligar o automático guarda a conta', () => {
+        const settings: Partial<Settings> = {}
+        const { controller } = setup({ settings })
+        controller.setAuto(true)
+        expect(settings).toMatchObject({ auto: true, autoUser: '1' })
+        controller.setAuto(false)
+        expect(settings.auto).toBe(false)
+    })
+
+    test('três recusas de inscrição seguidas pausam o automático', async () => {
+        const { controller, calls, advance } = setup({
+            settings: { auto: true },
+            api: {
+                fetchQuests: async () =>
+                    list(
+                        raw('a', 'WATCH_VIDEO'),
+                        raw('b', 'WATCH_VIDEO'),
+                        raw('c', 'WATCH_VIDEO'),
+                        raw('d', 'WATCH_VIDEO'),
+                    ),
+                enroll: async () => ({ status: 400, body: { code: 50035 } }),
+            },
+        })
+        for (let i = 0; i < 4; i++) await controller.autoTick()
+        expect(calls.filter(c => c === 'enroll')).toHaveLength(3)
+
+        advance(6 * 60 * 60 * 1000 + 1)
+        await controller.autoTick()
+        expect(calls.filter(c => c === 'enroll')).toHaveLength(4)
+    })
+
+    test('falha passageira na inscrição não pausa o automático', async () => {
+        const { controller, calls } = setup({
+            settings: { auto: true },
+            api: {
+                fetchQuests: async () =>
+                    list(
+                        raw('a', 'WATCH_VIDEO'),
+                        raw('b', 'WATCH_VIDEO'),
+                        raw('c', 'WATCH_VIDEO'),
+                        raw('d', 'WATCH_VIDEO'),
+                    ),
+                enroll: async () => ({ status: 503, body: {} }),
+            },
+        })
+        for (let i = 0; i < 4; i++) await controller.autoTick()
+        expect(calls.filter(c => c === 'enroll')).toHaveLength(4)
+    })
+
+    test('religar o automático tira a pausa', async () => {
+        const settings: Partial<Settings> = { auto: true }
+        const { controller, calls } = setup({
+            settings,
+            api: {
+                fetchQuests: async () =>
+                    list(
+                        raw('a', 'WATCH_VIDEO'),
+                        raw('b', 'WATCH_VIDEO'),
+                        raw('c', 'WATCH_VIDEO'),
+                        raw('d', 'WATCH_VIDEO'),
+                    ),
+                enroll: async () => ({ status: 400, body: {} }),
+            },
+        })
+        for (let i = 0; i < 3; i++) await controller.autoTick()
+        controller.setAuto(false)
+        controller.setAuto(true)
+        await controller.autoTick()
+        expect(calls.filter(c => c === 'enroll')).toHaveLength(4)
+    })
+
+    test('recusa da conta antiga não conta na conta nova', async () => {
+        const { controller, account, calls } = setup({
+            settings: { auto: true },
+            api: {
+                fetchQuests: async () => list(raw('a', 'WATCH_VIDEO')),
+                enroll: async () => {
+                    account.user = '2'
+                    controller.checkAccount()
+                    return { status: 400, body: {} }
+                },
+            },
+        })
+        await controller.refresh()
+        await controller.start('a')
+        account.user = '2'
+        await controller.refresh()
+        controller.setAuto(true)
+        calls.length = 0
+        await controller.autoTick()
+        expect(calls).toContain('enroll')
+    })
+
     test('não roda dois ciclos automáticos ao mesmo tempo', async () => {
         const { controller, premiumChecks } = setup({
             settings: { auto: true },
@@ -363,52 +491,6 @@ describe('controller', () => {
         })
         await Promise.all([controller.autoTick(), controller.autoTick()])
         expect(premiumChecks.count).toBe(1)
-    })
-
-    test('missões de PC só aparecem com a opção ligada', async () => {
-        const quests = list(raw('pc', 'PLAY_ON_DESKTOP'))
-        const off = setup({ api: { fetchQuests: async () => quests } })
-        await off.controller.refresh()
-        expect(off.controller.getState().quests).toEqual([])
-        expect(off.controller.getState().elsewhere).toBe(1)
-
-        const on = setup({
-            settings: { pcQuests: true },
-            api: { fetchQuests: async () => quests },
-        })
-        await on.controller.refresh()
-        expect(on.controller.getState().quests.map(q => q.kind)).toEqual([
-            'desktop',
-        ])
-        await on.controller.start('pc')
-        expect(on.calls).toContain('heartbeat')
-        expect(on.controller.getState().lastResult?.completed).toBe(true)
-    })
-
-    test('desligar a opção no meio impede começar missão de PC', async () => {
-        const settings: Partial<Settings> = { pcQuests: true }
-        const { controller, calls } = setup({
-            settings,
-            api: {
-                fetchQuests: async () => list(raw('pc', 'PLAY_ON_DESKTOP')),
-            },
-        })
-        await controller.refresh()
-        settings.pcQuests = false
-        calls.length = 0
-        await controller.start('pc')
-        expect(calls).not.toContain('heartbeat')
-    })
-
-    test('o automático faz PC só com a opção ligada', async () => {
-        const quests = list(raw('pc', 'PLAY_ON_DESKTOP'))
-        const on = setup({
-            settings: { auto: true, pcQuests: true },
-            api: { fetchQuests: async () => quests },
-        })
-        await on.controller.refresh()
-        await on.controller.autoTick()
-        expect(on.calls).toContain('heartbeat')
     })
 
     test('desligar o plugin cancela a missão em andamento', async () => {

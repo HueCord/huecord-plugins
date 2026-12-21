@@ -11,6 +11,7 @@ import {
     isAppId,
     MaxButtonLabel,
     MaxText,
+    usesImageNames,
 } from './activity'
 import { visibilityProblems } from './visibility'
 import type { PluginSettingsComponent } from '@huecord/plugins/types'
@@ -108,8 +109,6 @@ const ProblemText: Record<VisibilityProblem, string> = {
     share: 'O compartilhamento de atividade do Discord está desligado, então os outros não veem o seu Rich Presence. Só você vê.',
     invisible:
         'Você está invisível, então o Discord não mostra nenhuma atividade para os outros.',
-    listening:
-        'O Discord só mostra "Ouvindo" para os outros com um Application ID. Cole um em Imagens ou escolha outro tipo.',
 }
 
 function Visibility({
@@ -123,8 +122,6 @@ function Visibility({
     const status = discord.StatusSetting.useSetting()
     const problems = visibilityProblems({
         enabled: settings.enabled && !!settings.name.trim(),
-        type: settings.type,
-        appId: settings.appId,
         showCurrentGame: showCurrentGame !== false,
         status: String(status),
     })
@@ -191,9 +188,7 @@ export default function SettingsComponent({
     const buttons = [0, 1].map(
         index => settings.buttons[index] ?? { label: '', url: '' },
     )
-    const needsApp =
-        !!(settings.largeImage.trim() || settings.smallImage.trim()) ||
-        buttons.some(button => button.label.trim() && button.url.trim())
+    const needsApp = usesImageNames(settings) && !isAppId(settings.appId)
 
     const setButton = (index: number, change: Partial<ActivityButton>) =>
         storage.set({
@@ -273,10 +268,10 @@ export default function SettingsComponent({
                     <Stack spacing={12}>
                         <Text variant="heading-md/semibold">Imagens</Text>
                         <Text variant="text-sm/medium" color="text-muted">
-                            Para mostrar imagens, crie um aplicativo grátis em
-                            discord.com/developers e cole o Application ID aqui.
-                            Use um link de imagem ou o nome de uma imagem
-                            enviada no aplicativo.
+                            Cole o link de uma imagem. O Application ID é
+                            opcional: só precisa dele para usar, pelo nome, uma
+                            imagem enviada num aplicativo seu em
+                            discord.com/developers.
                         </Text>
                         <Field
                             label="Application ID"
@@ -285,13 +280,14 @@ export default function SettingsComponent({
                             max={20}
                             onChange={appId => storage.set({ appId })}
                         />
-                        {needsApp && !isAppId(settings.appId) && (
+                        {needsApp && (
                             <Text
                                 variant="text-sm/medium"
                                 color="text-feedback-warning"
                             >
-                                Sem um Application ID válido as imagens e os
-                                botões não aparecem.
+                                Imagem pelo nome só aparece com o Application ID
+                                do aplicativo onde ela foi enviada. Use um link
+                                ou cole o ID.
                             </Text>
                         )}
                         <Field
@@ -322,8 +318,7 @@ export default function SettingsComponent({
                     <Stack spacing={12}>
                         <Text variant="heading-md/semibold">Botões</Text>
                         <Text variant="text-sm/medium" color="text-muted">
-                            Até dois botões com link. Precisam do Application
-                            ID, como as imagens. Os outros conseguem tocar
+                            Até dois botões com link. Os outros conseguem tocar
                             neles; no seu próprio perfil o Discord não deixa.
                         </Text>
                         {buttons.map((button, index) => (

@@ -223,15 +223,22 @@ export function createActions(deps: Deps) {
         <T>(
             path: (item: T) => string,
             delay: Pace,
-            query?: (item: T) => Record<string, string> | undefined,
-            body?: unknown,
+            {
+                query,
+                ...options
+            }: {
+                query?: (item: T) => Record<string, string> | undefined
+                body?: unknown
+                context?: Record<string, string>
+            } = {},
         ) =>
         (items: T[]) =>
         (job: Job, api: RestApi) =>
             runEach(
                 job,
                 items,
-                item => api.del(path(item), { query: query?.(item), body }),
+                item =>
+                    api.del(path(item), { ...options, query: query?.(item) }),
                 delay,
                 deps.env,
             )
@@ -313,14 +320,12 @@ export function createActions(deps: Deps) {
                 userId,
                 'dms',
                 { title: 'Fechando DMs', noun: ['DM fechada', 'DMs fechadas'] },
-                runDeletes<any>(
-                    c => `/channels/${c.id}`,
-                    Paces.closeDm,
-                    c =>
+                runDeletes<any>(c => `/channels/${c.id}`, Paces.closeDm, {
+                    query: c =>
                         c.type === ChannelType.GROUP_DM
                             ? { silent: 'true' }
                             : undefined,
-                )([...dms, ...groupDms]),
+                })([...dms, ...groupDms]),
             )
         },
 
@@ -395,8 +400,7 @@ export function createActions(deps: Deps) {
                 runDeletes<Guild>(
                     g => `/users/@me/guilds/${g.id}`,
                     Paces.leaveGuild,
-                    undefined,
-                    { lurking: false },
+                    { body: { lurking: false } },
                 )(leaving),
             )
         },
@@ -420,6 +424,7 @@ export function createActions(deps: Deps) {
                 runDeletes<any>(
                     r => `/users/@me/relationships/${r.id}`,
                     Paces.relationship,
+                    { context: { location: 'Friends' } },
                 )(targets),
             )
         },

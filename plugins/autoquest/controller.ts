@@ -5,7 +5,6 @@ import { listQuests } from './quests'
 import { Reasons, runQuest } from './runner'
 import { parseStanding } from './standing'
 import type { AccountState } from './block'
-import type { DesktopApi } from './desktop'
 import type { QuestApi, Reply } from './discord'
 import type { PremiumCache } from './premium'
 import type { Quest, QuestOrder } from './quests'
@@ -13,21 +12,25 @@ import type { RunResult } from './runner'
 
 export interface Settings {
     auto: boolean
+    autoUser?: string
     order: QuestOrder
-    pcQuests: boolean
     premiumCache?: PremiumCache
 }
 
 export const DefaultSettings: Settings = {
     auto: false,
     order: 'orbs',
-    pcQuests: false,
 }
+
+export const AutoOffText =
+    'A conta do Discord mudou. O modo automático foi desligado por segurança.'
+
+const RefusalPauseText =
+    'O Discord recusou 3 missões seguidas. O modo automático vai esperar 6 horas para proteger sua conta.'
 
 export interface RunningQuest {
     quest: Quest
     progress: number
-    note: string | null
 }
 
 export interface QuestResult {
@@ -83,7 +86,6 @@ export interface Clock {
 
 interface Options {
     api: QuestApi
-    desktop?: DesktopApi
     settings(): Settings
     saveSettings(change: Partial<Settings>): void
     isPremium(userId: string): Promise<boolean>
@@ -98,6 +100,9 @@ const AutoTickMs = 60_000
 const AutoRefreshMs = 10 * 60 * 1000
 const PremiumRecheckMs = 30 * 60 * 1000
 const StandingRecheckMs = 30 * 60 * 1000
+const MaxRefusals = 3
+const RefusalPauseMs = 6 * 60 * 60 * 1000
+const RefusedCooldownMs = 24 * 60 * 60 * 1000
 
 export const EmptyState: State = {
     quests: [],
@@ -138,6 +143,8 @@ export function createController(options: Options) {
     let lastPremiumCheck = 0
     let lastStandingCheck = 0
     let halted = false
+    let refusals = 0
+    let pausedUntil = 0
     let ticking = false
     let disposed = false
 
@@ -146,15 +153,28 @@ export function createController(options: Options) {
         for (const listener of listeners) listener()
     }
 
-    const pcEnabled = () =>
-        options.settings().pcQuests === true && !!options.desktop
+    function turnAutoOff() {
+        if (!options.settings().auto) return
+        options.saveSettings({ auto: false, autoUser: undefined })
+        options.notify(AutoOffText, false)
+    }
+
+    function guardAuto(user: string | undefined) {
+        const { auto, autoUser } = options.settings()
+        if (!auto || !user || autoUser === user) return
+        if (autoUser === undefined) options.saveSettings({ autoUser: user })
+        else turnAutoOff()
+    }
 
     function followAccount() {
         const user = options.userId()
+        guardAuto(user)
         if (owner !== undefined && user !== owner) {
             abort?.abort()
             cooling.clear()
             halted = false
+            refusals = 0
+            pausedUntil = 0
             lastStandingCheck = 0
             set({
                 quests: [],
@@ -188,7 +208,6 @@ export function createController(options: Options) {
             const { quests, elsewhere, blockedUntil } = listQuests(
                 reply.body,
                 clock.now(),
-                { desktop: pcEnabled() },
             )
             halted = false
             lastRefresh = clock.now()
@@ -233,7 +252,7 @@ export function createController(options: Options) {
         })
     }
 
-    function guardApi(controller: AbortController, runOwner: string) {
+    function guardApi(controller: AbortController, runOwner: string): QuestApi {
         const changed = () => options.userId() !== runOwner
         const guard =
             <A extends unknown[]>(call: (...args: A) => Promise<Reply>) =>
@@ -246,30 +265,19 @@ export function createController(options: Options) {
                 if (changed()) controller.abort()
                 return reply
             }
-        const { api, desktop } = options
-        const guarded: QuestApi = {
+        const { api } = options
+        return {
             fetchQuests: guard(() => api.fetchQuests()),
             fetchStanding: guard(() => api.fetchStanding()),
             enroll: guard(quest => api.enroll(quest)),
             videoProgress: guard((quest, timestamp: number) =>
                 api.videoProgress(quest, timestamp),
             ),
-            consoleStart: guard(quest => api.consoleStart(quest)),
-            consoleStop: guard(quest => api.consoleStop(quest)),
             claimReward: guard((quest, platform: number) =>
                 api.claimReward(quest, platform),
             ),
             fetchRewardCode: guard(quest => api.fetchRewardCode(quest)),
         }
-        const pc: DesktopApi | undefined =
-            desktop && pcEnabled()
-                ? {
-                      heartbeat: guard((quest, terminal: boolean) =>
-                          desktop.heartbeat(quest, terminal),
-                      ),
-                  }
-                : undefined
-        return { api: guarded, desktop: pc }
     }
 
     async function start(questId: string) {
@@ -278,13 +286,13 @@ export function createController(options: Options) {
         const runOwner = owner
         if (halted || state.running || !runOwner) return
         const quest = state.quests.find(q => q.id === questId)
-        if (!quest || quest.status === 'completed') return
-        if (quest.kind === 'desktop' && !pcEnabled()) return
+        if (!quest || quest.status === 'completed' || quest.kind !== 'video')
+            return
 
         const controller = new AbortController()
         abort = controller
         set({
-            running: { quest, progress: quest.progress, note: null },
+            running: { quest, progress: quest.progress },
             lastResult: null,
         })
         const update = (change: Partial<RunningQuest>) => {
@@ -295,13 +303,12 @@ export function createController(options: Options) {
         let result: RunResult
         try {
             result = await runQuest(quest, {
-                ...guardApi(controller, runOwner),
+                api: guardApi(controller, runOwner),
                 now: clock.now,
                 random: clock.random,
                 sleep: clock.sleep,
                 signal: controller.signal,
                 onProgress: progress => update({ progress }),
-                onNote: note => update({ note }),
             })
         } catch (error: any) {
             result = {
@@ -317,11 +324,25 @@ export function createController(options: Options) {
         if (abort === controller) abort = null
         if (disposed) return
 
-        if (result.reason === Reasons.auth) halted = true
-        if (result.reason === Reasons.suspended)
-            set({ account: { ...state.account, suspended: true } })
-        if (!result.completed)
-            cooling.set(quest.id, clock.now() + FailureCooldownMs)
+        if (options.userId() === runOwner) {
+            if (result.reason === Reasons.auth) halted = true
+            if (result.reason === Reasons.suspended)
+                set({ account: { ...state.account, suspended: true } })
+            if (!result.completed)
+                cooling.set(
+                    quest.id,
+                    clock.now() +
+                        (result.refused
+                            ? RefusedCooldownMs
+                            : FailureCooldownMs),
+                )
+            if (!result.refused) refusals = 0
+            else if (++refusals >= MaxRefusals) {
+                refusals = 0
+                pausedUntil = clock.now() + RefusalPauseMs
+                options.notify(RefusalPauseText, false)
+            }
+        }
 
         set({
             running: null,
@@ -442,15 +463,21 @@ export function createController(options: Options) {
         if (halted || !owner) return
         await checkPremium()
         const { auto, order } = options.settings()
-        if (disposed || halted || !auto || !state.premium || state.running)
+        if (
+            disposed ||
+            halted ||
+            !auto ||
+            !state.premium ||
+            state.running ||
+            clock.now() < pausedUntil
+        )
             return
         if (clock.now() - lastRefresh >= AutoRefreshMs) await refresh()
         const now = clock.now()
         const next = pickNext(
             state.quests.filter(
                 quest =>
-                    (quest.kind === 'video' ||
-                        (quest.kind === 'desktop' && pcEnabled())) &&
+                    quest.kind === 'video' &&
                     quest.status !== 'completed' &&
                     canAutoStart(state.account, quest.enrolledAt !== null, now),
             ),
@@ -474,6 +501,21 @@ export function createController(options: Options) {
         },
         refresh,
         checkStanding,
+        checkAccount: followAccount,
+        loggedOut() {
+            turnAutoOff()
+            followAccount()
+        },
+        setAuto(auto: boolean) {
+            followAccount()
+            refusals = 0
+            pausedUntil = 0
+            options.saveSettings(
+                auto && owner
+                    ? { auto: true, autoUser: owner }
+                    : { auto: false, autoUser: undefined },
+            )
+        },
         start,
         claim,
         cancel: () => abort?.abort(),

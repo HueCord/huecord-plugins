@@ -1,34 +1,37 @@
-import type { Reply, RestApi } from './runner'
+import type { Reply, RequestOptions, RestApi } from './runner'
+
+interface NativeReply {
+    status: number
+    body: any
+    headers?: Record<string, string>
+}
 
 export interface NativeHttp {
     get(options: {
         url: string
         query?: Record<string, string>
-    }): Promise<{ status: number; body: any }>
-    del(options: {
-        url: string
-        query?: Record<string, string>
-        body?: unknown
-    }): Promise<{ status: number; body: any }>
+    }): Promise<NativeReply>
+    del(options: { url: string } & RequestOptions): Promise<NativeReply>
 }
 
-async function toReply(
-    call: () => Promise<{ status: number; body: any }>,
-): Promise<Reply> {
+const toReply = ({ status, body, headers }: NativeReply): Reply =>
+    headers ? { status, body, headers } : { status, body }
+
+async function call(request: () => Promise<NativeReply>): Promise<Reply> {
     try {
-        const { status, body } = await call()
-        return { status, body }
+        return toReply(await request())
     } catch (error: any) {
-        return {
+        return toReply({
             status: Number(error?.status) || 0,
             body: error?.body ?? { message: String(error?.message ?? error) },
-        }
+            headers: error?.headers,
+        })
     }
 }
 
 export function createRestApi(http: () => NativeHttp): RestApi {
     return {
-        get: (url, query) => toReply(() => http().get({ url, query })),
-        del: (url, options) => toReply(() => http().del({ url, ...options })),
+        get: (url, query) => call(() => http().get({ url, query })),
+        del: (url, options) => call(() => http().del({ url, ...options })),
     }
 }

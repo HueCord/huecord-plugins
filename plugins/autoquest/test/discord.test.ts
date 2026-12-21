@@ -64,8 +64,6 @@ describe('createQuestApi', () => {
         await api.fetchStanding()
         await api.enroll(quest)
         await api.videoProgress(quest, 42)
-        await api.consoleStart(quest)
-        await api.consoleStop(quest)
 
         expect(calls).toEqual([
             { method: 'get', options: { url: '/quests/@me' } },
@@ -88,8 +86,6 @@ describe('createQuestApi', () => {
                     body: { timestamp: 42 },
                 },
             },
-            { method: 'post', options: { url: '/quests/77/console/start' } },
-            { method: 'post', options: { url: '/quests/77/console/stop' } },
         ])
         expect(fetchCalls).toBe(0)
     })

@@ -21,3 +21,20 @@ test('falha de rede vira status 0', async () => {
     })
     expect((await api.get('/x')).status).toBe(0)
 })
+
+test('repassa o contexto e os cabeçalhos da resposta', async () => {
+    const seen: unknown[] = []
+    const api = createRestApi(() => ({
+        get: async () => ({ status: 200, body: [] }),
+        del: async options => {
+            seen.push(options)
+            throw { status: 429, body: {}, headers: { 'retry-after': '3' } }
+        },
+    }))
+    expect(await api.del('/y', { context: { location: 'Friends' } })).toEqual({
+        status: 429,
+        body: {},
+        headers: { 'retry-after': '3' },
+    })
+    expect(seen).toEqual([{ url: '/y', context: { location: 'Friends' } }])
+})
