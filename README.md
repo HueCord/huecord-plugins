@@ -75,7 +75,7 @@
 | [**Anexos ao editar**](plugins/add-attachments) | Adicione, veja e remova anexos quando editar uma mensagem. | [Wolfie](https://github.com/Wolfkid200444), [hieuxyz](https://github.com/hieuxyz00) | `1.0.4` |
 | [**API de temas**](plugins/api.themes) | Permite que outros plugins ofereçam temas de cores e pacotes de fontes, ícones e emojis. | HueCord, [Palm](https://github.com/PalmDevs), [Ushie](https://github.com/Ushie), [cocobo1](https://github.com/C0C0B01) | `1.1.1` |
 | [**Áudio Bluetooth nas chamadas**](plugins/bluetooth-audio-fix) | Impede que o fone Bluetooth troque para o modo viva-voz, de som pior, durante as chamadas. | [NoReplyUI5](https://github.com/NoReplyUI5) | `1.0.1.3` |
-| [**AutoQuest**](plugins/autoquest) | Faz as missões do Discord por você e coleta os prêmios: vídeo, Xbox e PlayStation, e também jogo, transmissão e atividade de PC (experimental). Com o Premium, faz sozinho. | HueCord | `2.3.1` |
+| [**AutoQuest**](plugins/autoquest) | Faz as missões de vídeo do Discord por você e coleta os prêmios. Com o Premium, faz sozinho. | HueCord | `2.4.0` |
 | [**Avisos para plugins**](plugins/toast-api) | Ajuda outros plugins a mostrar avisos rápidos (toasts) personalizados. | [kmmiio99o](https://github.com/kmmiio99o) | `1.0.4` |
 | [**Biblioteca de comandos**](plugins/cocos-command-lib) | Ajuda outros plugins a criar comandos de barra (/). | [cocobo1](https://github.com/c0c0b01), [kmmiio99o](https://github.com/kmmiio99o) | `2.0.4` |
 | [**Biblioteca de menus de ações**](plugins/action-sheet-patcher) | Ajuda outros plugins a adicionar opções nos menus que abrem ao segurar uma mensagem, um usuário ou um canal. | [tralwdwdd](https://github.com/tralwdwd) | `1.0.4` |
@@ -99,7 +99,7 @@
 | [**Links sem rastreamento**](plugins/clear-urls) | Tira dos links os parâmetros de rastreamento, como utm e fbclid, ao ver, enviar ou editar mensagens. | [hakuxyz](https://github.com/hakuxyz), [nexpid](https://github.com/nexpid) | `1.0.3` |
 | [**Marcar tudo como lido**](plugins/read-all-notifications) | Botão abaixo das suas DMs que marca como lidos todos os canais dos servidores. | [unalivin](https://github.com/unalivin), [kemo](https://github.com/kem0x) | `1.1.2` |
 | [**Menu ao segurar na pesquisa**](plugins/search-action-sheet) | Segurar um resultado da pesquisa abre o menu de opções da mensagem. | [tralwdwdd](https://github.com/tralwdwd) | `1.0.3` |
-| [**MiniGerente**](plugins/minigerente) | Faxina da conta num botão da barra lateral: feche DMs, saia de servidores, organize amigos e bloqueados e apague suas mensagens segurando uma conversa. | HueCord | `2.0.3` |
+| [**MiniGerente**](plugins/minigerente) | Faxina da conta num botão da barra lateral: feche DMs, saia de servidores, organize amigos e bloqueados e apague suas mensagens segurando uma conversa. | HueCord | `2.0.4` |
 | [**Mostrar nome de usuário**](plugins/show-tag) | Mostra o nome de usuário (@) ao lado do nome exibido no chat, inclusive nas respostas. | bleelblep, [Cynosphere](https://github.com/Cynosphere) | `1.0.3` |
 | [**Não copiar ao tocar em prévias**](plugins/no-embed-copy) | Tocar na prévia de um link não copia mais o conteúdo dela. | [thororen](https://github.com/thororen1234), [redstonekasi](https://github.com/redstonekasi) | `1.0.3` |
 | [**Nitro falso**](plugins/fake-nitro) | Use alguns recursos do Nitro sem precisar assinar. | [Palm](https://github.com/PalmDevs), [contrabags](https://github.com/contrabag), [nexpid](https://github.com/nexpid), [aeongdesu](https://github.com/aeongdesu), Dziurwa | `1.0.3` |
@@ -112,7 +112,7 @@
 | [**Quem está digitando**](plugins/better-typing-indicators) | Mostra quem está digitando no canal com a foto de perfil. Toque para abrir o perfil. | [Palm](https://github.com/PalmDevs) | `1.0.3` |
 | [**Recursos ocultos do Discord**](plugins/easy-experiments) | Ative com facilidade recursos escondidos do Discord, como a troca rápida de contas. | [cocobo1](https://github.com/c0c0b01) | `1.1.3` |
 | [**Registro de mensagens apagadas**](plugins/message-logger) | Guarda as mensagens apagadas, os anexos e o histórico de edições. | [Palm](https://github.com/PalmDevs) | `1.0.3` |
-| [**Rich Presence**](plugins/rich-presence) | Crie um Rich Presence personalizado no seu perfil: nome, textos, imagens, botões e tempo, direto do celular. | HueCord | `1.0.1` |
+| [**Rich Presence**](plugins/rich-presence) | Crie um Rich Presence personalizado no seu perfil: nome, textos, imagens, botões e tempo, direto do celular. | HueCord | `1.0.2` |
 | [**Sem propaganda do Nitro**](plugins/no-nitro-ads) | Esconde as ofertas de Nitro, o botão de presente, a Loja e os avisos de recurso exclusivo do Nitro. | HueCord | `1.0.2` |
 | [**Status rotativo**](plugins/rotating-status) | Troca o seu status personalizado entre várias frases de tempos em tempos. | HueCord | `1.0.1` |
 | [**Tamanho dos arquivos no seletor**](plugins/file-size-on-picker) | Mostra o tamanho de cada arquivo ao escolher fotos e vídeos para enviar. | [contrabags](https://github.com/contrabag), [Palm](https://github.com/PalmDevs) | `1.0.4` |
