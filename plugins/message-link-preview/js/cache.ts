@@ -1,11 +1,12 @@
 import { MessageStore } from './discord'
+import { createFailures } from './failures'
 import type { MessageRecord } from './types'
 
 const MaxRecords = 200
 
 const linked = new Map<string, string>()
 const records = new Map<string, MessageRecord>()
-const failures = new Map<string, string>()
+const failures = createFailures()
 
 export function addLinked(messageId: string, channelId: string) {
     linked.set(messageId, channelId)
@@ -43,8 +44,12 @@ export function getFailure(messageId: string) {
     return failures.get(messageId)
 }
 
-export function setFailure(messageId: string, reason: string) {
-    failures.set(messageId, reason)
+export function setFailure(
+    messageId: string,
+    reason: string,
+    temporary = false,
+) {
+    failures.set(messageId, reason, temporary)
 }
 
 export function resetCache() {

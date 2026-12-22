@@ -2,22 +2,12 @@ import { Dispatcher } from '@huecord/discord/common/flux'
 import { lookupModule } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { getErrorStack } from '@huecord/utils/error'
-import {
-    appIdOf,
-    buildActivity,
-    DefaultSettings,
-    imagesToResolve,
-} from './activity'
-import { createAssetResolver } from './assets'
-import SettingsComponent from './settings'
-import type { Activity, Settings } from './activity'
-
-interface NativeHttp {
-    post(options: {
-        url: string
-        body?: unknown
-    }): Promise<{ status: number; body: any }>
-}
+import { DefaultSettings } from './activity'
+import { createImageResolver } from './assets'
+import { createPresence } from './presence'
+import SettingsComponent, { setPresence } from './settings'
+import type { Settings } from './activity'
+import type { NativeHttp } from './assets'
 
 const SocketId = 'huecord.rich-presence'
 const ApplyDelayMs = 800
@@ -34,60 +24,53 @@ function nativeHttp() {
     return http
 }
 
-const send = (activity: Activity | null) =>
-    Dispatcher.dispatch({
-        type: 'LOCAL_ACTIVITY_UPDATE',
-        activity,
-        socketId: SocketId,
-    })
-
 export default plugin<{ jsonStorage: Settings }>({
     jsonStorage: {
         load: true,
         default: DefaultSettings,
     },
     start({ cleanup, jsonStorage, plugin }) {
-        const resolveAssets = createAssetResolver(nativeHttp)
-        let startedAt = Date.now()
-        let wasEnabled = false
-        let version = 0
         let timer: ReturnType<typeof setTimeout> | undefined
 
-        const apply = async () => {
-            const current = ++version
-            const settings = { ...DefaultSettings, ...jsonStorage.cache }
-            if (settings.enabled && !wasEnabled) startedAt = Date.now()
-            wasEnabled = settings.enabled
+        const presence = createPresence({
+            settings: () => ({ ...DefaultSettings, ...jsonStorage.cache }),
+            resolve: createImageResolver(nativeHttp),
+            send: activity =>
+                void Dispatcher.dispatch({
+                    type: 'LOCAL_ACTIVITY_UPDATE',
+                    activity,
+                    socketId: SocketId,
+                }),
+            now: Date.now,
+            later: (run, ms) => {
+                const id = setTimeout(run, ms)
+                return () => clearTimeout(id)
+            },
+        })
 
-            const urls = imagesToResolve(settings)
-            const resolved = urls.length
-                ? await resolveAssets(appIdOf(settings), urls)
-                : {}
-            if (current !== version) return
-
-            try {
-                send(buildActivity(settings, startedAt, resolved))
-            } catch (error) {
-                plugin.reportError(
-                    `Não foi possível mostrar o Rich Presence: ${getErrorStack(error)}`,
+        const apply = () => {
+            presence
+                .apply()
+                .catch(error =>
+                    plugin.reportError(
+                        `Não foi possível mostrar o Rich Presence: ${getErrorStack(error)}`,
+                    ),
                 )
-            }
         }
-
         const schedule = () => {
             clearTimeout(timer)
-            timer = setTimeout(() => void apply(), ApplyDelayMs)
+            timer = setTimeout(apply, ApplyDelayMs)
         }
-        const reconnect = () => void apply()
 
-        Dispatcher.subscribe('CONNECTION_OPEN', reconnect)
-        void apply()
+        setPresence(presence)
+        Dispatcher.subscribe('CONNECTION_OPEN', apply)
+        apply()
 
         cleanup(jsonStorage.subscribe(schedule), () => {
             clearTimeout(timer)
-            Dispatcher.unsubscribe('CONNECTION_OPEN', reconnect)
-            version++
-            send(null)
+            Dispatcher.unsubscribe('CONNECTION_OPEN', apply)
+            setPresence(undefined)
+            presence.stop()
         })
     },
     SettingsComponent,

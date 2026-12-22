@@ -105,6 +105,8 @@ interface Options {
 
 const AutoTickMs = 60_000
 const AutoRefreshMs = 10 * 60 * 1000
+const FailedRefreshMs = 5 * 60 * 1000
+const PremiumRetryMs = 10 * 60 * 1000
 const PremiumRecheckMs = 30 * 60 * 1000
 const StandingRecheckMs = 30 * 60 * 1000
 const MaxRefusals = 3
@@ -148,7 +150,9 @@ export function createController(options: Options) {
     let state: State = EmptyState
     let abort: AbortController | null = null
     let owner: string | undefined
-    let lastRefresh = 0
+    let nextRefresh = 0
+    let loadedFor: string | undefined
+    let premiumRetry: { userId: string; at: number } | undefined
     let lastPremiumCheck = 0
     let lastStandingCheck = 0
     let halted = false
@@ -212,6 +216,8 @@ export function createController(options: Options) {
             refusals = 0
             pausedUntil = 0
             lastStandingCheck = 0
+            nextRefresh = 0
+            loadedFor = undefined
             set({
                 quests: [],
                 elsewhere: 0,
@@ -247,7 +253,8 @@ export function createController(options: Options) {
                 { experimental: experimental() },
             )
             halted = false
-            lastRefresh = clock.now()
+            loadedFor = forUser
+            nextRefresh = clock.now() + AutoRefreshMs
             set({
                 quests,
                 elsewhere,
@@ -258,6 +265,12 @@ export function createController(options: Options) {
             return
         }
 
+        nextRefresh =
+            clock.now() +
+            Math.max(
+                FailedRefreshMs,
+                (Number(reply.body?.retry_after) || 0) * 1000,
+            )
         if (reply.status === 401 || reply.status === 403) halted = true
         set({
             loading: false,
@@ -485,7 +498,14 @@ export function createController(options: Options) {
             set({ premium: cache!.premium })
             return
         }
+        if (
+            !force &&
+            premiumRetry?.userId === userId &&
+            clock.now() < premiumRetry.at
+        )
+            return
         lastPremiumCheck = clock.now()
+        premiumRetry = undefined
         try {
             const premium = await options.isPremium(userId)
             if (disposed) return
@@ -494,6 +514,7 @@ export function createController(options: Options) {
             })
             set({ premium })
         } catch {
+            premiumRetry = { userId, at: clock.now() + PremiumRetryMs }
             set({
                 premium: isPremiumCacheValid(cache, userId, clock.now())
                     ? cache!.premium
@@ -532,7 +553,7 @@ export function createController(options: Options) {
         await checkPremium()
         const { auto, autoClaim, order } = options.settings()
         if (disposed || halted || !state.premium || !(auto || autoClaim)) return
-        if (clock.now() - lastRefresh >= AutoRefreshMs) await refresh()
+        if (clock.now() >= nextRefresh) await refresh()
         if (autoClaim) await claimNext()
         if (!auto || halted || state.running || clock.now() < pausedUntil)
             return
@@ -567,6 +588,13 @@ export function createController(options: Options) {
         refresh,
         checkStanding,
         checkAccount: followAccount,
+        async connected() {
+            if (disposed) return
+            followAccount()
+            if (!owner || halted || loadedFor === owner) return
+            await checkPremium()
+            if (clock.now() >= nextRefresh) await refresh()
+        },
         loggedOut() {
             turnAutoOff()
             followAccount()

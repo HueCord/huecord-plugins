@@ -8,7 +8,6 @@ export interface ActivityButton {
 
 export interface Settings {
     enabled: boolean
-    appId: string
     type: ActivityType
     name: string
     details: string
@@ -19,6 +18,11 @@ export interface Settings {
     smallText: string
     buttons: ActivityButton[]
     timer: Timer
+}
+
+export interface Images {
+    large?: string
+    small?: string
 }
 
 export interface Activity {
@@ -48,18 +52,13 @@ export const ActivityTypes: [ActivityType, string][] = [
 
 export const MaxText = 128
 export const MaxButtonLabel = 32
-export const FallbackAppId = '0'
+export const AppId = '1584560873710813319'
 const MaxUrl = 512
-const MaxImageUrl = 256
-const MaxAssetKey = 313
 const MaxButtons = 2
 const InstanceFlag = 1
-const DiscordCdn =
-    /^https:\/\/(?:cdn\.discordapp\.com|media\.discordapp\.net)\/(\S+)$/i
 
 export const DefaultSettings: Settings = {
     enabled: false,
-    appId: '',
     type: 0,
     name: '',
     details: '',
@@ -80,61 +79,18 @@ const clean = (value: unknown, max = MaxText) =>
 
 const isLink = (value: string) => /^https?:\/\/\S+$/i.test(value)
 
-const isMediaKey = (value: string) => /^mp:\S+$/i.test(value)
-
-export const isAppId = (value: unknown) => /^\d{17,20}$/.test(clean(value))
-
-export const appIdOf = (settings: Settings) =>
-    isAppId(settings.appId) ? clean(settings.appId) : FallbackAppId
-
-const images = (settings: Settings) =>
-    [settings.largeImage, settings.smallImage]
-        .map(value => clean(value, MaxUrl))
-        .filter(Boolean)
-
-export const usesImageNames = (settings: Settings) =>
-    images(settings).some(value => !isLink(value) && !isMediaKey(value))
-
-function cdnKey(url: string) {
-    const path = DiscordCdn.exec(url)?.[1]
-    if (!path || path.startsWith('attachments/')) return undefined
-    return [`mp:${path}`, `mp:${path.split('?')[0]}`].find(
-        key => key.length <= MaxAssetKey,
-    )
-}
-
-function imageKey(
-    value: string,
-    hasApp: boolean,
-    resolved: Record<string, string>,
-) {
-    const key = clean(value, MaxUrl)
-    if (!key) return undefined
-    if (isLink(key)) return cdnKey(key) ?? resolved[key]
-    if (isMediaKey(key)) return key.length <= MaxAssetKey ? key : undefined
-    return hasApp ? key : undefined
-}
-
-export function imagesToResolve(settings: Settings): string[] {
-    const links = images(settings).filter(
-        value => isLink(value) && value.length <= MaxImageUrl && !cdnKey(value),
-    )
-    return [...new Set(links)]
-}
-
 export function buildActivity(
     settings: Settings,
     startedAt: number,
-    resolved: Record<string, string>,
+    { large, small }: Images,
 ): Activity | null {
     const name = clean(settings.name)
     if (!settings.enabled || !name) return null
 
-    const hasApp = isAppId(settings.appId)
     const activity: Activity = {
         name,
         type: settings.type,
-        application_id: appIdOf(settings),
+        application_id: AppId,
         flags: InstanceFlag,
     }
 
@@ -144,8 +100,6 @@ export function buildActivity(
     if (state) activity.state = state
     if (settings.timer === 'open') activity.timestamps = { start: startedAt }
 
-    const large = imageKey(settings.largeImage, hasApp, resolved)
-    const small = imageKey(settings.smallImage, hasApp, resolved)
     const assets: NonNullable<Activity['assets']> = {}
     if (large) {
         assets.large_image = large

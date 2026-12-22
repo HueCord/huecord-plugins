@@ -780,3 +780,38 @@ describe('coletar prêmio', () => {
         expect(calls).not.toContain('claimReward')
     })
 })
+
+describe('conexão e novas tentativas', () => {
+    const lists = (calls: string[]) =>
+        calls.filter(call => call === 'fetchQuests').length
+
+    test('carrega as missões quando a conta aparece depois', async () => {
+        const { controller, calls, account } = setup({ loggedOut: true })
+        await controller.refresh()
+        expect(lists(calls)).toBe(0)
+        account.user = '1'
+        await controller.connected()
+        expect(lists(calls)).toBe(1)
+        await controller.connected()
+        expect(lists(calls)).toBe(1)
+    })
+
+    test('respeita o tempo de espera que o Discord pede', async () => {
+        const { controller, calls, advance } = setup({
+            settings: { auto: true, autoUser: '1' },
+            api: {
+                fetchQuests: async () => ({
+                    status: 429,
+                    body: { retry_after: 900 },
+                }),
+            },
+        })
+        await controller.autoTick()
+        advance(10 * 60_000)
+        await controller.autoTick()
+        expect(lists(calls)).toBe(1)
+        advance(5 * 60_000)
+        await controller.autoTick()
+        expect(lists(calls)).toBe(2)
+    })
+})

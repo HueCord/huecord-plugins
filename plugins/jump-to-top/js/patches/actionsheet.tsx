@@ -34,11 +34,10 @@ export function patchActionSheet({ cleanup, unscoped }: PluginApi) {
             /^ChannelLongPress/,
             (tree, props) => {
                 const { ChannelStore } = Stores
-                const { id: channelId, type } = ChannelStore.getChannel(
-                    props.channelId,
-                )
-
-                if (!allowedChannelTypes.includes(type)) return
+                const channel = ChannelStore.getChannel(props.channelId)
+                if (!channel || !allowedChannelTypes.includes(channel.type))
+                    return
+                const { id: channelId } = channel
 
                 tree.unshift(
                     <Design.ActionSheetRow.Group hasIcons>
@@ -94,11 +93,10 @@ export function patchActionSheet({ cleanup, unscoped }: PluginApi) {
             'ThreadLongPressActionSheet',
             (tree, props) => {
                 const { ChannelStore } = Stores
-                const { id: channelId, type } = ChannelStore.getChannel(
-                    props.channelId,
-                )
-
-                if (!allowedChannelTypes.includes(type)) return
+                const channel = ChannelStore.getChannel(props.channelId)
+                if (!channel || !allowedChannelTypes.includes(channel.type))
+                    return
+                const { id: channelId } = channel
 
                 tree.unshift(
                     <Design.ActionSheetRow.Group hasIcons>

@@ -27,7 +27,7 @@ export default plugin({
 
         patchColorTokens(cleanup)
         patchThemeContext(cleanup)
-        patchBackgrounds(cleanup, self.startedLate)
+        patchBackgrounds(cleanup)
         loadSelections()
 
         decorate(plugin => {

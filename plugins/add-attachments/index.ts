@@ -8,7 +8,7 @@ import {
 } from '@huecord/discord/flux'
 import { getModules, lookupModule } from '@huecord/modules/finders'
 import { withName, withProps } from '@huecord/modules/finders/filters'
-import { after, instead } from '@huecord/patcher'
+import { after, HookPriority, instead } from '@huecord/patcher'
 import {
     resolveCreateUploaderAttachments,
     resolveExistingUploadModule,
@@ -743,7 +743,16 @@ export default plugin({
                                     channelId,
                                     messageId,
                                 )
-                                if (pending.has(url)) return
+                                if (pending.has(url)) {
+                                    ToastActionCreators.open(
+                                        'ADD_ATTACHMENTS_EDIT_PENDING',
+                                        {
+                                            text: 'Espere o anexo terminar de enviar para editar de novo',
+                                            variant: 'critical',
+                                        },
+                                    )
+                                    return Promise.resolve()
+                                }
                                 const session = editSessions.get(channelId)
                                 const { keptExisting, newFiles } =
                                     splitUploads(channelId)
@@ -784,6 +793,7 @@ export default plugin({
                                     throw error
                                 }
                             },
+                            { priority: HookPriority.HIGHEST },
                         ),
                     )
                 },

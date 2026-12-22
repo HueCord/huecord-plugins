@@ -39,10 +39,9 @@ const patch = (JTPButton: any, cleanup: PluginCleanupApi) => {
                 .children as IconButtonElement
             if (!isJumpToPresentButton(JumpToPresentIconButton)) return ret
 
-            const { type: channelType } = ChannelStore.getChannel(
-                props.channelId,
-            )
-            const isNotCurrentChannel = channelType === ChannelType.GUILD_VOICE
+            const isNotCurrentChannel =
+                ChannelStore.getChannel(props.channelId)?.type ===
+                ChannelType.GUILD_VOICE
 
             ret.props.children = (
                 <Design.Stack>

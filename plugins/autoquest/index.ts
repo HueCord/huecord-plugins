@@ -95,12 +95,17 @@ export default plugin<{ jsonStorage: Settings }>({
         void controller.refresh()
 
         const loggedOut = () => controller.loggedOut()
-        const checkAccount = () => controller.checkAccount()
+        let connecting: ReturnType<typeof setTimeout> | undefined
+        const connected = () => {
+            clearTimeout(connecting)
+            connecting = setTimeout(() => void controller.connected(), 0)
+        }
         Dispatcher.subscribe('LOGOUT', loggedOut)
-        Dispatcher.subscribe('CONNECTION_OPEN', checkAccount)
+        Dispatcher.subscribe('CONNECTION_OPEN', connected)
         cleanup(() => {
+            clearTimeout(connecting)
             Dispatcher.unsubscribe('LOGOUT', loggedOut)
-            Dispatcher.unsubscribe('CONNECTION_OPEN', checkAccount)
+            Dispatcher.unsubscribe('CONNECTION_OPEN', connected)
         })
 
         const { sidebar, pluginSettings } = api as unknown as {

@@ -118,7 +118,9 @@ export default function HueCordThemesSettingScreen() {
                         text="Redefinir"
                         disabled={!anySelected}
                         onPress={() =>
-                            resetAll().then(markReloadNeeded, showErrorToast)
+                            resetAll().then(needsReload => {
+                                if (needsReload) markReloadNeeded()
+                            }, showErrorToast)
                         }
                     />
                 </Stack>

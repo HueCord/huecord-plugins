@@ -1,13 +1,12 @@
 import { getFailure, getRecord, storeRecord } from './cache'
 import { Modules } from './discord'
-import { fail, refresh } from './previews'
+import { FailedText, fail, refresh } from './previews'
 import { compareSnowflakes, sleep } from './utils'
 import type { Link } from './types'
 
 const RequestInterval = 250
 
 const NotFoundText = 'Esta mensagem foi excluída ou não foi encontrada.'
-const FailedText = 'Não foi possível carregar esta mensagem.'
 
 const pending = new Map<string, Link>()
 let running = false
@@ -32,8 +31,14 @@ async function processQueue() {
 
         try {
             await fetchMessage(newest)
-        } catch {
-            if (!stopped) fail(newest.messageId, FailedText)
+        } catch (error) {
+            const status = (error as { status?: number } | undefined)?.status
+            if (!stopped)
+                fail(
+                    newest.messageId,
+                    FailedText,
+                    status !== 403 && status !== 404,
+                )
         }
 
         await sleep(RequestInterval)

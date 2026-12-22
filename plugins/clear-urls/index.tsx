@@ -3,6 +3,7 @@ import { Clipboard } from '@huecord/externals/react-native-clipboard'
 import { getModules } from '@huecord/modules/finders'
 import { withName } from '@huecord/modules/finders/filters'
 import { instead } from '@huecord/patcher'
+import { cleanText } from './clean'
 import SettingsComponent from './settings'
 import { DefaultSettings } from './shared'
 import type { Settings } from './shared'
@@ -12,78 +13,14 @@ interface MessagesModule {
     editMessage: (...args: unknown[]) => unknown
 }
 
-const TRACKING_PARAMS = [
-    'utm(?:_[a-z_]*)?',
-    'mtm(?:_[a-z_]*)?',
-    'ga_[a-z_]+',
-    'yclid',
-    '_openstat',
-    'fb_action_(?:types|ids)',
-    'fb_(?:source|ref)',
-    'fbclid',
-    'action_(?:object|type|ref)_map',
-    'gs_l',
-    'mkt_tok',
-    'hmb_(?:campaign|medium|source)',
-    'gclid',
-    'srsltid',
-    'otm_[a-z_]*',
-    'cmpid',
-    'os_ehash',
-    '_ga',
-    '_gl',
-    '__twitter_impression',
-    'wt_?z?mc',
-    'wtrid',
-    '[a-z]?mc',
-    'dclid',
-    'Echobox',
-    'spm',
-    'vn(?:_[a-z]*)+',
-    'tracking_source',
-    'ceneo_spo',
-    'itm_(?:campaign|medium|source)',
-    '__hsfp',
-    '__hssc',
-    '__hstc',
-    '_hsenc',
-    '__s',
-    'hsCtaTracking',
-    'mc_(?:eid|cid|tc)',
-    'ml_subscriber',
-    'ml_subscriber_hash',
-    'msclkid',
-    'oly_anon_id',
-    'oly_enc_id',
-    'rb_clickid',
-    's_cid',
-    'vero_conv',
-    'vero_id',
-    'wickedid',
-    'twclid',
-    'ref_?',
-    'referrer',
-]
+const cleanString = (value: unknown) =>
+    typeof value === 'string' ? cleanText(value) : value
 
-const TRACKING_RE = new RegExp(
-    `([?&])(${TRACKING_PARAMS.join('|')})=[^&]*&?`,
-    'gi',
-)
-const TRAILING_QS = /[?&]$/
-
-function cleanUrl(text: string) {
-    return text
-        .replace(TRACKING_RE, '$1')
-        .replace(/([?&])+/g, '$1')
-        .replace(TRAILING_QS, '')
-        .replace(/\?#/, '#')
-}
-
-function cleanString(value: unknown) {
-    if (typeof value === 'string' && value.includes('http')) {
-        return cleanUrl(value)
-    }
-    return value
+function cleanMessage(message: unknown) {
+    const content = (message as { content?: unknown } | undefined)?.content
+    return typeof content === 'string'
+        ? { ...(message as object), content: cleanText(content) }
+        : message
 }
 
 export default plugin<{ jsonStorage: Settings }>({
@@ -120,23 +57,15 @@ export default plugin<{ jsonStorage: Settings }>({
                     const module = mod as { default: MessagesModule }
                     cleanup(
                         instead(module.default, 'sendMessage', (args, orig) => {
-                            if (
-                                jsonStorage.cache?.enabled &&
-                                jsonStorage.cache?.cleanOnCopy &&
-                                typeof args[1] === 'string'
-                            )
-                                args[1] = cleanString(args[1])
+                            if (jsonStorage.cache?.enabled)
+                                args[1] = cleanMessage(args[1])
                             return orig(...args)
                         }),
                     )
                     cleanup(
                         instead(module.default, 'editMessage', (args, orig) => {
-                            if (
-                                jsonStorage.cache?.enabled &&
-                                jsonStorage.cache?.cleanOnCopy &&
-                                typeof args[2] === 'string'
-                            )
-                                args[2] = cleanString(args[2])
+                            if (jsonStorage.cache?.enabled)
+                                args[2] = cleanMessage(args[2])
                             return orig(...args)
                         }),
                     )

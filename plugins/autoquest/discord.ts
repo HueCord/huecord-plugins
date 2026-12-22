@@ -8,9 +8,14 @@ export interface Reply {
 
 type Response = Promise<{ status: number; body: any }>
 
+interface RequestOptions {
+    url: string
+    failImmediatelyWhenRateLimited: true
+}
+
 export interface NativeHttp {
-    get(options: { url: string }): Response
-    post(options: { url: string; body?: unknown }): Response
+    get(options: RequestOptions): Response
+    post(options: RequestOptions & { body?: unknown }): Response
 }
 
 export interface QuestApi {
@@ -25,6 +30,11 @@ export interface QuestApi {
 }
 
 const TimeoutMs = 30_000
+
+const options = (url: string): RequestOptions => ({
+    url,
+    failImmediatelyWhenRateLimited: true,
+})
 
 async function toReply(
     call: () => Response,
@@ -54,10 +64,16 @@ export function createQuestApi(
     http: () => NativeHttp,
     timeoutMs = TimeoutMs,
 ): QuestApi {
-    const get = (url: string) => toReply(() => http().get({ url }), timeoutMs)
+    const get = (url: string) =>
+        toReply(() => http().get(options(url)), timeoutMs)
     const post = (url: string, body?: unknown) =>
         toReply(
-            () => http().post(body === undefined ? { url } : { url, body }),
+            () =>
+                http().post(
+                    body === undefined
+                        ? options(url)
+                        : { ...options(url), body },
+                ),
             timeoutMs,
         )
 

@@ -37,31 +37,21 @@ async function patchAppIconUtils(
     {
         cleanup,
         unscoped: {
-            patcher: { after, instead },
+            patcher: { after },
         },
     }: FakeNitroPluginContext,
 ) {
-    const setFlags = (icons: BasicAppIcon[]) => {
-        for (const icon of icons) icon.isPremium = false
-    }
+    const unlock = <T extends BasicAppIcon | undefined>(icon: T): T =>
+        icon && { ...icon, isPremium: false }
 
     cleanup(
-        instead(AppIconUtils, 'getIcons', icons => {
-            setFlags(icons)
-            return icons
-        }),
-        after(AppIconUtils, 'getOfficialAlternateIcons', icons => {
-            setFlags(icons)
-            return icons
-        }),
-        after(AppIconUtils, 'getLimitedAlternateIcons', icons => {
-            setFlags(icons)
-            return icons
-        }),
-        after(AppIconUtils, 'getIconById', ret => {
-            ret.isPremium = false
-            return ret
-        }),
+        after(AppIconUtils, 'getOfficialAlternateIcons', icons =>
+            icons?.map(unlock),
+        ),
+        after(AppIconUtils, 'getLimitedAlternateIcons', icons =>
+            icons?.map(unlock),
+        ),
+        after(AppIconUtils, 'getIconById', unlock),
     )
 }
 

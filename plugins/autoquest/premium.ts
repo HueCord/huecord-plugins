@@ -1,5 +1,7 @@
 export const PremiumApiUrl = 'https://huecord.squareweb.app'
 export const PremiumPrice = 'R$ 15,00'
+const RequestTimeoutMs = 15_000
+
 export const PremiumCacheMs = 24 * 60 * 60 * 1000
 
 export type PaymentStatus = 'pending' | 'paid' | 'review' | 'expired' | 'failed'
@@ -38,14 +40,18 @@ export const isPremiumCacheValid = (
 export function createPremiumClient(
     baseUrl: string,
     fetch: typeof globalThis.fetch = globalThis.fetch,
+    timeoutMs = RequestTimeoutMs,
 ) {
     const base = baseUrl.replace(/\/+$/, '')
 
     async function request<T>(path: string, init?: RequestInit): Promise<T> {
+        const abort = new AbortController()
+        const timer = setTimeout(() => abort.abort(), timeoutMs)
         let response: Response
         try {
             response = await fetch(`${base}${path}`, {
                 ...init,
+                signal: abort.signal,
                 headers: {
                     'content-type': 'application/json',
                     ...init?.headers,
@@ -55,6 +61,8 @@ export function createPremiumClient(
             throw new Error(
                 'Sem conexão com o servidor do HueCord. Confira a internet e tente de novo',
             )
+        } finally {
+            clearTimeout(timer)
         }
         const data = (await response.json().catch(() => null)) as any
         if (!response.ok)

@@ -16,7 +16,8 @@ export default plugin<{ jsonStorage: PluginSettings }>({
     async start({ cleanup, jsonStorage, decorate }) {
         const settings = { ...DefaultSettings, ...jsonStorage.cache }
 
-        if (settings.accountSwitcher) patchAccounts()
+        if (settings.accountSwitcher)
+            patchAccounts(settings.accountSwitcherNotifs)
         applyExperiments(settings)
         cleanup(jsonStorage.subscribe(applyExperiments))
 
@@ -66,9 +67,13 @@ export function overrideExperiment(
     experiment: string,
     override: number | null,
 ) {
-    getModules(withProps('overrideBucket'), exports => {
-        exports.overrideBucket('apex', experiment, override)
-    })
+    getModules(
+        withProps('overrideBucket'),
+        exports => {
+            exports.overrideBucket('apex', experiment, override)
+        },
+        { max: 1 },
+    )
 }
 
 declare module '@huecord/plugins/types' {

@@ -162,8 +162,9 @@ function patchLazySheet(
                 ),
             )
         } else {
-            const actionGroups = (result as ActionSheetResultWithChildren).props
-                .children
+            const actionGroups = (
+                result as ActionSheetResultWithChildren | null
+            )?.props?.children
             if (actionGroups) {
                 for (const patch of patches) patch.callback(actionGroups, props)
             }

@@ -239,8 +239,14 @@ export function useAnySelected() {
     )
 }
 
-export function resetAll() {
-    return Promise.all(Object.values(Kinds).map(({ reset }) => reset()))
+export async function resetAll() {
+    const { selected } = themesStore.getState()
+    const kinds = Object.values(Kinds)
+    const needsReload = kinds.some(
+        ({ live, selection }) => !live && selected[selection],
+    )
+    await Promise.all(kinds.map(({ reset }) => reset()))
+    return needsReload
 }
 
 export function useKindSections(kind: EntryKind, role?: FontRole) {

@@ -2,7 +2,6 @@ import { Stores } from '@huecord/discord/flux'
 import { getModules } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { instead } from '@huecord/patcher'
-import { noop } from '@huecord/utils/callback'
 import { useSyncExternalStore } from 'react'
 import { Image, StyleSheet, useWindowDimensions, View } from 'react-native'
 import {
@@ -87,13 +86,16 @@ let displaySettings:
       }
     | undefined
 
-export function patchBackgrounds(
-    cleanup: PluginCleanupApi,
-    startedLate: boolean,
-) {
-    const useBackgroundUpdates = startedLate
-        ? noop
-        : () => useSyncExternalStore(themesStore.subscribe, activeBackground)
+let running = false
+
+const useBackgroundUpdates = () =>
+    useSyncExternalStore(themesStore.subscribe, activeBackground)
+
+export function patchBackgrounds(cleanup: PluginCleanupApi) {
+    running = true
+    cleanup(() => {
+        running = false
+    })
 
     cleanup(
         getModules(
@@ -122,16 +124,14 @@ export function patchBackgrounds(
                 'useCustomThemeDisplaySettings',
             ),
             module => {
-                cleanup(
-                    instead(
-                        module,
-                        'useCustomThemeDisplaySettings',
-                        (args, orig) => {
-                            useBackgroundUpdates()
-                            const value = orig(...args)
-                            return value ?? backgroundDisplaySettings()
-                        },
-                    ),
+                instead(
+                    module,
+                    'useCustomThemeDisplaySettings',
+                    (args, orig) => {
+                        useBackgroundUpdates()
+                        const value = orig(...args)
+                        return value ?? backgroundDisplaySettings()
+                    },
                 )
             },
             { cached: true },
@@ -142,64 +142,60 @@ export function patchBackgrounds(
                 'validateColors',
             ),
             module => {
-                cleanup(
-                    instead(module, 'default', (args, Original) => {
-                        const [props] = args
+                instead(module, 'default', (args, Original) => {
+                    const [props] = args
 
-                        const background = useSyncExternalStore(
-                            themesStore.subscribe,
-                            activeBackground,
-                        )
-                        const theme = useSyncExternalStore(
-                            subscribeThemeStore,
-                            currentTheme,
-                        )
-                        const { width, height } = useWindowDimensions()
+                    const background = useSyncExternalStore(
+                        themesStore.subscribe,
+                        activeBackground,
+                    )
+                    const theme = useSyncExternalStore(
+                        subscribeThemeStore,
+                        currentTheme,
+                    )
+                    const { width, height } = useWindowDimensions()
 
-                        if (!background || props.gradientOverride != null)
-                            return <Original {...props} />
+                    if (!background || props.gradientOverride != null)
+                        return <Original {...props} />
 
-                        const light = theme === 'light'
-                        const weight = props.mix ? 1 - background.dimming : 1
+                    const light = theme === 'light'
+                    const weight = props.mix ? 1 - background.dimming : 1
 
-                        return (
-                            <View
-                                pointerEvents="none"
-                                style={[
-                                    props.absolute
-                                        ? StyleSheet.absoluteFill
-                                        : props.style,
-                                    props.wide && { width },
-                                    props.tall && { height },
-                                    {
-                                        backgroundColor:
-                                            resolveSemanticColor(
-                                                theme,
-                                                SurfaceColor,
-                                            ) ??
-                                            (light ? '#ffffff' : '#000000'),
-                                        overflow: 'hidden',
-                                    },
-                                ]}
-                            >
-                                <Image
-                                    source={{ uri: background.uri }}
-                                    blurRadius={background.blur}
-                                    resizeMode="cover"
-                                    style={{
-                                        position: 'absolute',
-                                        top: 0,
-                                        left: 0,
-                                        width,
-                                        height,
-                                        opacity:
-                                            weight * (background.opacity ?? 1),
-                                    }}
-                                />
-                            </View>
-                        )
-                    }),
-                )
+                    return (
+                        <View
+                            pointerEvents="none"
+                            style={[
+                                props.absolute
+                                    ? StyleSheet.absoluteFill
+                                    : props.style,
+                                props.wide && { width },
+                                props.tall && { height },
+                                {
+                                    backgroundColor:
+                                        resolveSemanticColor(
+                                            theme,
+                                            SurfaceColor,
+                                        ) ?? (light ? '#ffffff' : '#000000'),
+                                    overflow: 'hidden',
+                                },
+                            ]}
+                        >
+                            <Image
+                                source={{ uri: background.uri }}
+                                blurRadius={background.blur}
+                                resizeMode="cover"
+                                style={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width,
+                                    height,
+                                    opacity: weight * (background.opacity ?? 1),
+                                }}
+                            />
+                        </View>
+                    )
+                })
             },
             { cached: true },
         ),
@@ -209,16 +205,14 @@ export function patchBackgrounds(
                 'useActiveThemeType',
             ),
             module => {
-                cleanup(
-                    instead(
-                        module,
-                        'useIsClientThemeOrCustomThemeActive',
-                        (args, orig) => {
-                            useBackgroundUpdates()
-                            const active = orig(...args)
-                            return active || activeBackground() !== undefined
-                        },
-                    ),
+                instead(
+                    module,
+                    'useIsClientThemeOrCustomThemeActive',
+                    (args, orig) => {
+                        useBackgroundUpdates()
+                        const active = orig(...args)
+                        return active || activeBackground() !== undefined
+                    },
                 )
             },
             { cached: true },
@@ -227,7 +221,7 @@ export function patchBackgrounds(
 }
 
 function activeBackground() {
-    return activeBackgroundOf(themesStore.getState())
+    return running ? activeBackgroundOf(themesStore.getState()) : undefined
 }
 
 function themeStore() {
@@ -244,8 +238,7 @@ function currentTheme() {
 }
 
 function backgroundDisplaySettings() {
-    const state = themesStore.getState()
-    const background = activeBackgroundOf(state)
+    const background = activeBackground()
     if (!background) return
 
     const baseTheme = currentTheme()

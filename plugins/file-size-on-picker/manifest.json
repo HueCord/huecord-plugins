@@ -14,7 +14,7 @@
     "Palm <629368283354628116> (https://github.com/sponsors/PalmDevs \"Donations\") (https://palmdevs.me \"Website\") (https://github.com/PalmDevs \"GitHub\")"
   ],
   "icon": "FileIcon",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

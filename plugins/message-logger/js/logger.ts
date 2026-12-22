@@ -70,6 +70,8 @@ export const getLog = (id: string) => logs.get(id)
 
 export const takeChanged = (id: string) => changed.delete(id)
 
+const visible = (content: string) => content.replace(/\u200b+$/, '')
+
 function logOf({ id, channel_id }: MessageRecord) {
     let log = logs.get(id)
     if (!log) {
@@ -236,7 +238,7 @@ export function interceptMessages(settings: () => Settings) {
                 logEdits &&
                 record.content &&
                 update.content !== undefined &&
-                update.content !== record.content
+                visible(update.content) !== visible(record.content)
             )
                 logOf(record).edits.push(record)
 

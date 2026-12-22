@@ -38,18 +38,13 @@ function patchGuildsBarList<Args extends [unknown, unknown?, ...unknown[]]>(
 }
 
 export default plugin({
-    start({ cleanup, decorate, plugin }) {
+    start({ cleanup, decorate }) {
         decorate(dependent => {
             ;(dependent.api as unknown as { sidebar: SidebarApi }).sidebar = {
                 addButton: registry.add,
                 openSettings,
             }
         })
-
-        if (plugin.startedLate) {
-            plugin.requireReload()
-            return
-        }
 
         const patchEntry = createEntryPatcher(registry)
 
@@ -61,9 +56,8 @@ export default plugin({
             resetLayoutBridge,
         )
     },
-    stop({ plugin }) {
+    stop() {
         registry.clear()
-        plugin.requireReload()
     },
 })
 

@@ -4,19 +4,21 @@ import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
 import { lookupModule } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
+import { useSyncExternalStore } from 'react'
 import { Image, ScrollView, View } from 'react-native'
 import {
     ActivityTypes,
     DefaultSettings,
-    isAppId,
     MaxButtonLabel,
     MaxText,
-    usesImageNames,
 } from './activity'
+import { previewUrl } from './assets'
 import { visibilityProblems } from './visibility'
 import type { PluginSettingsComponent } from '@huecord/plugins/types'
 import type { ComponentProps } from 'react'
 import type { ActivityButton, ActivityType, Settings, Timer } from './activity'
+import type { ImageProblem, ResolvedImage } from './assets'
+import type { Presence, PresenceImages } from './presence'
 import type { VisibilityProblem } from './visibility'
 
 const {
@@ -32,6 +34,32 @@ const {
 } = Design
 
 type Props = ComponentProps<PluginSettingsComponent<{ jsonStorage: Settings }>>
+
+const MaxImageField = 8192
+
+const NoImages: PresenceImages = { large: {}, small: {} }
+
+const ImageProblemText: Record<ImageProblem, string> = {
+    invalid:
+        'Isso não é um link de imagem. Copie o link da imagem e cole aqui.',
+    data: 'Essa imagem foi copiada inteira, não o link dela. Abra a imagem e copie o link.',
+    'too-long':
+        'O link dessa imagem é longo demais para o Discord. Envie a imagem num chat e use o link de lá.',
+    'no-image':
+        'Não achei nenhuma imagem nesse link. Abra a imagem e copie o link dela.',
+    failed: 'O Discord não carregou essa imagem agora. O HueCord vai tentar de novo sozinho.',
+}
+
+let presence: Presence | undefined
+
+export function setPresence(next: Presence | undefined) {
+    presence = next
+}
+
+const subscribeImages = (listener: () => void) =>
+    presence?.subscribe(listener) ?? (() => {})
+
+const currentImages = () => presence?.images() ?? NoImages
 
 const Timers: [Timer, string][] = [
     ['open', 'Desde que ligou'],
@@ -49,14 +77,17 @@ const useStyles = Design.createStyles({
     texts: { flex: 1, gap: 2 },
 })
 
-const isLink = (value: string) => /^https?:\/\/\S+$/i.test(value.trim())
-
-function Preview({ settings }: { settings: Settings }) {
+function Preview({
+    settings,
+    image,
+}: {
+    settings: Settings
+    image: ResolvedImage
+}) {
     const styles = useStyles()
     const typeLabel =
         ActivityTypes.find(([type]) => type === settings.type)?.[1] ?? 'Jogando'
     const name = settings.name.trim()
-    const image = settings.largeImage.trim()
 
     return (
         <Card>
@@ -65,8 +96,11 @@ function Preview({ settings }: { settings: Settings }) {
                     PRÉVIA
                 </Text>
                 <View style={styles.preview}>
-                    {isLink(image) ? (
-                        <Image source={{ uri: image }} style={styles.image} />
+                    {image.key ? (
+                        <Image
+                            source={{ uri: previewUrl(image.key) }}
+                            style={styles.image}
+                        />
                     ) : (
                         <View style={styles.image} />
                     )}
@@ -178,6 +212,15 @@ function Field({
     )
 }
 
+function ImageProblemNote({ image }: { image: ResolvedImage }) {
+    if (!image.problem) return null
+    return (
+        <Text variant="text-sm/medium" color="text-feedback-warning">
+            {ImageProblemText[image.problem]}
+        </Text>
+    )
+}
+
 export default function SettingsComponent({
     api: { jsonStorage: storage },
 }: Props) {
@@ -188,7 +231,7 @@ export default function SettingsComponent({
     const buttons = [0, 1].map(
         index => settings.buttons[index] ?? { label: '', url: '' },
     )
-    const needsApp = usesImageNames(settings) && !isAppId(settings.appId)
+    const images = useSyncExternalStore(subscribeImages, currentImages)
 
     const setButton = (index: number, change: Partial<ActivityButton>) =>
         storage.set({
@@ -201,7 +244,7 @@ export default function SettingsComponent({
         <ScrollView keyboardShouldPersistTaps="handled">
             <Page>
                 <Stack spacing={24}>
-                    <Preview settings={settings} />
+                    <Preview settings={settings} image={images.large} />
                     {discord && (
                         <Visibility settings={settings} discord={discord} />
                     )}
@@ -268,35 +311,18 @@ export default function SettingsComponent({
                     <Stack spacing={12}>
                         <Text variant="heading-md/semibold">Imagens</Text>
                         <Text variant="text-sm/medium" color="text-muted">
-                            Cole o link de uma imagem. O Application ID é
-                            opcional: só precisa dele para usar, pelo nome, uma
-                            imagem enviada num aplicativo seu em
-                            discord.com/developers.
+                            Cole o link de qualquer imagem: do chat do Discord,
+                            do Imgur, do ImgBB, do Google ou de outro site. O
+                            HueCord limpa o link sozinho.
                         </Text>
                         <Field
-                            label="Application ID"
-                            placeholder="Ex.: 1234567890123456789"
-                            value={settings.appId}
-                            max={20}
-                            onChange={appId => storage.set({ appId })}
-                        />
-                        {needsApp && (
-                            <Text
-                                variant="text-sm/medium"
-                                color="text-feedback-warning"
-                            >
-                                Imagem pelo nome só aparece com o Application ID
-                                do aplicativo onde ela foi enviada. Use um link
-                                ou cole o ID.
-                            </Text>
-                        )}
-                        <Field
                             label="Imagem grande"
-                            placeholder="https://... ou nome da imagem"
+                            placeholder="https://..."
                             value={settings.largeImage}
-                            max={512}
+                            max={MaxImageField}
                             onChange={largeImage => storage.set({ largeImage })}
                         />
+                        <ImageProblemNote image={images.large} />
                         <Field
                             label="Texto da imagem grande"
                             value={settings.largeText}
@@ -304,11 +330,12 @@ export default function SettingsComponent({
                         />
                         <Field
                             label="Imagem pequena"
-                            placeholder="https://... ou nome da imagem"
+                            placeholder="https://..."
                             value={settings.smallImage}
-                            max={512}
+                            max={MaxImageField}
                             onChange={smallImage => storage.set({ smallImage })}
                         />
+                        <ImageProblemNote image={images.small} />
                         <Field
                             label="Texto da imagem pequena"
                             value={settings.smallText}

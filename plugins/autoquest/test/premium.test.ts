@@ -23,6 +23,17 @@ function fakeFetch(
 const user = '123456789012345678'
 
 describe('premium client', () => {
+    test('servidor travado não prende o AutoQuest', async () => {
+        const hang = ((_: string, init?: RequestInit) =>
+            new Promise((_, reject) =>
+                init?.signal?.addEventListener('abort', () =>
+                    reject(new Error('abort')),
+                ),
+            )) as unknown as typeof globalThis.fetch
+        const client = createPremiumClient('https://api.test', hang, 5)
+        await expect(client.isPremium(user)).rejects.toThrow('Sem conexão')
+    })
+
     test('consulta o premium do usuário', async () => {
         const { fetch, calls } = fakeFetch(() => ({
             json: { premium: true, sources: [] },

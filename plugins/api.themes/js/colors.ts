@@ -233,23 +233,21 @@ export function patchThemeContext(cleanup: PluginCleanupApi) {
                 'DisableCustomTheme',
             ),
             module => {
-                cleanup(
-                    before(module, 'RootThemeContextProvider', args => {
-                        const version = useSyncExternalStore(
-                            subscribeColorsVersion,
-                            getColorsVersion,
-                        )
+                before(module, 'RootThemeContextProvider', args => {
+                    const version = useSyncExternalStore(
+                        subscribeColorsVersion,
+                        getColorsVersion,
+                    )
 
-                        const [props] = args
+                    const [props] = args
 
-                        props.enabledExperiments = experimentsWithVersion(
-                            props.enabledExperiments ?? noExperiments,
-                            version,
-                        )
+                    props.enabledExperiments = experimentsWithVersion(
+                        props.enabledExperiments ?? noExperiments,
+                        version,
+                    )
 
-                        return args
-                    }),
-                )
+                    return args
+                })
             },
             { cached: true },
         ),

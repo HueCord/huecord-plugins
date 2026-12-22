@@ -98,27 +98,34 @@ export default plugin({
                     'acceptInviteAndTransitionToInviteChannel',
                 ),
                 InstantInviteActionCreators => {
-                    const InviteStore =
-                        Stores.InviteStore as DiscordModules.Flux.Store<{
-                            getInvite(inviteKey: string): Invite | undefined
-                        }>
-
-                    const GuildStore =
-                        Stores.GuildStore as DiscordModules.Flux.Store<{
-                            getGuild(guildId: string): object | undefined
-                        }>
-
-                    const LurkingStore =
-                        Stores.LurkingStore as DiscordModules.Flux.Store<{
-                            isLurking(guildId: string): boolean
-                        }>
-
                     cleanup(
                         instead(
                             InstantInviteActionCreators,
                             'acceptInvite',
                             function (args, original) {
-                                const invite = InviteStore.getInvite(
+                                const InviteStore = Stores.InviteStore as
+                                    | DiscordModules.Flux.Store<{
+                                          getInvite(
+                                              inviteKey: string,
+                                          ): Invite | undefined
+                                      }>
+                                    | undefined
+
+                                const GuildStore = Stores.GuildStore as
+                                    | DiscordModules.Flux.Store<{
+                                          getGuild(
+                                              guildId: string,
+                                          ): object | undefined
+                                      }>
+                                    | undefined
+
+                                const LurkingStore = Stores.LurkingStore as
+                                    | DiscordModules.Flux.Store<{
+                                          isLurking(guildId: string): boolean
+                                      }>
+                                    | undefined
+
+                                const invite = InviteStore?.getInvite(
                                     args[0].inviteKey,
                                 )
                                 const guildId = invite?.guild?.id
@@ -130,8 +137,8 @@ export default plugin({
                                     invite.guild!.features?.includes(
                                         'PREVIEW_ENABLED',
                                     ) &&
-                                    (!GuildStore.getGuild(guildId) ||
-                                        LurkingStore.isLurking(guildId))
+                                    (!GuildStore?.getGuild(guildId) ||
+                                        LurkingStore?.isLurking(guildId))
                                 )
                                     return discoveryUtils.startLurking(
                                         guildId,

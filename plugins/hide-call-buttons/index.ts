@@ -35,11 +35,6 @@ export default plugin<{ jsonStorage: Settings }>({
         default: DefaultSettings,
     },
     start({ cleanup, jsonStorage, plugin }) {
-        if (plugin.startedLate) {
-            plugin.requireReload()
-            return
-        }
-
         const patch =
             (label: string, prune: Prune) =>
             (host: Record<string, Render>, key: string) =>
@@ -87,9 +82,6 @@ export default plugin<{ jsonStorage: Settings }>({
                 module => voice(module, 'default'),
             ),
         )
-    },
-    stop({ plugin }) {
-        plugin.requireReload()
     },
     SettingsComponent,
 })

@@ -14,9 +14,12 @@ import type { FC, MemoExoticComponent, ReactElement, ReactNode } from 'react'
 import type { PressableProps } from 'react-native'
 
 let stopped = false
+let hooked = false
 
 export default plugin({
-    start({ cleanup, plugin }) {
+    start({ cleanup }) {
+        stopped = false
+
         const mkiPatch: InsteadHook<MediaKeyboardImageElement['type']> = (
             args,
             orig,
@@ -30,12 +33,7 @@ export default plugin({
             const uri = props.item?.node?.image?.uri
             if (typeof uri !== 'string') return tree
 
-            if (tree.type !== Pressable) {
-                plugin.reportError(
-                    'MediaKeyboardImage renderizou um elemento que não é Pressable',
-                )
-                plugin.disable()
-            }
+            if (tree?.type !== Pressable) return tree
 
             tree.props.children = (
                 <SizeTagWrapper uri={uri}>{tree.props.children}</SizeTagWrapper>
@@ -48,6 +46,8 @@ export default plugin({
             getModules(
                 withMemoizedExoticComponent('MediaKeyboardItem'),
                 MediaKeyboardItem => {
+                    if (hooked) return
+                    hooked = true
                     after(MediaKeyboardItem, 'type', node_ => {
                         const cleanups: Array<() => void> = []
 
@@ -57,7 +57,7 @@ export default plugin({
                             }
                         })
 
-                        if (stopped) return node_
+                        if (stopped || !node_) return node_
 
                         const node = node_ as ReactElement<{
                             children?: ReactNode

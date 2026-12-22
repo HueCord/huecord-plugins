@@ -21,14 +21,16 @@ function randStr(charset: string, len: number) {
     return s
 }
 
+const renamed = new WeakSet<object>()
+
 function rename(file: any, charset: string, len: number) {
     const f = file?.file ?? file
     const name = f?.filename ?? f?.name
-    if (typeof name !== 'string') return
+    if (typeof name !== 'string' || renamed.has(f)) return
+    renamed.add(f)
 
     const dot = name.lastIndexOf('.')
     const ext = dot !== -1 ? name.slice(dot) : ''
-    if (dot === len && name.length === len + ext.length) return
 
     const newName = randStr(charset, len) + ext
     if (f.filename) f.filename = newName

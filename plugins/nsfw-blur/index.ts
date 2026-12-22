@@ -20,12 +20,19 @@ type CreateMessageContent = (
     ...rest: unknown[]
 ) => unknown
 
+const isNSFW = (channelId: string) =>
+    (
+        Stores.ChannelStore as
+            | DiscordModules.Flux.Store<{
+                  getChannel(id: string): { isNSFW?(): boolean } | undefined
+              }>
+            | undefined
+    )
+        ?.getChannel(channelId)
+        ?.isNSFW?.() === true
+
 export default plugin({
     start({ cleanup }) {
-        const ChannelStore = Stores.ChannelStore as DiscordModules.Flux.Store<{
-            getChannel(id: string): { isNSFW(): boolean } | undefined
-        }>
-
         cleanup(
             getModules(
                 withName<CreateMessageContent>('createMessageContent'),
@@ -36,12 +43,7 @@ export default plugin({
                         before(module, 'default', args => {
                             const { message, options } = args[0] ?? {}
                             if (!message?.channel_id || !options) return args
-                            if (
-                                !ChannelStore.getChannel(
-                                    message.channel_id,
-                                )?.isNSFW()
-                            )
-                                return args
+                            if (!isNSFW(message.channel_id)) return args
 
                             options.inlineEmbedMedia = false
                             options.shouldObscureSpoiler = true

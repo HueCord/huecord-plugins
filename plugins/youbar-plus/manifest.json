@@ -11,7 +11,7 @@
   },
   "author": "Purple_Ξye™ <646535537334812682> (https://github.com/Purple-EyeZ \"GitHub\")",
   "icon": "UserCircleIcon",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

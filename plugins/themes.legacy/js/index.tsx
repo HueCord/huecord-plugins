@@ -48,19 +48,33 @@ export default plugin<{ jsonStorage: Storage }>({
 
         const { themes: savedThemes, fonts } = await storage.get()
         for (const [url, theme] of Object.entries(savedThemes))
-            registerLegacyTheme(url, theme)
+            registerSaved(url, () => registerLegacyTheme(url, theme))
         for (const [url, { pack, files }] of Object.entries(fonts))
-            registerLegacyFontPack(url, pack, files)
+            registerSaved(url, () => registerLegacyFontPack(url, pack, files))
     },
     SettingsComponent: ({ api }) => <Settings.default api={api} />,
 })
 
+const authorNames = (authors: unknown) =>
+    Array.isArray(authors)
+        ? authors
+              .map(author => author?.name)
+              .filter(Boolean)
+              .join(', ')
+        : undefined
+
+function registerSaved(name: string, register: () => void) {
+    try {
+        register()
+    } catch (error) {
+        nativeLoggingHook(`Tema importado inválido (${name}): ${error}`, 2)
+    }
+}
+
 function registerLegacyTheme(url: string, theme: LegacyTheme) {
     themes.registerTheme(GroupId, url, {
         name: theme.name,
-        description:
-            theme.description ??
-            theme.authors?.map(author => author.name).join(', '),
+        description: theme.description ?? authorNames(theme.authors),
         getColors: () => legacyThemeColors(theme),
         background: legacyThemeBackground(theme),
     })
@@ -89,8 +103,8 @@ async function fetchJson(url: string) {
 
 export async function importLegacyTheme(url: string) {
     const theme = parseLegacyTheme(await fetchJson(url))
-    await storage.set({ themes: { [url]: theme } })
     registerLegacyTheme(url, theme)
+    await storage.set({ themes: { [url]: theme } })
 }
 
 export async function importLegacyFontPack(url: string) {
@@ -111,8 +125,8 @@ export async function importLegacyFontPack(url: string) {
         }),
     )
 
-    await storage.set({ fonts: { [url]: { pack, files } } })
     registerLegacyFontPack(url, pack, files)
+    await storage.set({ fonts: { [url]: { pack, files } } })
 }
 
 export async function removeLegacyImport(

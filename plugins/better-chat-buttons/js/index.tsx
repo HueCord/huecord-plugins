@@ -23,25 +23,29 @@ export interface Settings {
     }
 }
 
-let reRenderActions: ReturnType<typeof useReRender>
+let reRenderActions: ReturnType<typeof useReRender> | undefined
+let reRenderHooked = false
+
+const DefaultSettings: Settings = {
+    collapse: {
+        actions: true,
+        send: false,
+    },
+    hide: {
+        gift: true,
+        app: true,
+        thread: true,
+        voice: true,
+    },
+}
 
 export default plugin<{ jsonStorage: Settings }>({
     jsonStorage: {
         load: true,
-        default: {
-            collapse: {
-                actions: true,
-                send: false,
-            },
-            hide: {
-                gift: true,
-                app: true,
-                thread: true,
-                voice: true,
-            },
-        },
+        default: DefaultSettings,
     },
     async start({ cleanup, jsonStorage: storage }) {
+        let settings = DefaultSettings
         let patchedOnDismissActions: ActionsRef['onDismissActions']
 
         cleanup(
@@ -144,6 +148,8 @@ export default plugin<{ jsonStorage: Settings }>({
                         }),
                     )
 
+                    if (reRenderHooked) return
+                    reRenderHooked = true
                     before(ChatInputRightActions, 'type', args => {
                         reRenderActions = useReRender()
                         return args
@@ -152,10 +158,11 @@ export default plugin<{ jsonStorage: Settings }>({
             ),
         )
 
-        const settings = await storage.get()
+        settings = await storage.get()
+        reRenderActions?.()
     },
     stop() {
-        reRenderActions()
+        reRenderActions?.()
     },
     SettingsComponent,
 })

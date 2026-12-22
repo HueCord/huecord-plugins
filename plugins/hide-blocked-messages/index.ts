@@ -88,9 +88,8 @@ export default plugin<{ jsonStorage: Settings }>({
 
                 switch (type) {
                     case 1: {
-                        const { channelId, id, referencedMessage } = message!
-
-                        if (!storage.cache!.replies) break
+                        if (!message || !storage.cache?.replies) break
+                        const { channelId, id, referencedMessage } = message
 
                         if (
                             referencedMessage?.state === 0 &&

@@ -25,11 +25,6 @@ export default plugin({
             return
         }
 
-        if (plugin.startedLate) {
-            plugin.requireReload()
-            return
-        }
-
         const audioManager =
             getNativeModule('NativeAudioManagerModule') ??
             getNativeModule('RTNAudioManager')

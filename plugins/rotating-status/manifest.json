@@ -11,7 +11,7 @@
   },
   "author": "HueCord",
   "icon": "RetryIcon",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

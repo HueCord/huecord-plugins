@@ -1,3 +1,4 @@
+import { Stores } from '@huecord/discord/flux'
 import { getModuleWithImportedPath } from '@huecord/discord/utils/modules/finders'
 import { getErrorStack } from '@huecord/utils/error'
 import {
@@ -22,6 +23,15 @@ interface UserSettingsActionCreatorsModule {
     PreloadedUserSettingsActionCreators?: UserSettingsActionCreators
 }
 
+interface ConnectionStore {
+    isConnected(): boolean
+}
+
+const isConnected = () =>
+    (
+        Stores.GatewayConnectionStore as unknown as ConnectionStore | undefined
+    )?.isConnected() === true
+
 const CheckEveryMs = 30_000
 const EditGraceMs = 20_000
 
@@ -41,6 +51,7 @@ export default plugin<{ jsonStorage: Settings }>({
 
             if (
                 !actions ||
+                !isConnected() ||
                 now < quietUntil ||
                 settings.paused ||
                 !phrases.length ||

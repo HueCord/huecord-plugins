@@ -3,6 +3,7 @@ import { createQuestApi } from '../discord'
 import type { NativeHttp } from '../discord'
 import type { Quest } from '../quests'
 
+const limited = { failImmediatelyWhenRateLimited: true }
 const quest = { id: '77', trafficMetadataSealed: 'sealed' } as Quest
 
 function fakeHttp(reply: () => Promise<{ status: number; body: any }>) {
@@ -43,6 +44,7 @@ describe('createQuestApi', () => {
                 method: 'post',
                 options: {
                     url: '/quests/77/claim-reward',
+                    ...limited,
                     body: {
                         platform: 1,
                         location: 12,
@@ -51,7 +53,10 @@ describe('createQuestApi', () => {
                     },
                 },
             },
-            { method: 'get', options: { url: '/quests/77/reward-code' } },
+            {
+                method: 'get',
+                options: { url: '/quests/77/reward-code', ...limited },
+            },
         ])
         expect(fetchCalls).toBe(0)
     })
@@ -68,12 +73,13 @@ describe('createQuestApi', () => {
         await api.consoleStop(quest)
 
         expect(calls).toEqual([
-            { method: 'get', options: { url: '/quests/@me' } },
-            { method: 'get', options: { url: '/safety-hub/@me' } },
+            { method: 'get', options: { url: '/quests/@me', ...limited } },
+            { method: 'get', options: { url: '/safety-hub/@me', ...limited } },
             {
                 method: 'post',
                 options: {
                     url: '/quests/77/enroll',
+                    ...limited,
                     body: {
                         location: 12,
                         metadata_sealed: null,
@@ -85,11 +91,18 @@ describe('createQuestApi', () => {
                 method: 'post',
                 options: {
                     url: '/quests/77/video-progress',
+                    ...limited,
                     body: { timestamp: 42 },
                 },
             },
-            { method: 'post', options: { url: '/quests/77/console/start' } },
-            { method: 'post', options: { url: '/quests/77/console/stop' } },
+            {
+                method: 'post',
+                options: { url: '/quests/77/console/start', ...limited },
+            },
+            {
+                method: 'post',
+                options: { url: '/quests/77/console/stop', ...limited },
+            },
         ])
         expect(fetchCalls).toBe(0)
     })

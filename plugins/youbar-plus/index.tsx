@@ -28,6 +28,7 @@ const { IconButton } = Design
 
 let storage: JsonStorage<Settings>
 let buttons: ButtonConfig[]
+let running = false
 
 export default plugin<{ jsonStorage: Settings }>({
     jsonStorage: {
@@ -40,6 +41,7 @@ export default plugin<{ jsonStorage: Settings }>({
             return
         }
 
+        running = true
         storage = jsonStorage
 
         buttons = [
@@ -78,18 +80,17 @@ export default plugin<{ jsonStorage: Settings }>({
                 YouBarNotificationsButton => {
                     if (!YouBarNotificationsButton?.type) return
 
-                    cleanup(
-                        instead(
-                            YouBarNotificationsButton,
-                            'type',
-                            renderYouBarButton,
-                        ),
+                    instead(
+                        YouBarNotificationsButton,
+                        'type',
+                        renderYouBarButton,
                     )
                 },
             ),
         )
     },
     stop({ plugin }) {
+        running = false
         plugin.requireReload()
     },
     SettingsComponent,
@@ -111,7 +112,7 @@ function renderYouBarButton(args: Parameters<FC>, orig: FC) {
     }
 
     const res = orig(...args) as YouBarButtonElement
-    if (!res?.props?.children) return res
+    if (!running || !res?.props?.children) return res
 
     const Container = res.type
     const originalProps = res.props.children.props
