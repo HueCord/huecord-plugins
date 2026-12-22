@@ -84,6 +84,10 @@ function setup({
     ) as unknown as QuestApi
 
     const desktop = {
+        enroll: async () => {
+            calls.push('desktop-enroll')
+            return { status: 200, body: {} }
+        },
         heartbeat: async (_q: unknown, terminal: boolean) => {
             calls.push(terminal ? 'heartbeat-terminal' : 'heartbeat')
             return {
@@ -453,7 +457,7 @@ describe('controller', () => {
             },
         })
         for (let i = 0; i < 4; i++) await controller.autoTick()
-        expect(calls.filter(c => c === 'enroll')).toHaveLength(4)
+        expect(calls.filter(c => c === 'enroll')).toHaveLength(4 * 3)
     })
 
     test('religar o automático tira a pausa', async () => {

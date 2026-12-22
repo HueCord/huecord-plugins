@@ -55,6 +55,7 @@ export interface QuestList {
 }
 
 export const EnrollLocation = 12
+export const DesktopEnrollLocation = 11
 
 const Cdn = 'https://cdn.discordapp.com'
 const FeatureDoNotDisplay = 21
@@ -312,8 +313,11 @@ const Comparators: Record<QuestOrder, (a: Quest, b: Quest) => number> = {
 export const sortQuests = (quests: Quest[], order: QuestOrder) =>
     [...quests].sort(Comparators[order])
 
-export const enrollBody = (quest: Pick<Quest, 'trafficMetadataSealed'>) => ({
-    location: EnrollLocation,
+export const enrollBody = (
+    quest: Pick<Quest, 'trafficMetadataSealed'>,
+    location = EnrollLocation,
+) => ({
+    location,
     metadata_sealed: null,
     traffic_metadata_sealed: quest.trafficMetadataSealed ?? null,
 })
@@ -329,13 +333,18 @@ export const claimBody = (
 })
 
 export function taskProgress(data: any, taskTypes: readonly TaskType[]) {
+    const status = data?.progress ? data : (data?.user_status ?? data)
     let value: number | null = null
-    let done = Boolean(data?.completed_at || data?.user_status?.completed_at)
-    for (const type of taskTypes) {
-        const block = data?.progress?.[type]
-        const current = Number(block?.value)
-        if (block?.value != null && Number.isFinite(current))
+    let done = Boolean(data?.completed_at || status?.completed_at)
+    const raise = (raw: unknown) => {
+        const current = Number(raw)
+        if (raw != null && Number.isFinite(current))
             value = Math.max(value ?? current, current)
+    }
+    for (const type of taskTypes) {
+        const block = status?.progress?.[type]
+        raise(block?.value)
+        if (type === 'STREAM_ON_DESKTOP') raise(status?.stream_progress_seconds)
         if (block?.completed_at) done = true
     }
     return { value, done }

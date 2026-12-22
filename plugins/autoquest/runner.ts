@@ -1,3 +1,4 @@
+import { heartbeatShapes } from './desktop'
 import { taskProgress } from './quests'
 import type { DesktopApi } from './desktop'
 import type { QuestApi, Reply } from './discord'
@@ -29,6 +30,8 @@ const ConsoleIdlePolls = 20
 const MaxVideoRejections = 12
 const MaxVideoStuck = 20
 const MaxHeartbeatStuck = 8
+const MaxShapeStuck = 4
+const MaxEnrollTries = 3
 const HeartbeatMs = 24_000
 const HeartbeatSpreadMs = 3_000
 const MaxHttpErrors = 6
@@ -46,6 +49,8 @@ export const Reasons = {
     stuck: 'O progresso parou de avançar',
     desktopOff:
         'Ative "Missões de PC e console (experimental)" para fazer esta missão',
+    heartbeatRefused:
+        'O Discord não aceitou esta missão de PC pelo celular. Faça esta pelo Discord do computador',
     consoleIdle:
         'O Discord não viu você jogando no console por mais de 20 minutos',
     unconfirmed: 'O Discord não marcou a missão como concluída',
@@ -115,6 +120,7 @@ export async function runQuest(
     let completed = false
     let reason: string | null = null
     let fatal = false
+    let refused = false
     let httpErrors = 0
     let rejections = 0
     let rateLimits = 0
@@ -155,12 +161,32 @@ export async function runQuest(
         return true
     }
 
+    const enroll = async () => {
+        for (let tries = 1; ; tries++) {
+            let reply = await api.enroll(quest)
+            if (
+                quest.kind === 'desktop' &&
+                desktop &&
+                reply.status === 404 &&
+                !stopped()
+            )
+                reply = await desktop.enroll(quest)
+            const temporary =
+                reply.status === 0 ||
+                reply.status === 429 ||
+                reply.status >= 500
+            if (!temporary || tries >= MaxEnrollTries || stopped()) return reply
+            await pause(Math.max(retryAfterMs(reply), jitter(5_000 * tries)))
+            if (stopped()) return reply
+        }
+    }
+
     const desktop = ctx.desktop
     if (quest.kind === 'desktop' && !desktop)
         return { completed: false, progress, reason: Reasons.desktopOff }
 
     if (quest.enrolledAt === null) {
-        const reply = await api.enroll(quest)
+        const reply = await enroll()
         if (reply.status !== 200) {
             const hard = fatalReason(reply)
             if (hard) return { completed: false, progress, reason: hard }
@@ -224,11 +250,33 @@ export async function runQuest(
     } else if (quest.kind === 'desktop' && desktop) {
         let stuck = 0
         let opened = false
+        let advanced = false
+        let shape = 0
         const close = () =>
-            desktop.heartbeat(quest, true).catch(() => undefined)
+            desktop.heartbeat(quest, true, shape).catch(() => undefined)
+        const nextShape = () => {
+            if (advanced || shape + 1 >= heartbeatShapes(quest)) return false
+            shape++
+            stuck = 0
+            opened = false
+            return true
+        }
 
         while (progress < quest.target && active()) {
-            const reply = await desktop.heartbeat(quest, false)
+            const reply = await desktop.heartbeat(quest, false, shape)
+            const denied =
+                (reply.status === 403 || (reply.status === 400 && !advanced)) &&
+                codeOf(reply) !== ErrorSuspended &&
+                codeOf(reply) !== ErrorExpired
+            if (denied) {
+                if (nextShape()) {
+                    await pause(jitter(5_000))
+                    continue
+                }
+                refused = true
+                fail(Reasons.heartbeatRefused, true)
+                break
+            }
             if (reply.status !== 200) {
                 if (!(await recover(reply, false))) break
                 continue
@@ -246,10 +294,18 @@ export async function runQuest(
             }
             if (server.value !== null && server.value > progress) {
                 stuck = 0
+                advanced = true
                 track(server.value)
             } else if (++stuck >= MaxHeartbeatStuck) {
                 fail(Reasons.stuck)
                 break
+            } else if (
+                stuck >= MaxShapeStuck &&
+                !advanced &&
+                shape + 1 < heartbeatShapes(quest)
+            ) {
+                await close()
+                nextShape()
             }
             await pause(jitter(HeartbeatMs, HeartbeatSpreadMs))
         }
@@ -333,6 +389,16 @@ export async function runQuest(
             await pause(jitter(wait, 1_000))
             if (stopped())
                 return { completed, progress, reason: Reasons.cancelled }
+            if (quest.kind === 'video' && progress >= quest.target) {
+                const reply = await api.videoProgress(quest, quest.target)
+                const hard = fatalReason(reply)
+                if (hard) return { completed, progress, reason: hard }
+                if (
+                    reply.status === 200 &&
+                    taskProgress(reply.body, quest.taskTypes).done
+                )
+                    return { completed: true, progress, reason: null }
+            }
             if (await isCompletedOnDiscord(api, quest.id)) {
                 track(quest.target)
                 return { completed: true, progress, reason: null }
@@ -343,6 +409,7 @@ export async function runQuest(
         completed,
         progress,
         reason: completed ? null : (reason ?? Reasons.unconfirmed),
+        ...(refused ? { refused } : {}),
     }
 }
 

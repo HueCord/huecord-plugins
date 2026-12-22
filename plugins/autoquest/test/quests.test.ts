@@ -674,6 +674,25 @@ describe('taskProgress', () => {
         })
     })
 
+    test('lê o progresso dentro de user_status e o da transmissão', () => {
+        expect(
+            taskProgress(
+                { user_status: { progress: { PLAY_ACTIVITY: { value: 60 } } } },
+                ['PLAY_ACTIVITY'],
+            ),
+        ).toEqual({ value: 60, done: false })
+        expect(
+            taskProgress({ progress: {}, stream_progress_seconds: 120 }, [
+                'STREAM_ON_DESKTOP',
+            ]),
+        ).toEqual({ value: 120, done: false })
+        expect(
+            taskProgress({ progress: {}, stream_progress_seconds: 120 }, [
+                'PLAY_ON_DESKTOP',
+            ]),
+        ).toEqual({ value: null, done: false })
+    })
+
     test('usa o maior progresso entre as tarefas aceitas', () => {
         expect(
             taskProgress(

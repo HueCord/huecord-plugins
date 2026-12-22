@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test'
-import { createDesktopApi, desktopHeaders, heartbeatBody } from '../desktop'
+import {
+    createDesktopApi,
+    desktopHeaders,
+    heartbeatBody,
+    heartbeatShapes,
+} from '../desktop'
 import type { Quest } from '../quests'
 
 const quest = (
@@ -8,23 +13,50 @@ const quest = (
 ) => ({ id: 'q1', taskType, applicationId }) as Quest
 
 describe('heartbeatBody', () => {
-    test('jogar manda o app e o terminal', () =>
-        expect(heartbeatBody(quest('PLAY_ON_DESKTOP'), false)).toEqual({
+    test('jogar manda o app e, como reserva, a stream_key', () => {
+        const play = quest('PLAY_ON_DESKTOP')
+        expect(heartbeatShapes(play)).toBe(2)
+        expect(heartbeatBody(play, false)).toEqual({
             application_id: '900',
             terminal: false,
-        }))
+        })
+        expect(heartbeatBody(play, false, 1)).toEqual({
+            stream_key: 'call:q1:1',
+            terminal: false,
+        })
+    })
 
-    test('transmitir manda também a stream_key', () =>
+    test('transmitir manda a stream_key de chamada e o app', () =>
         expect(heartbeatBody(quest('STREAM_ON_DESKTOP'), true)).toEqual({
-            stream_key: 'guild:0:q1:0',
+            stream_key: 'call:q1:1',
             application_id: '900',
             terminal: true,
         }))
 
-    test('sem app não manda application_id', () =>
-        expect(heartbeatBody(quest('PLAY_ACTIVITY', null), false)).toEqual({
+    test('atividade manda a stream_key e, como reserva, o app', () => {
+        const activity = quest('PLAY_ACTIVITY')
+        expect(heartbeatBody(activity, false)).toEqual({
+            stream_key: 'call:1:1',
             terminal: false,
-        }))
+        })
+        expect(heartbeatBody(activity, false, 1)).toEqual({
+            application_id: '900',
+            terminal: false,
+        })
+    })
+
+    test('sem app usa só a stream_key', () => {
+        for (const type of [
+            'PLAY_ON_DESKTOP',
+            'PLAY_ACTIVITY',
+            'STREAM_ON_DESKTOP',
+        ] as const) {
+            const body = heartbeatBody(quest(type, null), false)
+            expect(body.stream_key).toStartWith('call:')
+            expect(body).not.toHaveProperty('application_id')
+        }
+        expect(heartbeatShapes(quest('PLAY_ACTIVITY', null))).toBe(1)
+    })
 })
 
 describe('desktopHeaders', () => {
@@ -84,6 +116,23 @@ describe('createDesktopApi', () => {
             | Record<string, string>
             | undefined
         expect(headers?.Authorization).toBe('tk')
+    })
+
+    test('aceita a missão como a tela de missões do PC', async () => {
+        const { fetch, calls } = fakeFetch(async () => ({
+            status: 200,
+            text: '{}',
+        }))
+        const api = createDesktopApi({ token: () => 'tk', fetch })
+        expect((await api.enroll(quest('PLAY_ON_DESKTOP'))).status).toBe(200)
+        expect(calls[0]?.url).toBe(
+            'https://discord.com/api/v9/quests/q1/enroll',
+        )
+        expect(JSON.parse(String(calls[0]?.init.body))).toEqual({
+            location: 11,
+            metadata_sealed: null,
+            traffic_metadata_sealed: null,
+        })
     })
 
     test('sem sessão não manda nada', async () => {

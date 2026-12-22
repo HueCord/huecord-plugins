@@ -338,8 +338,10 @@ export function createController(options: Options) {
             desktop:
                 desktop && experimental()
                     ? {
-                          heartbeat: guard((quest, terminal: boolean) =>
-                              desktop.heartbeat(quest, terminal),
+                          enroll: guard(quest => desktop.enroll(quest)),
+                          heartbeat: guard(
+                              (quest, terminal: boolean, shape?: number) =>
+                                  desktop.heartbeat(quest, terminal, shape),
                           ),
                       }
                     : undefined,

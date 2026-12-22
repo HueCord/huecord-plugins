@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { Reasons, runQuest } from '../runner'
+import type { DesktopApi } from '../desktop'
 import type { QuestApi, Reply } from '../discord'
 import type { Quest } from '../quests'
 
@@ -47,7 +48,7 @@ const desktopQuest = (overrides: Partial<Quest> = {}) =>
     })
 
 type Handler = (...args: any[]) => Reply | Promise<Reply>
-type Kind = keyof QuestApi | 'heartbeat'
+type Kind = keyof QuestApi | 'heartbeat' | 'desktopEnroll'
 
 function harness(
     handlers: Partial<Record<Kind, Handler>>,
@@ -72,6 +73,7 @@ function harness(
         consoleStart: () => ({ status: 200, body: { started: true } }),
         consoleStop: () => ({ status: 204, body: null }),
         heartbeat: () => ({ status: 200, body: {} }),
+        desktopEnroll: () => ({ status: 200, body: {} }),
     }
     const api = Object.fromEntries(
         (Object.keys(fallback) as Kind[]).map(kind => [
@@ -84,7 +86,8 @@ function harness(
             },
         ]),
     ) as unknown as QuestApi & {
-        heartbeat(quest: Quest, terminal: boolean): Promise<Reply>
+        heartbeat: DesktopApi['heartbeat']
+        desktopEnroll: DesktopApi['enroll']
     }
 
     return {
@@ -96,7 +99,10 @@ function harness(
         run: (q: Quest) =>
             runQuest(q, {
                 api,
-                desktop: { heartbeat: api.heartbeat },
+                desktop: {
+                    heartbeat: api.heartbeat,
+                    enroll: api.desktopEnroll,
+                },
                 now: () => now,
                 random: () => 0.5,
                 sleep: async ms => {
@@ -166,6 +172,45 @@ describe('vídeo', () => {
         expect(result.completed).toBe(false)
         expect(result.reason).toContain('Não foi possível aceitar a missão')
         expect(h.of('videoProgress').length).toBe(0)
+    })
+
+    test('tenta aceitar de novo quando a rede falha ou o Discord manda esperar', async () => {
+        const replies: Reply[] = [
+            { status: 0, body: { message: 'offline' } },
+            { status: 429, body: { retry_after: 90 } },
+        ]
+        const h = harness({
+            enroll: () => replies.shift() ?? { status: 200, body: {} },
+            videoProgress: (_q, t: number) =>
+                progressReply('WATCH_VIDEO', t, t >= 60),
+        })
+        const result = await h.run(quest({ enrolledAt: null }))
+        expect(result.completed).toBe(true)
+        const [, second, third] = h.of('enroll')
+        expect(third!.at - second!.at).toBeGreaterThanOrEqual(90_000)
+    })
+
+    test('desiste de aceitar depois de três falhas', async () => {
+        const h = harness({ enroll: () => ({ status: 503, body: {} }) })
+        const result = await h.run(quest({ enrolledAt: null }))
+        expect(result.completed).toBe(false)
+        expect(result.refused).toBe(false)
+        expect(h.of('enroll').length).toBe(3)
+        expect(h.of('videoProgress').length).toBe(0)
+    })
+
+    test('reenvia o tempo final quando o Discord não marcou no primeiro envio', async () => {
+        let finals = 0
+        const h = harness({
+            videoProgress: (_q, t: number) => {
+                if (t >= 60) finals++
+                return progressReply('WATCH_VIDEO', t, finals >= 2)
+            },
+        })
+        const result = await h.run(quest())
+        expect(result).toEqual({ completed: true, progress: 60, reason: null })
+        expect(finals).toBe(2)
+        expect(h.of('fetchQuests').length).toBe(0)
     })
 
     test('continua de onde parou sem pular na frente do tempo real', async () => {
@@ -538,6 +583,93 @@ describe('PC', () => {
         const result = await h.run(desktopQuest())
         expect(result.reason).toBe(Reasons.cancelled)
         expect(h.of('heartbeat').at(-1)?.args[1]).toBe(true)
+    })
+
+    test('aceita como PC quando o Discord não deixa aceitar pelo celular', async () => {
+        const h = harness({
+            enroll: () => ({ status: 404, body: {} }),
+            heartbeat: () => beat(120, true),
+        })
+        const result = await h.run(desktopQuest({ enrolledAt: null }))
+        expect(result.completed).toBe(true)
+        expect(h.calls.slice(0, 2).map(c => c.kind)).toEqual([
+            'enroll',
+            'desktopEnroll',
+        ])
+    })
+
+    test('missão de vídeo nunca é aceita como PC', async () => {
+        const h = harness({ enroll: () => ({ status: 404, body: {} }) })
+        const result = await h.run(quest({ enrolledAt: null }))
+        expect(result.reason).toBe(Reasons.gone)
+        expect(h.of('desktopEnroll').length).toBe(0)
+    })
+
+    test('troca o formato quando o Discord recusa o primeiro', async () => {
+        let value = 0
+        const h = harness({
+            heartbeat: (_q, _terminal: boolean, shape: number) => {
+                if (shape === 0) return { status: 403, body: {} }
+                value += 40
+                return beat(value, value >= 120)
+            },
+        })
+        const result = await h.run(desktopQuest())
+        expect(result.completed).toBe(true)
+        expect(h.of('heartbeat').filter(c => c.args[2] === 0).length).toBe(1)
+    })
+
+    test('troca o formato quando o progresso nem começa', async () => {
+        let value = 0
+        const h = harness({
+            heartbeat: (_q, terminal: boolean, shape: number) => {
+                if (shape === 1 && !terminal) value += 40
+                return beat(value, value >= 120)
+            },
+        })
+        const result = await h.run(desktopQuest())
+        expect(result.completed).toBe(true)
+        const first = h.of('heartbeat').filter(c => c.args[2] === 0)
+        expect(first.at(-1)?.args[1]).toBe(true)
+        expect(first.length).toBeLessThanOrEqual(5)
+    })
+
+    test('não troca o formato depois que o progresso já andou', async () => {
+        const h = harness({ heartbeat: () => beat(10) })
+        await h.run(desktopQuest())
+        expect(h.of('heartbeat').every(c => c.args[2] === 0)).toBe(true)
+    })
+
+    test('um 400 no meio não encerra a missão que já andava', async () => {
+        let beats = 0
+        const h = harness({
+            heartbeat: () => {
+                beats++
+                return beats === 2
+                    ? { status: 400, body: {} }
+                    : beat(beats * 30, beats >= 4)
+            },
+        })
+        const result = await h.run(desktopQuest())
+        expect(result.completed).toBe(true)
+        expect(h.of('heartbeat').every(c => c.args[2] === 0)).toBe(true)
+    })
+
+    test('recusa nos dois formatos para só esta missão', async () => {
+        const h = harness({ heartbeat: () => ({ status: 403, body: {} }) })
+        const result = await h.run(desktopQuest())
+        expect(result.completed).toBe(false)
+        expect(result.reason).toBe(Reasons.heartbeatRefused)
+        expect(result.refused).toBe(true)
+        expect(h.of('heartbeat').length).toBe(2)
+    })
+
+    test('suspensão no heartbeat não tenta outro formato', async () => {
+        const h = harness({
+            heartbeat: () => ({ status: 403, body: { code: 260024 } }),
+        })
+        expect((await h.run(desktopQuest())).reason).toBe(Reasons.suspended)
+        expect(h.of('heartbeat').length).toBe(1)
     })
 
     test('sem o módulo de PC não faz nada', async () => {
