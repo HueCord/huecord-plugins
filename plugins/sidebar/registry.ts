@@ -10,17 +10,20 @@ export interface SidebarButton {
 export function createRegistry() {
     const buttons = new Map<string, { button: SidebarButton; seq: number }>()
     const listeners = new Set<() => void>()
+    let hidden = new Set<string>()
     let seq = 0
+    let everything: SidebarButton[] = []
     let snapshot: SidebarButton[] = []
 
     const changed = () => {
-        snapshot = [...buttons.values()]
+        everything = [...buttons.values()]
             .sort(
                 (a, b) =>
                     (a.button.order ?? 100) - (b.button.order ?? 100) ||
                     a.seq - b.seq,
             )
             .map(entry => entry.button)
+        snapshot = everything.filter(button => !hidden.has(button.id))
         for (const listener of listeners) listener()
     }
 
@@ -36,6 +39,11 @@ export function createRegistry() {
             }
         },
         list: () => snapshot,
+        all: () => everything,
+        hide(ids: readonly string[]) {
+            hidden = new Set(ids)
+            changed()
+        },
         subscribe(listener: () => void) {
             listeners.add(listener)
             return () => {

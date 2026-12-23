@@ -1,12 +1,12 @@
 {
   "format": 1,
   "id": "huecord.sidebar",
-  "name": "Botões da barra lateral",
-  "description": "Ajuda outros plugins a colocar botões na barra de servidores, abaixo das suas DMs.",
+  "name": "Barra lateral",
+  "description": "Escolha quais plugins aparecem com um botão na barra de servidores, abaixo das suas DMs.",
   "i18n": {
     "en": {
-      "name": "Sidebar Buttons",
-      "description": "Library that lets plugins add buttons to the server list, below your DMs."
+      "name": "Sidebar",
+      "description": "Choose which plugins show a button in the server list, below your DMs."
     }
   },
   "author": "HueCord",
@@ -15,8 +15,7 @@
     "kemo (https://github.com/kem0x \"GitHub\")"
   ],
   "icon": "AppsIcon",
-  "version": "1.1.3",
-  "library": true,
+  "version": "1.2.0",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

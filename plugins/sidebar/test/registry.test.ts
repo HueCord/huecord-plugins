@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { createRegistry } from '../registry'
+import { toggled } from '../visibility'
 
 const button = (id: string, order?: number) => ({
     id,
@@ -48,6 +49,23 @@ describe('createRegistry', () => {
         unsubscribe()
         registry.add(button('b'))
         expect(calls).toBe(1)
+    })
+
+    test('ocultar tira da barra, mas continua na tela de escolha', () => {
+        const registry = createRegistry()
+        registry.hide(['b'])
+        registry.add(button('a'))
+        registry.add(button('b'))
+        expect(registry.list().map(b => b.id)).toEqual(['a'])
+        expect(registry.all().map(b => b.id)).toEqual(['a', 'b'])
+        registry.hide([])
+        expect(registry.list().map(b => b.id)).toEqual(['a', 'b'])
+    })
+
+    test('trocar a visibilidade guarda cada id uma vez só', () => {
+        expect(toggled(['a'], 'b', false)).toEqual(['a', 'b'])
+        expect(toggled(['a', 'b'], 'b', false)).toEqual(['a', 'b'])
+        expect(toggled(['a', 'b'], 'a', true)).toEqual(['b'])
     })
 
     test('limpar tira tudo', () => {

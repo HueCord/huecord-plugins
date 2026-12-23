@@ -2,15 +2,17 @@ import { RootNavigationRef } from '@huecord/discord/modules/main_tabs_v2'
 import { before } from '@huecord/patcher'
 import { ReactJSXRuntime } from '@huecord/react'
 import { createEntryPatcher } from './buttons'
+import { registry } from './instance'
 import {
     augmentGuildsBarListProps,
     isGuildsBarListProps,
     resetLayoutBridge,
 } from './layout'
 import { openSettingsRoute } from './navigation'
-import { createRegistry } from './registry'
+import SettingsComponent from './settings'
 import type { NavigationLike } from './navigation'
 import type { SidebarButton } from './registry'
+import type { Settings } from './settings'
 
 export interface SidebarApi {
     addButton(button: SidebarButton): () => void
@@ -25,8 +27,6 @@ function openSettings(pluginId: string) {
     openSettingsRoute(navigation, pluginId)
 }
 
-const registry = createRegistry()
-
 function patchGuildsBarList<Args extends [unknown, unknown?, ...unknown[]]>(
     args: Args,
 ): Args {
@@ -37,8 +37,16 @@ function patchGuildsBarList<Args extends [unknown, unknown?, ...unknown[]]>(
     return args
 }
 
-export default plugin({
-    start({ cleanup, decorate }) {
+export default plugin<{ jsonStorage: Settings }>({
+    jsonStorage: {
+        load: true,
+        default: { hidden: [] },
+    },
+    start({ cleanup, decorate, jsonStorage }) {
+        const applyHidden = () => registry.hide(jsonStorage.cache?.hidden ?? [])
+        applyHidden()
+        cleanup(jsonStorage.subscribe(applyHidden))
+
         decorate(dependent => {
             ;(dependent.api as unknown as { sidebar: SidebarApi }).sidebar = {
                 addButton: registry.add,
@@ -59,6 +67,7 @@ export default plugin({
     stop() {
         registry.clear()
     },
+    SettingsComponent,
 })
 
 export type { SidebarButton }
