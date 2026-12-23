@@ -145,6 +145,37 @@ describe('createPresence', () => {
         expect(asked).toBe(0)
     })
 
+    test('com a tela aberta, a prévia mostra a imagem mesmo desligado', async () => {
+        const { presence, sent, timers } = setup(
+            { enabled: false, largeImage: 'a', smallImage: 'b' },
+            async value => ({ key: `mp:${value}` }),
+        )
+        await presence.apply()
+        const close = presence.subscribe(() => {})
+        await Bun.sleep(0)
+        expect(presence.images()).toEqual({
+            large: { key: 'mp:a' },
+            small: { key: 'mp:b' },
+        })
+        expect(sent.every(activity => activity === null)).toBe(true)
+        close()
+        await presence.apply()
+        expect(presence.images()).toEqual({ large: {}, small: {} })
+        expect(timers).toHaveLength(0)
+    })
+
+    test('desligado com a tela aberta, trocar a imagem atualiza a prévia', async () => {
+        const { presence, sent, settings } = setup(
+            { enabled: false, largeImage: 'a' },
+            async value => (value ? { key: `mp:${value}` } : {}),
+        )
+        presence.subscribe(() => {})
+        settings.largeImage = 'nova'
+        await presence.apply()
+        expect(presence.images().large).toEqual({ key: 'mp:nova' })
+        expect(sent.every(activity => activity === null)).toBe(true)
+    })
+
     test('o tempo conta desde que ligou', async () => {
         const { presence, sent, settings, setTime } = setup(
             {},

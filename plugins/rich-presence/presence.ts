@@ -68,9 +68,11 @@ export function createPresence({
         if (settings.enabled && !wasEnabled) startedAt = now()
         wasEnabled = settings.enabled
         if (!settings.enabled) {
-            publish(NoImages)
             send(null)
-            return
+            if (!listeners.size) {
+                publish(NoImages)
+                return
+            }
         }
 
         const [large, small] = await Promise.all([
@@ -81,18 +83,20 @@ export function createPresence({
 
         publish({ large, small })
         planNext(images)
-        send(
-            buildActivity(settings, startedAt, {
-                large: large.key,
-                small: small.key,
-            }),
-        )
+        if (settings.enabled)
+            send(
+                buildActivity(settings, startedAt, {
+                    large: large.key,
+                    small: small.key,
+                }),
+            )
     }
 
     return {
         images: () => images,
         subscribe(listener: () => void) {
             listeners.add(listener)
+            if (!read().enabled) void run()
             return () => void listeners.delete(listener)
         },
         apply() {
