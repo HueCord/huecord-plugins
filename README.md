@@ -75,7 +75,7 @@
 | [**Anexos ao editar**](plugins/add-attachments) | Adicione, veja e remova anexos quando editar uma mensagem. | [Wolfie](https://github.com/Wolfkid200444), [hieuxyz](https://github.com/hieuxyz00) | `1.0.5` |
 | [**API de temas**](plugins/api.themes) | Permite que outros plugins ofereçam temas de cores e pacotes de fontes, ícones e emojis. | HueCord, [Palm](https://github.com/PalmDevs), [Ushie](https://github.com/Ushie), [cocobo1](https://github.com/C0C0B01) | `1.1.2` |
 | [**Áudio Bluetooth nas chamadas**](plugins/bluetooth-audio-fix) | Impede que o fone Bluetooth troque para o modo viva-voz, de som pior, durante as chamadas. | [NoReplyUI5](https://github.com/NoReplyUI5) | `1.0.1.4` |
-| [**AutoQuest**](plugins/autoquest) | Faz as missões do Discord por você e coleta os prêmios. Missões de vídeo por padrão e, como opção experimental, de PC e console. Com o Premium, faz e coleta sozinho. | HueCord | `2.7.1` |
+| [**AutoQuest**](plugins/autoquest) | Faz as missões do Discord por você e coleta os prêmios. Missões de vídeo por padrão e, como opção experimental, de PC e console. Com o Premium, faz e coleta sozinho. | HueCord | `2.8.0` |
 | [**Avisos para plugins**](plugins/toast-api) | Ajuda outros plugins a mostrar avisos rápidos (toasts) personalizados. | [kmmiio99o](https://github.com/kmmiio99o) | `1.0.4` |
 | [**Badgeify**](plugins/badgeify) | Avance nas badges de jogos do seu perfil (variedade e tempo de jogo) e troque sua casa do HypeSquad. Experimental, use por sua conta e risco. | HueCord | `1.0.0` |
 | [**Barra lateral**](plugins/sidebar) | Escolha quais plugins aparecem com um botão na barra de servidores, abaixo das suas DMs. | HueCord, [unalivin](https://github.com/unalivin), [kemo](https://github.com/kem0x) | `1.2.0` |
@@ -96,6 +96,7 @@
 | [**Desfocar canais +18**](plugins/nsfw-blur) | Desfoca as imagens e desliga as prévias de mídia nos canais marcados como +18 (NSFW). | [thororen](https://github.com/thororen1234), sylv256, siguma | `1.0.4` |
 | [**Digitar sem aparecer**](plugins/silent-typing) | Os outros não veem o aviso de que você está digitando. | [Palm](https://github.com/PalmDevs) | `1.0.3` |
 | [**Espiar servidores**](plugins/join-as-lurker) | Entra em servidores públicos só para olhar, na prévia do servidor, sem virar membro. | [Palm](https://github.com/PalmDevs) | `1.0.4` |
+| [**Fake Voice**](plugins/fake-voice) | Apareça mutado ou com o áudio desativado na chamada enquanto continua falando e ouvindo normalmente. | HueCord | `1.0.0` |
 | [**Ficar em chamada vazia**](plugins/disable-call-idle) | Impede que o Discord tire você de uma chamada de voz vazia depois de 3 minutos. | k1ng_op | `1.0.3` |
 | [**Fotos nas menções**](plugins/mention-avatars) | Mostra a foto de perfil nas menções de usuários, o ícone do cargo nas menções de cargos e o ícone do grupo nos links de grupos. | [Palm](https://github.com/PalmDevs) | `1.0.3` |
 | [**GIF sem envio automático**](plugins/gif-to-chat-input) | Ao escolher um GIF, ele vai para a caixa de mensagem em vez de ser enviado na hora. | j, Benjii | `1.0.4` |
