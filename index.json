@@ -1600,23 +1600,39 @@
     },
     "huecord.badgeify": {
       "name": "Badgeify",
-      "description": "Avance nas badges de jogos do seu perfil (variedade e tempo de jogo) e troque sua casa do HypeSquad. Experimental, use por sua conta e risco.",
+      "description": "Avance nas badges de jogos do seu perfil (variedade e tempo de jogo). Experimental, use por sua conta e risco.",
       "author": "HueCord",
       "icon": "MedalIcon",
       "i18n": {
         "en": {
           "name": "Badgeify",
-          "description": "Level up your profile's game badges (variety and play time) and switch your HypeSquad house. Experimental, use at your own risk."
+          "description": "Level up your profile's game badges (variety and play time). Experimental, use at your own risk."
         }
       },
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.1.0"
       },
       "versions": {
         "1.0.0": {
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.badgeify@1.0.0.zip",
           "sha256": "eaa6722eb92d431fb388bd93e81b7e1f7267bc6ba5bc20a7be66df2283af4730",
           "size": 8073,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            }
+          }
+        },
+        "1.1.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.badgeify@1.1.0.zip",
+          "sha256": "2d73177aba48ea0decc7d6db75a1e7453a1ecb28e0bb13279a0272deb3963264",
+          "size": 7553,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -2325,7 +2341,7 @@
         }
       },
       "channels": {
-        "latest": "1.2.0"
+        "latest": "1.2.1"
       },
       "versions": {
         "1.0.0": {
@@ -2384,6 +2400,22 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.rich-presence@1.2.0.zip",
           "sha256": "c8bd4032d4ea11b5a6f6cc7f0d46eb51f73c097315994795a1be5a86c1651176",
           "size": 6403,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            }
+          }
+        },
+        "1.2.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.rich-presence@1.2.1.zip",
+          "sha256": "00eb80f4ac1096ee2a82eb4075e1dff7d15af77bedff07729f514e535cd0be36",
+          "size": 6427,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -2656,7 +2688,7 @@
         }
       },
       "channels": {
-        "latest": "1.2.0"
+        "latest": "1.3.0"
       },
       "versions": {
         "1.0.0": {
@@ -2741,6 +2773,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.sidebar@1.2.0.zip",
           "sha256": "c3bb908adc96c8e47814a9d087bc8754ff377be905563d78a2c908a370dec3e5",
           "size": 3895,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.3.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.sidebar@1.3.0.zip",
+          "sha256": "638cc3b00c9b50c6e91003f1dbc6a0a8c0ec910679f2c610ab360cd01fae6074",
+          "size": 4069,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
