@@ -248,6 +248,9 @@ function isExpressionIdentifier(
     ) {
         return false
     }
+    if (parent.type === 'JSXMemberExpression' && parentKey === 'property') {
+        return false
+    }
     if (parent.type === 'VariableDeclarator') {
         return parentKey !== 'id'
     }

@@ -98,6 +98,18 @@ export default function SettingsComponent() {
         expect(output).toContain('<huecord.discord.design.Design.Stack />')
     })
 
+    test('keeps the member name of a JSX member expression', () => {
+        const output = transform(`
+import { Animated, View } from 'react-native'
+
+export default () => <Animated.View><View /></Animated.View>
+`)
+
+        expect(output).toContain(
+            '<huecord.react.ReactNative.Animated.View><huecord.react.ReactNative.View /></huecord.react.ReactNative.Animated.View>',
+        )
+    })
+
     test('erases a destructuring statement instead of leaving a fragment of it', () => {
         const code = `import { withDependencies } from '@huecord/modules/finders/filters'
 
