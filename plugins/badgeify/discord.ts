@@ -1,4 +1,3 @@
-import type { House } from './badges'
 import type { Launch, ScienceEvent } from './events'
 
 export interface Reply {
@@ -16,13 +15,11 @@ interface RequestOptions {
 
 export interface NativeHttp {
     get(options: RequestOptions): NativeReply
-    post(options: RequestOptions & { body?: unknown }): NativeReply
 }
 
 export interface DiscordApi {
     me(): Promise<Reply>
     badges(): Promise<Reply>
-    joinHouse(house: House): Promise<Reply>
     science(
         launch: Launch,
         analyticsToken: string,
@@ -97,13 +94,6 @@ export function createDiscordApi({
                 http().get(options('/users/@me?with_analytics_token=true')),
             ),
         badges: () => native(() => http().get(options('/users/@me/badges'))),
-        joinHouse: house =>
-            native(() =>
-                http().post({
-                    ...options('/hypesquad/online'),
-                    body: { house_id: house },
-                }),
-            ),
         async science(launch, analyticsToken, events) {
             const session = token()
             if (!session)

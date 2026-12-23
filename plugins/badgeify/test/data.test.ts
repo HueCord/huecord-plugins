@@ -11,33 +11,27 @@ const win = (name: string, is_launcher = false) => ({
 })
 
 describe('readProfile', () => {
-    test('lê jogos, horas e casa', () => {
+    test('lê jogos e horas', () => {
         const badges = {
             badges: [
                 { badge_id: 21, info_label: '12 jogos' },
                 { badge_id: 20, info_label: '1,250 hours' },
             ],
         }
-        expect(readProfile({ public_flags: 128 }, badges)).toEqual({
+        expect(readProfile(badges)).toEqual({
             games: 12,
             hours: 1250,
-            house: 2,
         })
         expect(
-            readProfile({}, [{ badge_id: 20, info_label: '2.000 horas' }])
-                .hours,
+            readProfile([{ badge_id: 20, info_label: '2.000 horas' }]).hours,
         ).toBe(2000)
     })
 
     test('usa o progresso quando não tem texto e zero quando não tem badge', () => {
         expect(
-            readProfile(null, [{ badge_id: 21, progress: [{ current: 4 }] }]),
-        ).toEqual({ games: 4, hours: 0, house: null })
-        expect(readProfile({ public_flags: 0 }, null)).toEqual({
-            games: 0,
-            hours: 0,
-            house: null,
-        })
+            readProfile([{ badge_id: 21, progress: [{ current: 4 }] }]),
+        ).toEqual({ games: 4, hours: 0 })
+        expect(readProfile(null)).toEqual({ games: 0, hours: 0 })
     })
 })
 
@@ -79,10 +73,11 @@ test('cada jogo vira início, abertura e fim da mesma sessão', () => {
     )
     const launch = createLaunch(uuid)
     const build = createEventBuilder(launch, uuid)
-    const events = build(
-        { game: { id: '1', name: 'A', exe: 'a.exe' }, ms: 60_000 },
-        1_000_000,
-    )
+    const events = build({
+        game: { id: '1', name: 'A', exe: 'a.exe' },
+        ms: 60_000,
+        endsAt: 1_000_000,
+    })
     const [first, open, last] = events.map(event => event.properties)
     expect(events.map(event => event.type)).toEqual([
         'running_game_heartbeat',

@@ -3,6 +3,7 @@ import type { Game } from './games'
 export interface GameSession {
     game: Game
     ms: number
+    endsAt: number
 }
 
 export interface ScienceEvent {
@@ -104,13 +105,13 @@ export function createEventBuilder(
         },
     })
 
-    return ({ game, ms }: GameSession, now: number): ScienceEvent[] => {
+    return ({ game, ms, endsAt }: GameSession): ScienceEvent[] => {
         const sessionId = uuid()
-        const startedAt = now - ms
+        const startedAt = endsAt - ms
         return [
             heartbeat(game, sessionId, startedAt, 0, false),
             launch(game, startedAt),
-            heartbeat(game, sessionId, now, ms, true),
+            heartbeat(game, sessionId, endsAt, ms, true),
         ]
     }
 }

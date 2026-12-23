@@ -12,26 +12,19 @@ export interface Amount {
 export const GameGoals = [2, 5, 10, 15, 20, 30, 40, 60, 80, 100]
 export const HourGoals = [1, 5, 20, 75, 150, 300, 500, 1000, 2000, 5000]
 
-export const DailyHours = 20
+export const DailyHours = 24
 export const VarietyMs = 60_000
 export const HourMs = 3_600_000
 export const DayMs = 24 * HourMs
-const HoursPerGame = 2
-const VarietyHours = VarietyMs / HourMs
+const HoursPerSession = 2
+export const MaxWaitMs = HoursPerSession * HourMs
 const PendingMs = 3 * DayMs
-const SlotMarginMs = 5 * 60_000
 const Tolerance = 1e-6
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
 
-const since = (ledger: LedgerEntry[], from: number) =>
-    ledger.filter(entry => entry.at > from)
-
-export const usedHours = (ledger: LedgerEntry[], now: number) =>
-    sum(since(ledger, now - DayMs).map(entry => entry.hours))
-
 export const recentLedger = (ledger: LedgerEntry[], now: number) =>
-    since(ledger, now - PendingMs)
+    ledger.filter(entry => entry.at > now - PendingMs)
 
 export function missingFor(
     goal: Amount,
@@ -55,45 +48,38 @@ export function missingFor(
     return { games: missing('games'), hours: missing('hours') }
 }
 
+export const freeSince = (ledger: LedgerEntry[], now: number) =>
+    Math.max(
+        now - DayMs,
+        ...ledger.filter(entry => entry.hours > 0).map(entry => entry.at),
+    )
+
 export function amountForNow(
     queue: Amount,
     ledger: LedgerEntry[],
     now: number,
 ): Amount {
-    const left = Math.max(0, DailyHours - usedHours(ledger, now))
-    const games = Math.min(
-        queue.games,
-        Math.floor(left / VarietyHours + Tolerance),
-    )
-    const hours = Math.min(
-        queue.hours,
-        Math.floor(left - games * VarietyHours + Tolerance),
-    )
-    return { games, hours }
+    const free = Math.max(0, now - freeSince(ledger, now)) / HourMs
+    return {
+        games: queue.games,
+        hours: Math.min(queue.hours, Math.floor(free + Tolerance)),
+    }
 }
 
-export function nextSlotAt(
-    queue: Amount,
-    ledger: LedgerEntry[],
-    now: number,
-): number {
-    const slots = since(ledger, now - DayMs)
-        .map(entry => entry.at + DayMs)
-        .sort((a, b) => a - b)
-    const free = slots.find(at => {
-        const amount = amountForNow(queue, ledger, at)
-        return amount.games > 0 || amount.hours > 0
-    })
-    return (free ?? now) + SlotMarginMs
-}
+export const nextSlotAt = (queue: Amount, ledger: LedgerEntry[], now: number) =>
+    Math.max(
+        now,
+        freeSince(ledger, now) +
+            Math.min(queue.hours, HoursPerSession) * HourMs,
+    )
 
 export function splitHours(hours: number): number[] {
-    const sessions = Array<number>(Math.floor(hours / HoursPerGame)).fill(
-        HoursPerGame,
+    const sessions = Array<number>(Math.floor(hours / HoursPerSession)).fill(
+        HoursPerSession,
     )
-    const rest = hours % HoursPerGame
+    const rest = hours % HoursPerSession
     return rest ? [...sessions, rest] : sessions
 }
 
-export const daysFor = ({ games, hours }: Amount) =>
-    Math.max(1, Math.ceil((games * VarietyHours + hours) / DailyHours))
+export const daysFor = ({ hours }: Amount) =>
+    Math.max(1, Math.ceil(hours / DailyHours))

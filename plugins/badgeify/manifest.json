@@ -2,16 +2,16 @@
   "format": 1,
   "id": "huecord.badgeify",
   "name": "Badgeify",
-  "description": "Avance nas badges de jogos do seu perfil (variedade e tempo de jogo) e troque sua casa do HypeSquad. Experimental, use por sua conta e risco.",
+  "description": "Avance nas badges de jogos do seu perfil (variedade e tempo de jogo). Experimental, use por sua conta e risco.",
   "i18n": {
     "en": {
       "name": "Badgeify",
-      "description": "Level up your profile's game badges (variety and play time) and switch your HypeSquad house. Experimental, use at your own risk."
+      "description": "Level up your profile's game badges (variety and play time). Experimental, use at your own risk."
     }
   },
   "author": "HueCord",
   "icon": "MedalIcon",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

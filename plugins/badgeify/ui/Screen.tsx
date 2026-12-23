@@ -2,17 +2,15 @@ import Page from '@huecord/components/Page'
 import { Design } from '@huecord/discord/design'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { ScrollView } from 'react-native'
-import { Houses } from '../badges'
 import { instance } from '../instance'
 import { DailyHours, daysFor, GameGoals, HourGoals } from '../plan'
 import { amountText, daysText, gamesText, hoursText, queueText } from '../text'
 import { confirmStart, RiskText } from './confirm'
 import GoalPicker from './GoalPicker'
 import ProgressBar from './ProgressBar'
-import type { House } from '../badges'
 import type { Controller, State } from '../controller'
 
-const { Button, Card, Stack, TableRadioGroup, TableRadioRow, Text } = Design
+const { Button, Card, Stack, Text } = Design
 
 function QueueCard({
     controller,
@@ -61,12 +59,12 @@ function Badges({
 }) {
     const { profile, queue, loading } = state
     const [goal, setGoal] = useState({ games: 0, hours: 0 })
-    const current = profile ?? { games: 0, hours: 0, house: null }
+    const current = profile ?? { games: 0, hours: 0 }
     const missing = controller.missing(goal)
     const chosen = goal.games > 0 || goal.hours > 0
     const needed = missing.games > 0 || missing.hours > 0
     const busy = queue !== null
-    const summary = `Vou enviar ${amountText(missing)}, no máximo ${DailyHours} horas por dia. Deve levar ${daysText(daysFor(missing))}.`
+    const summary = `Vou enviar ${amountText(missing)}. ${missing.hours ? `O Discord conta no máximo ${DailyHours} horas de jogo por dia. ` : ''}Deve levar ${daysText(daysFor(missing))}.`
 
     return (
         <>
@@ -128,7 +126,7 @@ function Content({ controller }: { controller: Controller }) {
         controller.subscribe,
         controller.getState,
     )
-    const { profile, loading, error, joining } = state
+    const { loading, error } = state
 
     useEffect(() => void controller.refresh(), [controller])
 
@@ -156,21 +154,6 @@ function Content({ controller }: { controller: Controller }) {
                     )}
                     <QueueCard controller={controller} state={state} />
                     <Badges controller={controller} state={state} />
-                    <TableRadioGroup
-                        title="Casa do HypeSquad"
-                        value={String(joining ?? profile?.house ?? '')}
-                        onChange={(house: string) =>
-                            void controller.joinHouse(Number(house) as House)
-                        }
-                    >
-                        {Houses.map(([house, name]) => (
-                            <TableRadioRow
-                                key={house}
-                                label={name}
-                                value={String(house)}
-                            />
-                        ))}
-                    </TableRadioGroup>
                     <Button
                         text={loading ? 'Carregando...' : 'Atualizar badges'}
                         variant="secondary"

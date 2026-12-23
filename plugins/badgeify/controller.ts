@@ -3,14 +3,15 @@ import { createEventBuilder, createLaunch } from './events'
 import { pickGames } from './games'
 import {
     amountForNow,
+    freeSince,
     HourMs,
+    MaxWaitMs,
     missingFor,
     nextSlotAt,
     recentLedger,
     splitHours,
     VarietyMs,
 } from './plan'
-import type { House, Profile } from './badges'
 import type { DiscordApi, Reply } from './discord'
 import type { GameSession } from './events'
 import type { Game } from './games'
@@ -38,12 +39,11 @@ export interface Running {
 }
 
 export interface State {
-    profile: Profile | null
+    profile: Amount | null
     loading: boolean
     error: string | null
     queue: Queue | null
     running: Running | null
-    joining: House | null
 }
 
 export interface Deps {
@@ -88,7 +88,6 @@ export function createController(deps: Deps) {
         error: null,
         queue: null,
         running: null,
-        joining: null,
     }
     let run: { stopped: boolean } | null = null
     let cancelTimer = () => {}
@@ -140,17 +139,20 @@ export function createController(deps: Deps) {
         for (const game of variety) used.add(game.id)
         const lengths = splitHours(amount.hours)
         const timed = pickGames(catalog, used, lengths.length, true)
+        const at = now()
+        let endsAt = freeSince(account.ledger, at)
         return [
             ...variety.map(game => ({
                 game,
                 ms: VarietyMs,
+                endsAt: at,
                 kind: 'games' as const,
             })),
-            ...timed.map((game, index) => ({
-                game,
-                ms: lengths[index]! * HourMs,
-                kind: 'hours' as const,
-            })),
+            ...timed.map((game, index) => {
+                const ms = lengths[index]! * HourMs
+                endsAt += ms
+                return { game, ms, endsAt, kind: 'hours' as const }
+            }),
         ]
     }
 
@@ -172,12 +174,9 @@ export function createController(deps: Deps) {
             ledger: [
                 ...recentLedger(account.ledger, now()),
                 {
-                    at: now(),
+                    at: timed.at(-1)?.endsAt ?? now(),
                     games: fresh,
-                    hours: sent.reduce(
-                        (total, { ms }) => total + ms / HourMs,
-                        0,
-                    ),
+                    hours,
                 },
             ],
             queue: left && (left.games || left.hours) ? left : null,
@@ -199,11 +198,10 @@ export function createController(deps: Deps) {
         for (let done = 0; done < plan.length; ) {
             if (!active()) return false
             const batch = plan.slice(done, done + BatchSize)
-            const at = now()
             const reply: Reply = await api.science(
                 launch,
                 analyticsToken,
-                batch.flatMap(session => build(session, at)),
+                batch.flatMap(build),
             )
 
             if (reply.status === 204 || reply.status === 200) {
@@ -286,8 +284,8 @@ export function createController(deps: Deps) {
         const { queue } = accountOf(id)
         update({ queue })
         if (!queue || queue.paused) return
-        if (queue.nextRunAt && queue.nextRunAt > now())
-            return schedule(queue.nextRunAt)
+        const wait = (queue.nextRunAt ?? 0) - now()
+        if (wait > 0 && wait <= MaxWaitMs) return schedule(now() + wait)
 
         cancelTimer()
         const current = { stopped: false }
@@ -319,9 +317,9 @@ export function createController(deps: Deps) {
             const id = deps.userId()
             if (!id || state.loading) return
             update({ loading: true, error: null, queue: accountOf(id).queue })
-            const [me, badges] = await Promise.all([api.me(), api.badges()])
+            const badges = await api.badges()
             if (deps.userId() !== id) return update({ loading: false })
-            if (me.status !== 200 || ![200, 404].includes(badges.status))
+            if (![200, 404].includes(badges.status))
                 return update({
                     loading: false,
                     error: 'Não consegui carregar suas badges. Tente de novo.',
@@ -329,7 +327,6 @@ export function createController(deps: Deps) {
             update({
                 loading: false,
                 profile: readProfile(
-                    me.body,
                     badges.status === 200 ? badges.body : null,
                 ),
             })
@@ -379,27 +376,6 @@ export function createController(deps: Deps) {
             stopRun()
             const id = deps.userId()
             if (id) saveAccount(id, { queue: null })
-        },
-        async joinHouse(house: House) {
-            if (state.joining) return
-            update({ joining: house })
-            const { status } = await api.joinHouse(house)
-            const joined = status === 200 || status === 204
-            update({
-                joining: null,
-                profile:
-                    joined && state.profile
-                        ? { ...state.profile, house }
-                        : state.profile,
-            })
-            deps.notify(
-                joined
-                    ? 'Casa do HypeSquad trocada.'
-                    : status === 429
-                      ? 'O Discord pediu para esperar um pouco antes de trocar de casa.'
-                      : `Não consegui trocar de casa (HTTP ${status}).`,
-                joined ? 'success' : 'critical',
-            )
         },
         loggedOut() {
             stopRun()

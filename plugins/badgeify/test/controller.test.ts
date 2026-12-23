@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test'
 import { createController } from '../controller'
-import { usedHours } from '../plan'
 import type { Settings } from '../controller'
 import type { Reply } from '../discord'
 import type { ScienceEvent } from '../events'
@@ -15,11 +14,9 @@ const catalog = Array.from({ length: 200 }, (_, index) => ({
 
 function setup({
     science = () => ({ status: 204, body: null }),
-    house = { status: 204, body: null },
     settings = { accounts: {} },
 }: {
     science?: (call: number, control: { user: string | undefined }) => Reply
-    house?: Reply
     settings?: Settings
 } = {}) {
     const control = { user: 'me' as string | undefined }
@@ -33,13 +30,12 @@ function setup({
         api: {
             me: async () => ({
                 status: 200,
-                body: { analytics_token: 'a', public_flags: 64 },
+                body: { analytics_token: 'a' },
             }),
             badges: async () => ({
                 status: 200,
                 body: { badges: [{ badge_id: 21, info_label: '10 jogos' }] },
             }),
-            joinHouse: async () => house,
             science: async (_launch, _token, events) => {
                 const reply = science(++calls, control)
                 if (reply.status === 204) batches.push(events)
@@ -78,6 +74,9 @@ function setup({
         calls: () => calls,
         account: () => saved.accounts.me!,
         now: () => clock,
+        advance: (ms: number) => {
+            clock += ms
+        },
         async runTimer() {
             const timer = timers.shift()!
             clock = Math.max(clock, timer.at)
@@ -105,20 +104,83 @@ describe('envio', () => {
         expect(h.notes).toHaveLength(1)
     })
 
-    test('nunca passa de 20 horas em 24 horas e continua sozinho', async () => {
+    test('manda 24 horas na hora e continua a cada 2 horas', async () => {
         const h = setup()
         h.controller.start({ games: 0, hours: 50 })
         await h.settle()
-        expect(h.account().queue?.hours).toBe(30)
-        expect(usedHours(h.account().ledger, h.now())).toBe(20)
-        expect(h.timers).toHaveLength(1)
-        for (let i = 0; i < 12 && h.timers.length; i++) {
-            await h.runTimer()
-            expect(usedHours(h.account().ledger, h.now())).toBeLessThanOrEqual(
-                20,
-            )
-        }
+        expect(h.account().queue?.hours).toBe(26)
+        const startedAt = h.now()
+        await h.runTimer()
+        expect(h.now() - startedAt).toBeLessThanOrEqual(2 * HourMs)
+        expect(h.account().queue?.hours).toBe(24)
+        for (let i = 0; i < 20 && h.timers.length; i++) await h.runTimer()
         expect(h.account().queue).toBeNull()
+        expect(h.now() - startedAt).toBeLessThanOrEqual(27 * HourMs)
+    })
+
+    test('as sessões nunca se sobrepõem nem passam de agora', async () => {
+        const h = setup()
+        h.controller.start({ games: 0, hours: 40 })
+        await h.settle()
+        while (h.timers.length) await h.runTimer()
+        const sessions = h.batches
+            .flat()
+            .filter(event => event.properties.final_heartbeat)
+            .map(({ properties }) => {
+                const end = Number(properties.client_track_timestamp)
+                return {
+                    start: end - Number(properties.duration_tracked_ms),
+                    end,
+                }
+            })
+            .sort((a, b) => a.start - b.start)
+        const total = sessions.reduce((sum, s) => sum + s.end - s.start, 0)
+        expect(total).toBe(40 * HourMs)
+        for (const [index, session] of sessions.entries()) {
+            expect(session.end).toBeLessThanOrEqual(h.now())
+            if (index)
+                expect(session.start).toBeGreaterThanOrEqual(
+                    sessions[index - 1]!.end,
+                )
+        }
+    })
+
+    test('app fechado: ao voltar manda o tempo que passou', async () => {
+        const h = setup()
+        h.controller.start({ games: 0, hours: 50 })
+        await h.settle()
+        h.advance(10 * HourMs)
+        await h.runTimer()
+        expect(h.account().queue?.hours).toBe(16)
+    })
+
+    test('uma espera longa da versão antiga não segura a fila', async () => {
+        const h = setup({
+            settings: {
+                accounts: {
+                    me: {
+                        used: [],
+                        ledger: [
+                            {
+                                at: 1_800_000_000_000 - 4 * HourMs,
+                                hours: 20,
+                                games: 0,
+                            },
+                        ],
+                        queue: {
+                            games: 0,
+                            hours: 30,
+                            paused: false,
+                            nextRunAt: 1_800_000_000_000 + 20 * HourMs,
+                            note: null,
+                        },
+                    },
+                },
+            },
+        })
+        h.controller.resume()
+        await h.settle()
+        expect(h.account().queue?.hours).toBe(26)
     })
 
     test('guarda o que já foi enviado quando o Discord recusa', async () => {
@@ -173,7 +235,7 @@ describe('envio', () => {
         expect(h.timers).toHaveLength(0)
         h.controller.resume()
         await h.settle()
-        expect(h.account().queue?.hours).toBe(30)
+        expect(h.account().queue?.hours).toBe(26)
         h.controller.unpause()
         await h.settle()
         expect(h.timers).toHaveLength(1)
@@ -208,24 +270,11 @@ describe('perfil', () => {
         expect(h.controller.getState().profile).toEqual({
             games: 10,
             hours: 0,
-            house: 1,
         })
         expect(h.controller.missing({ games: 40, hours: 5 })).toEqual({
             games: 30,
             hours: 5,
         })
-    })
-
-    test('troca a casa só quando o Discord aceita', async () => {
-        const ok = setup()
-        await ok.controller.refresh()
-        await ok.controller.joinHouse(3)
-        expect(ok.controller.getState().profile?.house).toBe(3)
-
-        const denied = setup({ house: { status: 400, body: null } })
-        await denied.controller.refresh()
-        await denied.controller.joinHouse(3)
-        expect(denied.controller.getState().profile?.house).toBe(1)
     })
 })
 

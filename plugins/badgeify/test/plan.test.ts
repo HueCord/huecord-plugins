@@ -6,7 +6,6 @@ import {
     missingFor,
     nextSlotAt,
     splitHours,
-    usedHours,
 } from '../plan'
 
 const now = 1_800_000_000_000
@@ -46,22 +45,27 @@ describe('missingFor', () => {
     })
 })
 
-describe('limite de 20 horas por dia', () => {
-    test('conta só as últimas 24 horas', () => {
-        expect(usedHours([sent(25, 20), sent(3, 4), sent(1, 2)], now)).toBe(6)
+describe('tempo livre para enviar', () => {
+    test('sem envios, libera as últimas 24 horas', () => {
+        expect(amountForNow({ games: 60, hours: 100 }, [], now)).toEqual({
+            games: 60,
+            hours: 24,
+        })
     })
 
-    test('variedade e tempo dividem o mesmo limite', () => {
-        const amount = amountForNow({ games: 60, hours: 100 }, [], now)
-        expect(amount).toEqual({ games: 60, hours: 19 })
+    test('só conta o tempo depois da última sessão de horas', () => {
+        const ledger = [sent(30, 20), sent(5, 2), sent(1, 0, 40)]
+        expect(amountForNow({ games: 0, hours: 50 }, ledger, now).hours).toBe(5)
     })
 
-    test('com o limite cheio não envia nada e espera liberar', () => {
-        const ledger = [sent(10, 12), sent(2, 8)]
-        const queue = { games: 0, hours: 50 }
-        expect(amountForNow(queue, ledger, now)).toEqual({ games: 0, hours: 0 })
-        expect(nextSlotAt(queue, ledger, now)).toBe(
-            now + 14 * HourMs + 5 * 60_000,
+    test('sem tempo livre, espera só até a próxima sessão', () => {
+        const ledger = [sent(0.5, 24)]
+        expect(amountForNow({ games: 0, hours: 50 }, ledger, now).hours).toBe(0)
+        expect(nextSlotAt({ games: 0, hours: 50 }, ledger, now)).toBe(
+            now + 1.5 * HourMs,
+        )
+        expect(nextSlotAt({ games: 0, hours: 1 }, ledger, now)).toBe(
+            now + 0.5 * HourMs,
         )
     })
 })
@@ -74,5 +78,5 @@ test('divide as horas em sessões de até 2 horas', () => {
 
 test('estima os dias', () => {
     expect(daysFor({ games: 100, hours: 0 })).toBe(1)
-    expect(daysFor({ games: 0, hours: 300 })).toBe(15)
+    expect(daysFor({ games: 0, hours: 5000 })).toBe(209)
 })
