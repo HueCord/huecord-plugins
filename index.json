@@ -1354,7 +1354,7 @@
         }
       },
       "channels": {
-        "latest": "2.7.1"
+        "latest": "2.8.0"
       },
       "versions": {
         "1.0.0": {
@@ -1566,6 +1566,23 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.7.1.zip",
           "sha256": "1d16001267f11f279d8f283b8502b85de10f286955f30a5bc3ccc03d35937d26",
           "size": 16178,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {}
+          }
+        },
+        "2.8.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.8.0.zip",
+          "sha256": "b1f578c011da6a9256bad116113ae171fab27bcbf0d1fee37d8a07b06be866d1",
+          "size": 19605,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -1804,6 +1821,39 @@
             },
             "huecord.api.themes": {
               "version": "*"
+            }
+          }
+        }
+      }
+    },
+    "huecord.fake-voice": {
+      "name": "Fake Voice",
+      "description": "Apareça mutado ou com o áudio desativado na chamada enquanto continua falando e ouvindo normalmente.",
+      "author": "HueCord",
+      "icon": "MicrophoneSlashIcon",
+      "i18n": {
+        "en": {
+          "name": "Fake Voice",
+          "description": "Appear muted or deafened in a call while you keep talking and listening as usual."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.fake-voice@1.0.0.zip",
+          "sha256": "e787d638e5bb6fbc5e8a22c8f8e9614faca75cafe32ad4b3fe96db35e27478b7",
+          "size": 1731,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
             }
           }
         }
