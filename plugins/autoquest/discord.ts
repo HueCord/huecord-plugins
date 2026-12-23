@@ -1,4 +1,5 @@
 import { claimBody, enrollBody } from './quests'
+import type { Cancel, Captcha, Retry } from './captcha'
 import type { Quest } from './quests'
 
 export interface Reply {
@@ -13,9 +14,20 @@ interface RequestOptions {
     failImmediatelyWhenRateLimited: true
 }
 
+export type InterceptResponse = (
+    response: { body?: any },
+    retry: Retry,
+    cancel: Cancel,
+) => boolean
+
 export interface NativeHttp {
     get(options: RequestOptions): Response
-    post(options: RequestOptions & { body?: unknown }): Response
+    post(
+        options: RequestOptions & {
+            body?: unknown
+            interceptResponse?: InterceptResponse
+        },
+    ): Response
 }
 
 export interface QuestApi {
@@ -30,6 +42,7 @@ export interface QuestApi {
 }
 
 const TimeoutMs = 30_000
+const ClaimTimeoutMs = 10 * 60 * 1000
 
 const options = (url: string): RequestOptions => ({
     url,
@@ -63,6 +76,7 @@ async function toReply(
 export function createQuestApi(
     http: () => NativeHttp,
     timeoutMs = TimeoutMs,
+    captcha?: Pick<Captcha, 'handle'>,
 ): QuestApi {
     const get = (url: string) =>
         toReply(() => http().get(options(url)), timeoutMs)
@@ -85,11 +99,25 @@ export function createQuestApi(
             post(`/quests/${quest.id}/video-progress`, { timestamp }),
         consoleStart: quest => post(`/quests/${quest.id}/console/start`),
         consoleStop: quest => post(`/quests/${quest.id}/console/stop`),
-        claimReward: (quest, platform) =>
-            post(
-                `/quests/${quest.id}/claim-reward`,
-                claimBody(quest, platform),
-            ),
+        async claimReward(quest, platform) {
+            let asked = false
+            const reply = await toReply(
+                () =>
+                    http().post({
+                        ...options(`/quests/${quest.id}/claim-reward`),
+                        body: claimBody(quest, platform),
+                        interceptResponse({ body }, retry, cancel) {
+                            if (!body?.captcha_key) return false
+                            asked = true
+                            return captcha?.handle(body, retry, cancel) ?? false
+                        },
+                    }),
+                ClaimTimeoutMs,
+            )
+            return asked && reply.status === 0
+                ? { status: 0, body: { captcha_unfinished: true } }
+                : reply
+        },
         fetchRewardCode: quest => get(`/quests/${quest.id}/reward-code`),
     }
 }

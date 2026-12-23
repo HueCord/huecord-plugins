@@ -45,6 +45,7 @@ describe('createQuestApi', () => {
                 options: {
                     url: '/quests/77/claim-reward',
                     ...limited,
+                    interceptResponse: expect.any(Function),
                     body: {
                         platform: 1,
                         location: 12,
@@ -59,6 +60,52 @@ describe('createQuestApi', () => {
             },
         ])
         expect(fetchCalls).toBe(0)
+    })
+
+    test('só entrega ao AutoQuest o captcha da própria coleta', async () => {
+        const handled: any[] = []
+        const answers: boolean[] = []
+        const { http, calls } = fakeHttp(ok)
+        const api = createQuestApi(() => http, undefined, {
+            handle: body => {
+                handled.push(body)
+                return true
+            },
+        })
+        await api.claimReward(quest, 1)
+        const { interceptResponse } = calls[0]!.options
+        const noop = () => {}
+        answers.push(interceptResponse({ body: { ok: true } }, noop, noop))
+        answers.push(interceptResponse({ body: undefined }, noop, noop))
+        answers.push(
+            interceptResponse({ body: { captcha_key: ['x'] } }, noop, noop),
+        )
+        expect(answers).toEqual([false, false, true])
+        expect(handled).toEqual([{ captcha_key: ['x'] }])
+    })
+
+    test('captcha fechado vira uma resposta própria', async () => {
+        const http: NativeHttp = {
+            get: ok,
+            post: options =>
+                new Promise((_, reject) => {
+                    options.interceptResponse?.(
+                        { body: { captcha_key: ['x'] } },
+                        () => {},
+                        reject,
+                    )
+                }),
+        }
+        const api = createQuestApi(() => http, undefined, {
+            handle: (_body, _retry, cancel) => {
+                cancel(new Error('fechou'))
+                return true
+            },
+        })
+        expect(await api.claimReward(quest, 1)).toEqual({
+            status: 0,
+            body: { captcha_unfinished: true },
+        })
     })
 
     test('usa só o HTTP do próprio Discord, nas rotas certas', async () => {

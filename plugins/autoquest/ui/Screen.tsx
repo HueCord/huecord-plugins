@@ -183,7 +183,7 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
                             subLabel={
                                 blocked
                                     ? 'Parado enquanto a conta estiver bloqueada.'
-                                    : 'Faz as missões de vídeo sozinho, uma por vez, enquanto o HueCord está aberto. Desliga sozinho se você sair ou trocar de conta.'
+                                    : 'Faz as missões de vídeo sozinho, uma logo depois da outra, enquanto o HueCord está aberto. Desliga sozinho se você sair ou trocar de conta.'
                             }
                             value={settings.auto && state.premium}
                             disabled={!state.premium}
@@ -195,7 +195,7 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
                         <TableSwitchRow
                             icon={<TableRowAssetIcon name="GiftIcon" />}
                             label="Coletar prêmios automaticamente"
-                            subLabel="Resgata sozinho os prêmios das missões concluídas. Prêmios em que é preciso escolher a plataforma continuam no botão Coletar prêmio."
+                            subLabel="Resgata em segundo plano, logo que a missão termina. Se o Discord pedir um captcha, ele aparece na tela para você resolver. Prêmios em que é preciso escolher a plataforma continuam no botão Coletar prêmio."
                             value={settings.autoClaim && state.premium}
                             disabled={!state.premium}
                             onValueChange={autoClaim => {

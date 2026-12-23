@@ -637,6 +637,79 @@ describe('controller', () => {
         expect(calls.filter(c => c === 'claimReward')).toHaveLength(1)
     })
 
+    test('o automático emenda uma missão na outra e coleta cada prêmio', async () => {
+        const { controller, calls, advance } = setup({
+            settings: { auto: true, autoClaim: true },
+            api: {
+                fetchQuests: async () =>
+                    list(
+                        raw('a', 'WATCH_VIDEO'),
+                        raw('b', 'WATCH_VIDEO'),
+                        raw('c', 'WATCH_VIDEO'),
+                    ),
+            },
+        })
+        await controller.autoTick()
+        expect(calls.filter(c => c === 'enroll')).toHaveLength(3)
+        expect(calls.filter(c => c === 'claimReward')).toHaveLength(3)
+        expect(controller.getState().quests).toEqual([])
+
+        advance(11 * 60_000)
+        await controller.autoTick()
+        expect(calls.filter(c => c === 'enroll')).toHaveLength(3)
+        expect(calls.filter(c => c === 'claimReward')).toHaveLength(3)
+    })
+
+    test('fechar o captcha pausa a coleta automática por uma hora', async () => {
+        const done = { user_status: { completed_at: '2026-12-10T00:00:00Z' } }
+        const { controller, calls, advance } = setup({
+            settings: { autoClaim: true },
+            api: {
+                fetchQuests: async () =>
+                    list(
+                        raw('a', 'WATCH_VIDEO', done),
+                        raw('b', 'WATCH_VIDEO', done),
+                    ),
+                claimReward: async () => ({
+                    status: 0,
+                    body: { captcha_unfinished: true },
+                }),
+            },
+        })
+        const claims = () => calls.filter(c => c === 'claimReward').length
+        await controller.autoTick()
+        await controller.autoTick()
+        expect(claims()).toBe(1)
+        advance(60 * 60_000)
+        await controller.autoTick()
+        expect(claims()).toBe(2)
+    })
+
+    test('limite do Discord na coleta espera o tempo pedido', async () => {
+        const done = { user_status: { completed_at: '2026-12-10T00:00:00Z' } }
+        let limited = true
+        const { controller, calls, advance } = setup({
+            settings: { autoClaim: true },
+            api: {
+                fetchQuests: async () => list(raw('a', 'WATCH_VIDEO', done)),
+                claimReward: async () =>
+                    limited
+                        ? { status: 429, body: { retry_after: 90 } }
+                        : { status: 200, body: { claimed_at: 'x' } },
+            },
+        })
+        const claims = () => calls.filter(c => c === 'claimReward').length
+        await controller.autoTick()
+        limited = false
+        advance(60_000)
+        await controller.autoTick()
+        expect(claims()).toBe(1)
+        advance(31_000)
+        await controller.autoTick()
+        expect(claims()).toBe(2)
+        expect(controller.getState().quests).toEqual([])
+    })
+
     test('trocar de conta desliga a coleta automática', async () => {
         const settings: Partial<Settings> = { autoClaim: true, autoUser: '1' }
         const { controller, account } = setup({ settings })
@@ -752,6 +825,7 @@ describe('coletar prêmio', () => {
             ok: false,
             message:
                 'O Discord pediu uma verificação. Resgate este prêmio em Missões, no Discord.',
+            pauseMs: 60 * 60 * 1000,
         })
     })
 

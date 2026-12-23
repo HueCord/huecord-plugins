@@ -61,15 +61,29 @@ export interface State {
 
 export type ClaimResult =
     | { ok: true; code: string | null }
-    | { ok: false; message: string }
+    | { ok: false; message: string; pauseMs?: number }
 
 const RewardCode = 1
 
 const CaptchaText =
     'O Discord pediu uma verificação. Resgate este prêmio em Missões, no Discord.'
 
+const UnfinishedCaptchaText =
+    'A verificação do Discord não foi concluída. Toque em Coletar prêmio para tentar de novo.'
+
+function claimPause({ status, body }: Reply) {
+    if (body?.captcha_unfinished || body?.captcha_key) return CaptchaPauseMs
+    if (status === 429)
+        return Math.max(
+            RateLimitPauseMs,
+            (Number(body?.retry_after) || 0) * 1000,
+        )
+    return undefined
+}
+
 function claimFailure(reply: Reply): string {
     const body = reply.body
+    if (body?.captcha_unfinished) return UnfinishedCaptchaText
     if (body?.captcha_key || body?.captcha_sitekey) return CaptchaText
     if (reply.status === 429)
         return 'O Discord pediu para esperar. Tente de novo em alguns segundos.'
@@ -115,6 +129,10 @@ const MaxRefusals = 3
 const RefusalPauseMs = 6 * 60 * 60 * 1000
 const RefusedCooldownMs = 24 * 60 * 60 * 1000
 const ClaimRetryMs = 6 * 60 * 60 * 1000
+const CaptchaPauseMs = 60 * 60 * 1000
+const RateLimitPauseMs = 60_000
+const RestMs = 2_000
+const RestSpreadMs = 3_000
 
 export const EmptyState: State = {
     quests: [],
@@ -149,6 +167,9 @@ export function createController(options: Options) {
     const listeners = new Set<() => void>()
     const cooling = new Map<string, number>()
     const claimCooling = new Map<string, number>()
+    const claimed = new Set<string>()
+    const finished = new Set<string>()
+    const lifetime = new AbortController()
     let state: State = EmptyState
     let abort: AbortController | null = null
     let owner: string | undefined
@@ -160,7 +181,10 @@ export function createController(options: Options) {
     let halted = false
     let refusals = 0
     let pausedUntil = 0
+    let claimsPausedUntil = 0
     let ticking = false
+    let claiming: Promise<void> | null = null
+    let working = false
     let disposed = false
 
     const set = (change: Partial<State>) => {
@@ -205,6 +229,7 @@ export function createController(options: Options) {
         })
         refusals = 0
         pausedUntil = 0
+        claimsPausedUntil = 0
     }
 
     function followAccount() {
@@ -214,9 +239,12 @@ export function createController(options: Options) {
             abort?.abort()
             cooling.clear()
             claimCooling.clear()
+            claimed.clear()
+            finished.clear()
             halted = false
             refusals = 0
             pausedUntil = 0
+            claimsPausedUntil = 0
             lastStandingCheck = 0
             nextRefresh = 0
             loadedFor = undefined
@@ -229,6 +257,19 @@ export function createController(options: Options) {
         }
         owner = user
     }
+
+    const withLocalResults = (quests: Quest[]) =>
+        quests
+            .filter(quest => !claimed.has(quest.id))
+            .map(quest =>
+                finished.has(quest.id) && quest.status !== 'completed'
+                    ? {
+                          ...quest,
+                          status: 'completed' as const,
+                          progress: quest.target,
+                      }
+                    : quest,
+            )
 
     async function refresh() {
         if (disposed) return
@@ -258,7 +299,7 @@ export function createController(options: Options) {
             loadedFor = forUser
             nextRefresh = clock.now() + AutoRefreshMs
             set({
-                quests,
+                quests: withLocalResults(quests),
                 elsewhere,
                 account: { ...state.account, blockedUntil },
                 loading: false,
@@ -404,6 +445,7 @@ export function createController(options: Options) {
         if (disposed) return
 
         if (options.userId() === runOwner) {
+            if (result.completed) finished.add(quest.id)
             if (result.reason === Reasons.auth) halted = true
             if (result.reason === Reasons.suspended)
                 set({ account: { ...state.account, suspended: true } })
@@ -454,9 +496,9 @@ export function createController(options: Options) {
         questId: string,
         platform: number,
     ): Promise<ClaimResult> {
-        const fail = (message: string): ClaimResult => {
+        const fail = (message: string, pauseMs?: number): ClaimResult => {
             options.notify(message, false)
-            return { ok: false, message }
+            return { ok: false, message, ...(pauseMs ? { pauseMs } : {}) }
         }
         if (disposed) return fail('O AutoQuest foi desligado.')
         followAccount()
@@ -478,7 +520,7 @@ export function createController(options: Options) {
                 reply.status >= 300 ||
                 (Array.isArray(reply.body?.errors) &&
                     reply.body.errors.length > 0)
-            if (failed) return fail(claimFailure(reply))
+            if (failed) return fail(claimFailure(reply), claimPause(reply))
 
             let code: string | null = null
             if (quest.reward.type === RewardCode) {
@@ -489,6 +531,7 @@ export function createController(options: Options) {
                 )
                     code = found.body.code
             }
+            claimed.add(questId)
             set({ quests: state.quests.filter(q => q.id !== questId) })
             options.notify(`Prêmio de ${quest.name} resgatado!`, true)
             void refresh()
@@ -535,18 +578,29 @@ export function createController(options: Options) {
         }
     }
 
-    async function autoTick() {
-        if (disposed || ticking) return
-        ticking = true
-        try {
-            await tick()
-        } finally {
-            ticking = false
-        }
+    const rest = () =>
+        clock.sleep(RestMs + clock.random() * RestSpreadMs, lifetime.signal)
+
+    async function prepare() {
+        followAccount()
+        if (halted || !owner) return false
+        await checkPremium()
+        if (disposed || halted || !state.premium || !automated()) return false
+        if (clock.now() >= nextRefresh) await refresh()
+        return !disposed && !halted
     }
 
     async function claimNext() {
+        followAccount()
         const now = clock.now()
+        if (
+            disposed ||
+            halted ||
+            !state.premium ||
+            !options.settings().autoClaim ||
+            now < claimsPausedUntil
+        )
+            return false
         const quest = state.quests.find(
             q =>
                 q.status === 'completed' &&
@@ -554,22 +608,38 @@ export function createController(options: Options) {
                 !state.claiming.includes(q.id) &&
                 (claimCooling.get(q.id) ?? 0) <= now,
         )
-        if (!quest) return
+        if (!quest) return false
         const result = await claim(quest.id, quest.platforms[0] ?? 0)
-        if (!result.ok) claimCooling.set(quest.id, clock.now() + ClaimRetryMs)
+        if (result.ok) return true
+        if (result.pauseMs) claimsPausedUntil = clock.now() + result.pauseMs
+        else claimCooling.set(quest.id, clock.now() + ClaimRetryMs)
+        return true
     }
 
-    async function tick() {
+    function claimAll() {
+        claiming ??= (async () => {
+            try {
+                while (await claimNext()) await rest()
+            } finally {
+                claiming = null
+            }
+        })()
+        return claiming
+    }
+
+    async function startNext() {
         followAccount()
-        if (halted || !owner) return
-        await checkPremium()
-        const { auto, autoClaim, order } = options.settings()
-        if (disposed || halted || !state.premium || !(auto || autoClaim)) return
-        if (clock.now() >= nextRefresh) await refresh()
-        if (autoClaim) await claimNext()
-        if (!auto || halted || state.running || clock.now() < pausedUntil)
-            return
+        const { auto, order } = options.settings()
         const now = clock.now()
+        if (
+            disposed ||
+            halted ||
+            !auto ||
+            !state.premium ||
+            state.running ||
+            now < pausedUntil
+        )
+            return false
         const pc = experimental() && !!options.desktop
         const next = pickNext(
             state.quests.filter(
@@ -583,7 +653,36 @@ export function createController(options: Options) {
             cooling,
             now,
         )
-        if (next) await start(next.id)
+        if (!next) return false
+        await start(next.id)
+        return true
+    }
+
+    async function workAll() {
+        if (working) return
+        working = true
+        try {
+            while (await startNext()) {
+                void claimAll()
+                await rest()
+            }
+        } finally {
+            working = false
+        }
+    }
+
+    async function autoTick() {
+        if (disposed || ticking) return
+        ticking = true
+        let ready = false
+        try {
+            ready = await prepare()
+        } finally {
+            ticking = false
+        }
+        if (!ready) return
+        await Promise.all([claimAll(), workAll()])
+        await claimAll()
     }
 
     const tickMs = options.autoTickMs ?? AutoTickMs
@@ -613,7 +712,10 @@ export function createController(options: Options) {
         },
         setAuto: (auto: boolean) => saveAutomation({ auto }),
         setAutoClaim: (autoClaim: boolean) => saveAutomation({ autoClaim }),
-        start,
+        async start(questId: string) {
+            await start(questId)
+            if (automated()) void autoTick()
+        },
         claim,
         cancel: () => abort?.abort(),
         checkPremium,
@@ -622,6 +724,7 @@ export function createController(options: Options) {
             disposed = true
             if (timer) clearInterval(timer)
             abort?.abort()
+            lifetime.abort()
             listeners.clear()
         },
     }

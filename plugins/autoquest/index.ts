@@ -3,10 +3,13 @@ import { Stores } from '@huecord/discord/flux'
 import { lookupModule } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { useSyncExternalStore } from 'react'
+import { createCaptcha } from './captcha'
 import { createController, DefaultSettings } from './controller'
 import { createDesktopApi } from './desktop'
 import { createQuestApi } from './discord'
+import { findHcaptcha } from './hcaptcha'
 import { instance } from './instance'
+import { patchOverlay } from './overlay'
 import { createPremiumClient, PremiumApiUrl } from './premium'
 import { pendingCount } from './sidebar'
 import Screen, { notify, premiumContext } from './ui/Screen'
@@ -71,8 +74,21 @@ export default plugin<{ jsonStorage: Settings }>({
             )
         }
 
+        const captcha = createCaptcha({
+            ready() {
+                try {
+                    return !!findHcaptcha()
+                } catch (error) {
+                    plugin.reportError(error)
+                    return false
+                }
+            },
+        })
+        instance.captcha = captcha
+        patchOverlay(cleanup, error => plugin.reportError(error))
+
         const controller = createController({
-            api: createQuestApi(nativeHttp),
+            api: createQuestApi(nativeHttp, undefined, captcha),
             desktop: createDesktopApi({
                 token: () =>
                     (
@@ -94,7 +110,10 @@ export default plugin<{ jsonStorage: Settings }>({
         void controller.checkPremium()
         void controller.refresh()
 
-        const loggedOut = () => controller.loggedOut()
+        const loggedOut = () => {
+            captcha.dismiss()
+            controller.loggedOut()
+        }
         let connecting: ReturnType<typeof setTimeout> | undefined
         const connected = () => {
             clearTimeout(connecting)
@@ -135,6 +154,8 @@ export default plugin<{ jsonStorage: Settings }>({
     stop() {
         instance.controller?.dispose()
         instance.controller = undefined
+        instance.captcha?.dismiss()
+        instance.captcha = undefined
         premiumContext.client = undefined
         premiumContext.currentUser = undefined
     },

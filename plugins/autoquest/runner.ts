@@ -25,6 +25,8 @@ export interface RunResult {
 
 const VideoStepMs = 10_000
 const VideoStepSpreadMs = 4_000
+const VideoFinishSlackMs = 500
+const MinVideoWaitMs = 1_000
 const ConsolePollMs = 60_000
 const ConsolePollSpreadMs = 15_000
 const ConsoleIdlePolls = 20
@@ -35,6 +37,8 @@ const MaxShapeStuck = 4
 const MaxEnrollTries = 3
 const HeartbeatMs = 24_000
 const HeartbeatSpreadMs = 3_000
+const HeartbeatFinishSlackMs = 1_000
+const MinHeartbeatMs = 5_000
 const MaxHttpErrors = 6
 const MaxRateLimits = 30
 const ErrorSuspended = 260024
@@ -217,7 +221,14 @@ export async function runQuest(
         let stuck = 0
 
         while (progress < quest.target && active()) {
-            await pause(jitter(VideoStepMs, VideoStepSpreadMs))
+            const missing =
+                (quest.target - progress) * 1000 - (ctx.now() - mark)
+            await pause(
+                Math.min(
+                    jitter(VideoStepMs, VideoStepSpreadMs),
+                    Math.max(MinVideoWaitMs, missing + VideoFinishSlackMs),
+                ),
+            )
             if (stopped()) break
 
             const sentAt = ctx.now()
@@ -317,7 +328,19 @@ export async function runQuest(
                     nextShape()
                 }
             }
-            await pause(jitter(HeartbeatMs, HeartbeatSpreadMs))
+            const beat = jitter(HeartbeatMs, HeartbeatSpreadMs)
+            const missing = (quest.target - progress) * 1000
+            await pause(
+                stuck
+                    ? beat
+                    : Math.min(
+                          beat,
+                          Math.max(
+                              MinHeartbeatMs,
+                              missing + HeartbeatFinishSlackMs,
+                          ),
+                      ),
+            )
         }
 
         if (!completed && opened && !fatal) await close()
