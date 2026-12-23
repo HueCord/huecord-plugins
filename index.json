@@ -1354,7 +1354,7 @@
         }
       },
       "channels": {
-        "latest": "2.7.0"
+        "latest": "2.7.1"
       },
       "versions": {
         "1.0.0": {
@@ -1549,6 +1549,23 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.7.0.zip",
           "sha256": "3aeac7994071b7286b1ba2b438836a9b8c0bca37957f2c84898918da2f48a61d",
           "size": 16281,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {}
+          }
+        },
+        "2.7.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.7.1.zip",
+          "sha256": "1d16001267f11f279d8f283b8502b85de10f286955f30a5bc3ccc03d35937d26",
+          "size": 16178,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -2029,7 +2046,7 @@
         }
       },
       "channels": {
-        "latest": "2.1.0"
+        "latest": "2.1.1"
       },
       "versions": {
         "1.0.0": {
@@ -2152,6 +2169,26 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.minigerente@2.1.0.zip",
           "sha256": "0616ad285c7fcf8fa08c7e61bc00a3cb517c69b61493e162ed76ff070e833c1f",
           "size": 12941,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {},
+            "dev.tralwdwd.action-sheet-patcher": {
+              "version": ">=1.0.0"
+            }
+          }
+        },
+        "2.1.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.minigerente@2.1.1.zip",
+          "sha256": "605b277d3ec681ec39a021768e5200118011781a11ab9cc5d787a8dbf7ee786a",
+          "size": 12940,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
