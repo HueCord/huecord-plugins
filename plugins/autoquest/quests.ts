@@ -76,17 +76,6 @@ const ExperimentalPriority: readonly TaskType[] = [
     ...TaskPriority.filter(type => KindOf[type] === 'console'),
 ]
 
-const TaskText: Record<TaskType, string> = {
-    WATCH_VIDEO_ON_MOBILE: 'Vídeo de',
-    WATCH_VIDEO: 'Vídeo de',
-    PLAY_ON_XBOX: 'Jogar no Xbox por',
-    PLAY_ON_PLAYSTATION: 'Jogar no PlayStation por',
-    PLAY_ON_DESKTOP: 'Jogar no PC por',
-    PLAY_ON_DESKTOP_V2: 'Jogar no PC por',
-    STREAM_ON_DESKTOP: 'Transmitir no PC por',
-    PLAY_ACTIVITY: 'Atividade no Discord por',
-}
-
 const isRecord = (value: unknown): value is Record<string, any> =>
     typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -126,15 +115,8 @@ export function duration(seconds: number) {
     if (total < 60) return `${total} segundos`
     const minutes = Math.floor(total / 60)
     const rest = total % 60
-    return rest ? `${minutes}min ${rest}s` : `${minutes} minutos`
-}
-
-export function taskLabel(taskTypes: readonly TaskType[], target: number) {
-    const text =
-        taskTypes.length > 1 && KindOf[taskTypes[0]!] === 'console'
-            ? 'Jogar no Xbox ou PlayStation por'
-            : TaskText[taskTypes[0] ?? 'WATCH_VIDEO']
-    return `${text} ${duration(target)}`
+    if (rest) return `${minutes}min ${rest}s`
+    return minutes === 1 ? '1 minuto' : `${minutes} minutos`
 }
 
 function pickTask(taskConfig: any, anyKind: boolean) {

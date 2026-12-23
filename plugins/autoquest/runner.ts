@@ -12,6 +12,7 @@ export interface RunContext {
     signal: AbortSignal
     onProgress(value: number): void
     onNote(text: string): void
+    onSync?(moving: boolean): void
     desktop?: DesktopApi
 }
 
@@ -211,6 +212,7 @@ export async function runQuest(
         !completed && !reason && !stopped() && ctx.now() < deadline
 
     if (quest.kind === 'video') {
+        ctx.onSync?.(true)
         let mark = ctx.now()
         let stuck = 0
 
@@ -245,7 +247,10 @@ export async function runQuest(
             if (next > progress) {
                 stuck = 0
                 track(next)
-            } else if (++stuck >= MaxVideoStuck) fail(Reasons.stuck)
+            } else {
+                ctx.onSync?.(false)
+                if (++stuck >= MaxVideoStuck) fail(Reasons.stuck)
+            }
         }
     } else if (quest.kind === 'desktop' && desktop) {
         let stuck = 0
@@ -282,6 +287,7 @@ export async function runQuest(
                 continue
             }
 
+            const first = !opened
             opened = true
             httpErrors = 0
             rateLimits = 0
@@ -296,16 +302,20 @@ export async function runQuest(
                 stuck = 0
                 advanced = true
                 track(server.value)
-            } else if (++stuck >= MaxHeartbeatStuck) {
-                fail(Reasons.stuck)
-                break
-            } else if (
-                stuck >= MaxShapeStuck &&
-                !advanced &&
-                shape + 1 < heartbeatShapes(quest)
-            ) {
-                await close()
-                nextShape()
+            } else {
+                ctx.onSync?.(first)
+                if (++stuck >= MaxHeartbeatStuck) {
+                    fail(Reasons.stuck)
+                    break
+                }
+                if (
+                    stuck >= MaxShapeStuck &&
+                    !advanced &&
+                    shape + 1 < heartbeatShapes(quest)
+                ) {
+                    await close()
+                    nextShape()
+                }
             }
             await pause(jitter(HeartbeatMs, HeartbeatSpreadMs))
         }
@@ -343,6 +353,7 @@ export async function runQuest(
             } else if (initial.value !== null && initial.value > progress)
                 track(initial.value)
 
+            ctx.onSync?.(false)
             let idle = 0
             while (progress < quest.target && active()) {
                 await pause(jitter(ConsolePollMs, ConsolePollSpreadMs))
@@ -372,7 +383,10 @@ export async function runQuest(
                 if (server.value !== null && server.value > progress) {
                     idle = 0
                     track(server.value)
-                } else if (++idle >= ConsoleIdlePolls) fail(Reasons.consoleIdle)
+                } else {
+                    ctx.onSync?.(false)
+                    if (++idle >= ConsoleIdlePolls) fail(Reasons.consoleIdle)
+                }
             }
 
             if (!completed && !fatal)

@@ -3,9 +3,10 @@ import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
 import { useState } from 'react'
 import { Image, View } from 'react-native'
-import { taskLabel } from '../quests'
+import { questDetails } from '../details'
 import { shortDate } from '../time'
-import ProgressBar from './ProgressBar'
+import DetailList from './DetailList'
+import LiveProgress from './LiveProgress'
 import type { RunningQuest } from '../controller'
 import type { Quest } from '../quests'
 
@@ -48,9 +49,6 @@ interface Props {
     onClaim(): void
 }
 
-const percent = (progress: number, target: number) =>
-    Math.min(100, Math.floor((progress / Math.max(1, target)) * 100))
-
 export default function QuestCard({
     quest,
     running,
@@ -66,16 +64,10 @@ export default function QuestCard({
     const progress = running?.progress ?? quest.progress
     const finished = quest.status === 'completed'
 
-    const details = [
-        taskLabel(quest.taskTypes, quest.target),
-        quest.reward.text,
-        finished ? null : `até ${shortDate(quest.expiresAt)}`,
-    ].filter(Boolean)
-
     const runningText = running
         ? quest.kind === 'console'
-            ? 'jogue no console; o progresso aparece aqui'
-            : 'mantenha o HueCord aberto'
+            ? 'Jogue no console; o progresso aparece aqui'
+            : 'Mantenha o HueCord aberto'
         : null
 
     return (
@@ -127,18 +119,14 @@ export default function QuestCard({
                     </View>
                 </View>
 
-                <Text variant="text-sm/medium" color="text-muted">
-                    {details.join(' · ')}
-                </Text>
+                <DetailList details={questDetails(quest, Date.now())} />
 
                 {!finished && (running || progress > 0) && (
-                    <Stack spacing={4}>
-                        <ProgressBar value={progress} max={quest.target} />
-                        <Text variant="text-xs/medium" color="text-muted">
-                            {percent(progress, quest.target)}%
-                            {runningText ? ` · ${runningText}` : ''}
-                        </Text>
-                    </Stack>
+                    <LiveProgress
+                        quest={quest}
+                        running={running}
+                        hint={runningText}
+                    />
                 )}
 
                 {running?.note && (

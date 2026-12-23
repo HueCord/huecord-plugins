@@ -58,6 +58,7 @@ function harness(
     const controller = new AbortController()
     const progress: number[] = []
     const notes: string[] = []
+    const syncs: boolean[] = []
     const calls: { kind: Kind; args: unknown[]; at: number }[] = []
     const fallback: Record<Kind, Handler> = {
         fetchQuests: () => ({ status: 200, body: { quests: [] } }),
@@ -94,6 +95,7 @@ function harness(
         calls,
         progress,
         notes,
+        syncs,
         of: (kind: Kind) => calls.filter(c => c.kind === kind),
         clock: () => now,
         run: (q: Quest) =>
@@ -111,6 +113,7 @@ function harness(
                 signal: controller.signal,
                 onProgress: value => progress.push(value),
                 onNote: text => notes.push(text),
+                onSync: moving => syncs.push(moving),
             }),
     }
 }
@@ -691,3 +694,53 @@ function runQuestWithout(q: Quest, _h: ReturnType<typeof harness>) {
         onNote: () => {},
     })
 }
+
+describe('estimativa entre as respostas', () => {
+    test('vídeo começa subindo e para quando o progresso trava', async () => {
+        const h = harness({
+            videoProgress: () => progressReply('WATCH_VIDEO', 0),
+        })
+        await h.run(quest())
+        expect(h.syncs[0]).toBe(true)
+        expect(h.syncs.at(-1)).toBe(false)
+    })
+
+    test('PC sobe depois do primeiro sinal aceito, mesmo sem valor novo', async () => {
+        let value = 0
+        const h = harness({
+            heartbeat: () => {
+                const reply = progressReply(
+                    'PLAY_ON_DESKTOP',
+                    value,
+                    value >= 120,
+                )
+                value += 30
+                return reply
+            },
+        })
+        const result = await h.run(desktopQuest())
+        expect(result.completed).toBe(true)
+        expect(h.syncs[0]).toBe(true)
+        expect(h.syncs).not.toContain(false)
+    })
+
+    test('console só sobe depois que o Discord vê o jogo', async () => {
+        const h = harness({
+            fetchQuests: () => ({
+                status: 200,
+                body: {
+                    quests: [
+                        {
+                            id: 'q1',
+                            user_status: {
+                                progress: { PLAY_ON_XBOX: { value: 0 } },
+                            },
+                        },
+                    ],
+                },
+            }),
+        })
+        await h.run(consoleQuest())
+        expect(h.syncs).not.toContain(true)
+    })
+})

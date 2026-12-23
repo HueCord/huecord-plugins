@@ -7,7 +7,6 @@ import {
     listQuests,
     rewardText,
     sortQuests,
-    taskLabel,
     taskProgress,
 } from '../quests'
 import type { Quest } from '../quests'
@@ -576,31 +575,6 @@ describe('textos', () => {
         )
         expect(rewardText({ type: 5, quantity: 3 })).toBe('3 dias de Nitro')
         expect(rewardText(null)).toBe('Prêmio desconhecido')
-    })
-
-    test('descreve a tarefa', () => {
-        expect(taskLabel(['WATCH_VIDEO'], 900)).toBe('Vídeo de 15 minutos')
-        expect(taskLabel(['WATCH_VIDEO_ON_MOBILE'], 75)).toBe(
-            'Vídeo de 1min 15s',
-        )
-        expect(taskLabel(['PLAY_ON_XBOX'], 900)).toBe(
-            'Jogar no Xbox por 15 minutos',
-        )
-        expect(taskLabel(['PLAY_ON_PLAYSTATION'], 1800)).toBe(
-            'Jogar no PlayStation por 30 minutos',
-        )
-        expect(taskLabel(['PLAY_ON_XBOX', 'PLAY_ON_PLAYSTATION'], 900)).toBe(
-            'Jogar no Xbox ou PlayStation por 15 minutos',
-        )
-        expect(taskLabel(['PLAY_ON_DESKTOP'], 900)).toBe(
-            'Jogar no PC por 15 minutos',
-        )
-        expect(taskLabel(['STREAM_ON_DESKTOP'], 900)).toBe(
-            'Transmitir no PC por 15 minutos',
-        )
-        expect(taskLabel(['PLAY_ACTIVITY'], 600)).toBe(
-            'Atividade no Discord por 10 minutos',
-        )
     })
 })
 

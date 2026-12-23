@@ -36,6 +36,8 @@ const RefusalPauseText =
 export interface RunningQuest {
     quest: Quest
     progress: number
+    syncedAt: number
+    moving: boolean
     note: string | null
 }
 
@@ -360,7 +362,13 @@ export function createController(options: Options) {
         const controller = new AbortController()
         abort = controller
         set({
-            running: { quest, progress: quest.progress, note: null },
+            running: {
+                quest,
+                progress: quest.progress,
+                syncedAt: clock.now(),
+                moving: false,
+                note: null,
+            },
             lastResult: null,
         })
         const update = (change: Partial<RunningQuest>) => {
@@ -376,7 +384,9 @@ export function createController(options: Options) {
                 random: clock.random,
                 sleep: clock.sleep,
                 signal: controller.signal,
-                onProgress: progress => update({ progress }),
+                onProgress: progress =>
+                    update({ progress, syncedAt: clock.now(), moving: true }),
+                onSync: moving => update({ syncedAt: clock.now(), moving }),
                 onNote: note => update({ note }),
             })
         } catch (error: any) {
