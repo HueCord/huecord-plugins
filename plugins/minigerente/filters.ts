@@ -100,6 +100,13 @@ export function formatDate(ms: number) {
     return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`
 }
 
+function formatTime(ms: number) {
+    const date = new Date(ms)
+    const [hours, minutes] = [date.getHours(), date.getMinutes()]
+    if (!hours && !minutes) return ''
+    return ` às ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
+}
+
 function messageHas(message: any, kind: Kind) {
     const attachments: any[] = Array.isArray(message.attachments)
         ? message.attachments
@@ -179,7 +186,10 @@ export function filterSummary(filter: MessageFilter) {
                 ? 'a mais recente'
                 : `as ${filter.limit} mais recentes`,
         )
-    if (filter.after !== null) parts.push(`desde ${formatDate(filter.after)}`)
+    if (filter.after !== null)
+        parts.push(
+            `desde ${formatDate(filter.after)}${formatTime(filter.after)}`,
+        )
     if (filter.before !== null) parts.push(`até ${formatDate(filter.before)}`)
     if (filter.content) parts.push(`contendo "${filter.content}"`)
     if (filter.has.length)

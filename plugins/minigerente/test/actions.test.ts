@@ -333,3 +333,33 @@ describe('proteções', () => {
         expect(s.notes).toEqual(['Não consegui identificar a sua conta.'])
     })
 })
+
+describe('fechar uma conversa', () => {
+    test('fecha só a DM escolhida, depois de confirmar', async () => {
+        const { actions, deletes, asked, tasks } = setup({})
+        await actions.closeConversation('d1', false)
+        await tasks.idle()
+        expect(asked).toHaveLength(1)
+        expect(deletes()).toEqual(['DELETE /channels/d1'])
+    })
+
+    test('sai do grupo em silêncio', async () => {
+        const { actions, deletes, tasks } = setup({})
+        await actions.closeConversation('g1', true)
+        await tasks.idle()
+        expect(deletes()).toEqual(['DELETE /channels/g1?silent=true'])
+    })
+
+    test('não faz nada sem confirmação', async () => {
+        const { actions, deletes } = setup({}, { confirm: false })
+        await actions.closeConversation('d1', false)
+        expect(deletes()).toEqual([])
+    })
+})
+
+test('sem canal só limpa se for o servidor inteiro', async () => {
+    const { actions, calls, notes } = setup({})
+    await actions.cleanMessages({ channelId: null, guildId: '9' }, {})
+    expect(calls).toEqual([])
+    expect(notes).toEqual(['Não consegui identificar esta conversa.'])
+})

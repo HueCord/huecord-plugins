@@ -1,8 +1,5 @@
 import { getAssetIdByName } from '@huecord/assets'
-import {
-    ActionSheetActionCreators,
-    ToastActionCreators,
-} from '@huecord/discord/actions'
+import { ToastActionCreators } from '@huecord/discord/actions'
 import { Design } from '@huecord/discord/design'
 import { Stores } from '@huecord/discord/flux'
 import { lookupModule } from '@huecord/modules/finders'
@@ -10,9 +7,13 @@ import { withProps } from '@huecord/modules/finders/filters'
 import { createActions } from './actions'
 import { confirm } from './confirm'
 import { instance, setTarget } from './instance'
+import { patchGuildSheet, patchHeader, patchOverlay } from './patches'
 import { createRestApi } from './rest'
 import { createTasks } from './tasks'
+import { openActionsSheet } from './ui/ActionsSheet'
+import { channelPlace } from './ui/HeaderButton'
 import Screen from './ui/Screen'
+import { createWidget } from './widget'
 import type { NativeHttp } from './rest'
 
 interface SidebarApi {
@@ -33,17 +34,7 @@ interface ActionSheetPatcher {
     ): () => void
 }
 
-interface ChannelLike {
-    id: string
-    guild_id?: string | null
-    name?: string
-    type: number
-}
-
 type UserStore = { getCurrentUser(): { id: string } | undefined }
-type ChannelStore = { getChannel(id: string): ChannelLike | undefined }
-
-const TextChannelTypes = new Set([0, 1, 2, 3, 5, 10, 11, 12, 13])
 
 let http: NativeHttp | undefined
 
@@ -77,6 +68,8 @@ export default plugin({
         }
 
         instance.tasks = tasks
+        instance.widget = createWidget(tasks)
+        instance.open = open
         instance.actions = createActions({
             api: () => rest,
             env: {
@@ -107,6 +100,11 @@ export default plugin({
                 }),
             )
 
+        const report = (error: unknown) => plugin.reportError(error)
+        patchHeader(cleanup, report)
+        patchOverlay(cleanup, report)
+        patchGuildSheet(cleanup, report)
+
         const patcher = (
             unscoped as { ActionSheetPatcher?: ActionSheetPatcher }
         ).ActionSheetPatcher
@@ -115,13 +113,8 @@ export default plugin({
                 patcher.registerActionSheetPatch<{ channelId: string }>(
                     /^ChannelLongPress/,
                     (tree, props) => {
-                        const channel = (
-                            Stores.ChannelStore as unknown as
-                                | ChannelStore
-                                | undefined
-                        )?.getChannel(props.channelId)
-                        if (!channel || !TextChannelTypes.has(channel.type))
-                            return
+                        const place = channelPlace(props.channelId)
+                        if (!place) return
 
                         tree.push(
                             <Design.ActionSheetRow.Group hasIcons>
@@ -135,15 +128,7 @@ export default plugin({
                                             }
                                         />
                                     }
-                                    onPress={() => {
-                                        ActionSheetActionCreators.hideActionSheet()
-                                        setTarget({
-                                            channelId: channel.id,
-                                            guildId: channel.guild_id ?? null,
-                                            name: channel.name,
-                                        })
-                                        open()
-                                    }}
+                                    onPress={() => openActionsSheet(place)}
                                 />
                             </Design.ActionSheetRow.Group>,
                         )
@@ -155,6 +140,8 @@ export default plugin({
         instance.tasks?.close()
         instance.tasks = undefined
         instance.actions = undefined
+        instance.widget = undefined
+        instance.open = undefined
         setTarget(undefined)
     },
     SettingsComponent: Screen,

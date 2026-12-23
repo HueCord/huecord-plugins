@@ -36,9 +36,10 @@ export function resultText(task: Task, end: JobEnd) {
     return `${title} interrompido: ${Reasons[end]}. ${details(task)}.`
 }
 
-export function statusText(task: Task | null) {
-    if (!task) return 'Nenhuma tarefa rodando.'
-    const { info, job } = task
+export const percentOf = ({ job }: Task) =>
+    job.total ? Math.min(100, Math.floor((job.done / job.total) * 100)) : null
+
+export function progressText({ info, job }: Task) {
     const progress =
         job.total !== null
             ? `${job.done.toLocaleString('pt-BR')} de ${job.total.toLocaleString('pt-BR')}`
@@ -48,5 +49,10 @@ export function statusText(task: Task | null) {
         : job.waitingMs
           ? ' · esperando o Discord liberar'
           : ''
-    return `${info.title}: ${progress}${state}.`
+    return `${progress}${state}`
 }
+
+export const statusText = (task: Task | null) =>
+    task
+        ? `${task.info.title}: ${progressText(task)}.`
+        : 'Nenhuma tarefa rodando.'

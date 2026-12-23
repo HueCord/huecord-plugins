@@ -159,6 +159,14 @@ describe('searchQuery', () => {
 })
 
 describe('filterSummary', () => {
+    test('mostra a hora quando o período começa no meio do dia', () =>
+        expect(
+            filterSummary({
+                ...emptyFilter(),
+                after: new Date(2026, 11, 22, 9, 5).getTime(),
+            }),
+        ).toBe('desde 22/12/2026 às 09:05'))
+
     test('descreve o filtro em português', () => {
         expect(filterSummary(emptyFilter())).toBe('todas as suas mensagens')
         expect(

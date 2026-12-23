@@ -2,16 +2,16 @@
   "format": 1,
   "id": "huecord.minigerente",
   "name": "MiniGerente",
-  "description": "Faxina da conta num botão da barra lateral: feche DMs, saia de servidores, organize amigos e bloqueados e apague suas mensagens segurando uma conversa.",
+  "description": "Faxina da conta: apague suas mensagens pelo ícone no topo de qualquer conversa ou servidor, feche DMs, saia de servidores e organize amigos e bloqueados.",
   "i18n": {
     "en": {
       "name": "MiniManager",
-      "description": "Account cleanup from a sidebar button: close DMs, leave servers, tidy up friends and blocked users and, by holding a conversation, delete your messages."
+      "description": "Account cleanup: delete your messages from the icon at the top of any chat or server, close DMs, leave servers and tidy up friends and blocked users."
     }
   },
   "author": "HueCord",
   "icon": "TrashIcon",
-  "version": "2.0.4",
+  "version": "2.1.0",
   "dependencies": {
     "huecord.api": {
       "version": ">=1 <2"

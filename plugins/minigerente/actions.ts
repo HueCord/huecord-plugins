@@ -17,7 +17,7 @@ export interface Deps {
 }
 
 export interface CleanTarget {
-    channelId: string
+    channelId: string | null
     guildId: string | null
     name?: string
 }
@@ -25,6 +25,7 @@ export interface CleanTarget {
 export interface CleanForm {
     amount?: string
     since?: string
+    sinceMs?: number
     until?: string
     containing?: string
     kinds?: string
@@ -134,6 +135,8 @@ export function readFilter(form: CleanForm): MessageFilter | string {
             return 'A quantidade precisa ser um número inteiro maior que zero.'
         filter.limit = n
     }
+
+    if (form.sinceMs !== undefined) filter.after = form.sinceMs
 
     for (const [label, value, end] of [
         ['Desde', form.since, false],
@@ -329,12 +332,51 @@ export function createActions(deps: Deps) {
             )
         },
 
+        async closeConversation(channelId: string, group: boolean) {
+            const userId = begin()
+            if (!userId) return
+            const confirmed = group
+                ? await deps.confirm(
+                      'Sair do grupo',
+                      'Sair deste grupo sem avisar ninguém? Para voltar, alguém precisa te adicionar de novo.',
+                      'Sair',
+                  )
+                : await deps.confirm(
+                      'Fechar DM',
+                      'Fechar esta DM? As mensagens não são apagadas.',
+                      'Fechar',
+                  )
+            if (!confirmed) return
+
+            launch(
+                userId,
+                'dms',
+                group
+                    ? {
+                          title: 'Saindo do grupo',
+                          noun: ['grupo deixado', 'grupos deixados'],
+                      }
+                    : {
+                          title: 'Fechando a DM',
+                          noun: ['DM fechada', 'DMs fechadas'],
+                      },
+                runDeletes<string>(id => `/channels/${id}`, Paces.closeDm, {
+                    query: () => (group ? { silent: 'true' } : undefined),
+                })([channelId]),
+            )
+        },
+
         async cleanMessages(target: CleanTarget, form: CleanForm) {
             const filter = readFilter(form)
             if (typeof filter === 'string') return notify(filter, 'critical')
             if (form.wholeGuild && !target.guildId)
                 return notify(
                     '"Servidor inteiro" só funciona dentro de um servidor.',
+                    'critical',
+                )
+            if (!form.wholeGuild && !target.channelId)
+                return notify(
+                    'Não consegui identificar esta conversa.',
                     'critical',
                 )
             const userId = begin()

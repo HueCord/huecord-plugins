@@ -1,11 +1,14 @@
 import type { Actions, CleanTarget } from './actions'
 import type { Tasks } from './tasks'
+import type { Widget } from './widget'
 
 const listeners = new Set<() => void>()
 
 export const instance: {
     tasks?: Tasks
     actions?: Actions
+    widget?: Widget
+    open?(): void
     target?: CleanTarget
 } = {}
 
