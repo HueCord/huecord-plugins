@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "huecord.fake-voice",
+  "name": "Fake Voice",
+  "description": "Apareça mutado ou com o áudio desativado na chamada enquanto continua falando e ouvindo normalmente.",
+  "i18n": {
+    "en": {
+      "name": "Fake Voice",
+      "description": "Appear muted or deafened in a call while you keep talking and listening as usual."
+    }
+  },
+  "author": "HueCord",
+  "icon": "MicrophoneSlashIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    },
+    "huecord.sidebar": {
+      "version": ">=1 <2"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}
