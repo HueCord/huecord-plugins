@@ -27,6 +27,17 @@ interface ConnectionStore {
     isConnected(): boolean
 }
 
+interface SidebarApi {
+    addButton(button: {
+        id: string
+        icon: string
+        label: string
+        order?: number
+        onPress(): void
+    }): () => void
+    openSettings(pluginId: string): void
+}
+
 const isConnected = () =>
     (
         Stores.GatewayConnectionStore as unknown as ConnectionStore | undefined
@@ -40,7 +51,19 @@ export default plugin<{ jsonStorage: Settings }>({
         load: true,
         default: DefaultSettings,
     },
-    start({ cleanup, jsonStorage, plugin }) {
+    start(api) {
+        const { cleanup, jsonStorage, plugin } = api
+        const { sidebar } = api as unknown as { sidebar: SidebarApi }
+        cleanup(
+            sidebar.addButton({
+                id: 'rotating-status',
+                icon: 'RetryIcon',
+                label: 'Status rotativo',
+                order: 40,
+                onPress: () => sidebar.openSettings(plugin.manifest.id),
+            }),
+        )
+
         let actions: UserSettingsActionCreators | undefined
         let quietUntil = 0
 

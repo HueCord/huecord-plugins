@@ -9,6 +9,17 @@ import SettingsComponent, { setPresence } from './settings'
 import type { Settings } from './activity'
 import type { NativeHttp } from './assets'
 
+interface SidebarApi {
+    addButton(button: {
+        id: string
+        icon: string
+        label: string
+        order?: number
+        onPress(): void
+    }): () => void
+    openSettings(pluginId: string): void
+}
+
 const SocketId = 'huecord.rich-presence'
 const ApplyDelayMs = 800
 
@@ -29,7 +40,19 @@ export default plugin<{ jsonStorage: Settings }>({
         load: true,
         default: DefaultSettings,
     },
-    start({ cleanup, jsonStorage, plugin }) {
+    start(api) {
+        const { cleanup, jsonStorage, plugin } = api
+        const { sidebar } = api as unknown as { sidebar: SidebarApi }
+        cleanup(
+            sidebar.addButton({
+                id: 'rich-presence',
+                icon: 'GameControllerIcon',
+                label: 'Rich Presence',
+                order: 30,
+                onPress: () => sidebar.openSettings(plugin.manifest.id),
+            }),
+        )
+
         let timer: ReturnType<typeof setTimeout> | undefined
 
         const presence = createPresence({
