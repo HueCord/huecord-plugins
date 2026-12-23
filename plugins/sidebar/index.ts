@@ -1,4 +1,5 @@
 import { RootNavigationRef } from '@huecord/discord/modules/main_tabs_v2'
+import * as SettingsModule from '@huecord/discord/modules/settings'
 import { before } from '@huecord/patcher'
 import { ReactJSXRuntime } from '@huecord/react'
 import { createEntryPatcher } from './buttons'
@@ -10,9 +11,11 @@ import {
 } from './layout'
 import { openSettingsRoute } from './navigation'
 import SettingsComponent from './settings'
+import { followShortcuts } from './shortcuts'
 import type { NavigationLike } from './navigation'
 import type { SidebarButton } from './registry'
 import type { Settings } from './settings'
+import type { ShortcutSource } from './shortcuts'
 
 export interface SidebarApi {
     addButton(button: SidebarButton): () => void
@@ -62,6 +65,10 @@ export default plugin<{ jsonStorage: Settings }>({
             before(ReactJSXRuntime, 'jsx', patchGuildsBarList),
             before(ReactJSXRuntime, 'jsxs', patchGuildsBarList),
             resetLayoutBridge,
+            followShortcuts(SettingsModule as ShortcutSource, {
+                add: registry.add,
+                open: openSettings,
+            }),
         )
     },
     stop() {
