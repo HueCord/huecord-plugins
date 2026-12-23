@@ -25,13 +25,9 @@ export function estimateProgress(
     return Math.max(0, Math.min(progress + ahead, target * UnconfirmedShare))
 }
 
-export function percentText(value: number, target: number, digits = 0) {
-    const scale = 10 ** digits
+export function percentText(value: number, target: number) {
     const share = Math.min(1, Math.max(0, value / Math.max(1, target)))
-    return `${(Math.floor(share * 100 * scale + 1e-6) / scale).toLocaleString(
-        'pt-BR',
-        { minimumFractionDigits: digits, maximumFractionDigits: digits },
-    )}%`
+    return `${Math.floor(share * 100 + 1e-6)}%`
 }
 
 export function remainingText(value: number, target: number) {

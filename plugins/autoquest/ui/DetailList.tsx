@@ -28,7 +28,6 @@ const useStyles = Design.createStyles({
         height: 18,
         tintColor: Tokens.default.colors.ICON_SUBTLE,
     },
-    highlight: { tintColor: Tokens.default.colors.TEXT_BRAND },
     label: { width: 88 },
     value: { flex: 1, textAlign: 'right' },
 })
@@ -38,7 +37,7 @@ export default function DetailList({ details }: { details: QuestDetail[] }) {
 
     return (
         <View style={styles.panel}>
-            {details.map(({ key, icon, label, value, highlight }, index) => (
+            {details.map(({ key, icon, label, value }, index) => (
                 <View
                     key={key}
                     style={[styles.row, index > 0 && styles.divider]}
@@ -47,7 +46,7 @@ export default function DetailList({ details }: { details: QuestDetail[] }) {
                 >
                     <Image
                         source={getAssetIdByName(icon)}
-                        style={[styles.icon, highlight && styles.highlight]}
+                        style={styles.icon}
                         resizeMode="contain"
                     />
                     <Text
@@ -58,9 +57,7 @@ export default function DetailList({ details }: { details: QuestDetail[] }) {
                         {label}
                     </Text>
                     <Text
-                        variant={
-                            highlight ? 'text-sm/bold' : 'text-sm/semibold'
-                        }
+                        variant="text-sm/semibold"
                         style={styles.value}
                         lineClamp={2}
                     >

@@ -7,12 +7,11 @@ export interface QuestDetail {
     icon: string
     label: string
     value: string
-    highlight?: boolean
 }
 
 const Tasks: Record<TaskType, readonly [icon: string, text: string]> = {
-    WATCH_VIDEO_ON_MOBILE: ['CirclePlayIcon', 'Assistir a um vídeo'],
-    WATCH_VIDEO: ['CirclePlayIcon', 'Assistir a um vídeo'],
+    WATCH_VIDEO_ON_MOBILE: ['PlayIcon', 'Assistir a um vídeo'],
+    WATCH_VIDEO: ['PlayIcon', 'Assistir a um vídeo'],
     PLAY_ON_XBOX: ['XboxNeutralIcon', 'Jogar no Xbox'],
     PLAY_ON_PLAYSTATION: ['PlaystationNeutralIcon', 'Jogar no PlayStation'],
     PLAY_ON_DESKTOP: ['GameControllerIcon', 'Jogar no PC'],
@@ -80,7 +79,6 @@ export function questDetails(quest: Quest, now: number): QuestDetail[] {
             icon: RewardIcons[quest.reward.type] ?? 'GiftIcon',
             label: 'Recompensa',
             value: quest.reward.text,
-            highlight: true,
         },
     ]
 }

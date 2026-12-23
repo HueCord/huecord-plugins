@@ -24,7 +24,7 @@ describe('questDetails', () => {
         expect(questDetails(quest(), now)).toEqual([
             {
                 key: 'task',
-                icon: 'CirclePlayIcon',
+                icon: 'PlayIcon',
                 label: 'Missão',
                 value: 'Assistir a um vídeo',
             },
@@ -45,7 +45,6 @@ describe('questDetails', () => {
                 icon: 'OrbsIcon',
                 label: 'Recompensa',
                 value: '700 Orbs',
-                highlight: true,
             },
         ])
     })

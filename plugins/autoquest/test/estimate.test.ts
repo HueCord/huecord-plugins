@@ -35,7 +35,7 @@ describe('estimateProgress', () => {
 
     test('não chega a 100% antes da confirmação', () => {
         const value = estimateProgress(sample({ progress: 895 }), after(20))
-        expect(percentText(value, 900, 1)).toBe('99,9%')
+        expect(percentText(value, 900)).toBe('99%')
         expect(
             percentText(
                 estimateProgress(sample({ progress: 900 }), after(0)),
@@ -51,7 +51,8 @@ describe('estimateProgress', () => {
 
 test('percentText e remainingText', () => {
     expect(percentText(450, 900)).toBe('50%')
-    expect(percentText(451, 900, 1)).toBe('50,1%')
+    expect(percentText(39.6, 900)).toBe('4%')
+    expect(percentText(458.9, 900)).toBe('50%')
     expect(percentText(5, 0)).toBe('100%')
     expect(remainingText(400, 900)).toBe('faltam 8min 20s')
     expect(remainingText(895, 900)).toBe('faltam 5s')

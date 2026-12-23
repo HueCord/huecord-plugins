@@ -45,7 +45,7 @@ export default function LiveProgress({
             <ProgressBar value={value} max={target} />
             <View style={styles.row}>
                 <Text variant="text-sm/bold" tabularNumbers>
-                    {percentText(value, target, running ? 1 : 0)}
+                    {percentText(value, target)}
                 </Text>
                 <Text
                     variant="text-sm/medium"
