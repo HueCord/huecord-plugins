@@ -11,6 +11,7 @@ import {
     DefaultSettings,
     MaxButtonLabel,
     MaxText,
+    showsTime,
 } from './activity'
 import { previewUrl } from './assets'
 import { visibilityProblems } from './visibility'
@@ -63,7 +64,7 @@ const currentImages = () => presence?.images() ?? NoImages
 
 const Timers: [Timer, string][] = [
     ['open', 'Desde que ligou'],
-    ['none', 'Não mostrar'],
+    ['none', 'Parado em 0:00'],
 ]
 
 const useStyles = Design.createStyles({
@@ -295,19 +296,26 @@ export default function SettingsComponent({
                             onChange={state => storage.set({ state })}
                         />
                     </Stack>
-                    <TableRadioGroup
-                        title="Tempo"
-                        value={settings.timer}
-                        onChange={(timer: Timer) => storage.set({ timer })}
-                    >
-                        {Timers.map(([timer, label]) => (
-                            <TableRadioRow
-                                key={timer}
-                                label={label}
-                                value={timer}
-                            />
-                        ))}
-                    </TableRadioGroup>
+                    {showsTime(settings.type) && (
+                        <TableRadioGroup
+                            title="Tempo"
+                            value={settings.timer}
+                            onChange={(timer: Timer) => storage.set({ timer })}
+                        >
+                            {Timers.map(([timer, label]) => (
+                                <TableRadioRow
+                                    key={timer}
+                                    label={label}
+                                    value={timer}
+                                />
+                            ))}
+                        </TableRadioGroup>
+                    )}
+                    <Text variant="text-sm/medium" color="text-muted">
+                        {showsTime(settings.type)
+                            ? 'O Discord sempre mostra um tempo neste tipo. Para não aparecer nenhum, escolha o tipo "Competindo em".'
+                            : 'Neste tipo o Discord não mostra tempo.'}
+                    </Text>
                     <Stack spacing={12}>
                         <Text variant="heading-md/semibold">Imagens</Text>
                         <Text variant="text-sm/medium" color="text-muted">

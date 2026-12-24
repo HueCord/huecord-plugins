@@ -33,7 +33,29 @@ describe('buildActivity', () => {
             application_id: AppId,
             flags: 1,
             details: 'Jogando',
+            timestamps: { start: expect.any(Number) },
         })
+    })
+
+    test('sem contar, o início fica no futuro e o Discord para em 0:00', () => {
+        const now = Date.now()
+        for (const type of [0, 2, 3] as const) {
+            const activity = buildActivity(
+                base({ type, timer: 'none' }),
+                now,
+                {},
+            )
+            expect(activity!.timestamps!.start).toBeGreaterThan(
+                now + 30 * 24 * 60 * 60 * 1000,
+            )
+        }
+    })
+
+    test('competindo não leva tempo', () => {
+        for (const timer of ['open', 'none'] as const)
+            expect(
+                buildActivity(base({ type: 5, timer }), 1_000, {}),
+            ).not.toHaveProperty('timestamps')
     })
 
     test('corta textos longos no limite do Discord', () => {

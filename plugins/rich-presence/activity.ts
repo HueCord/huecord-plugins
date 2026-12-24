@@ -56,6 +56,8 @@ export const AppId = '1584560873710813319'
 const MaxUrl = 512
 const MaxButtons = 2
 const InstanceFlag = 1
+const Competing = 5
+const FrozenMs = 365 * 24 * 60 * 60 * 1000
 
 export const DefaultSettings: Settings = {
     enabled: false,
@@ -76,6 +78,8 @@ export const DefaultSettings: Settings = {
 
 const clean = (value: unknown, max = MaxText) =>
     typeof value === 'string' ? value.trim().slice(0, max) : ''
+
+export const showsTime = (type: ActivityType) => type !== Competing
 
 const isLink = (value: string) => /^https?:\/\/\S+$/i.test(value)
 
@@ -98,7 +102,10 @@ export function buildActivity(
     const state = clean(settings.state)
     if (details) activity.details = details
     if (state) activity.state = state
-    if (settings.timer === 'open') activity.timestamps = { start: startedAt }
+    if (showsTime(settings.type))
+        activity.timestamps = {
+            start: settings.timer === 'open' ? startedAt : startedAt + FrozenMs,
+        }
 
     const assets: NonNullable<Activity['assets']> = {}
     if (large) {
