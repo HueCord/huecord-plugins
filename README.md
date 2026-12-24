@@ -120,7 +120,7 @@
 | [**Recursos ocultos do Discord**](plugins/easy-experiments) | Ative com facilidade recursos escondidos do Discord, como a troca rápida de contas. | [cocobo1](https://github.com/c0c0b01) | `1.1.4` |
 | [**Registro de mensagens apagadas**](plugins/message-logger) | Guarda as mensagens apagadas, os anexos e o histórico de edições. | [Palm](https://github.com/PalmDevs) | `1.0.4` |
 | [**Respostas sempre carregadas**](plugins/valid-reply) | Quando uma resposta mostra que não foi possível carregar a mensagem original, busca essa mensagem no Discord e mostra a prévia certinha, sem exagerar nas requisições. | HueCord | `1.0.0` |
-| [**Rich Presence**](plugins/rich-presence) | Crie um Rich Presence personalizado no seu perfil: nome, textos, imagens, botões e tempo, direto do celular. | HueCord | `1.2.1` |
+| [**Rich Presence**](plugins/rich-presence) | Crie um Rich Presence personalizado no seu perfil: nome, textos, imagens, botões e tempo, direto do celular. | HueCord | `1.2.2` |
 | [**Sem propaganda do Nitro**](plugins/no-nitro-ads) | Esconde as ofertas de Nitro, o botão de presente, a Loja e os avisos de recurso exclusivo do Nitro. | HueCord | `1.0.2` |
 | [**Status rotativo**](plugins/rotating-status) | Troca o seu status personalizado entre várias frases de tempos em tempos. | HueCord | `1.1.0` |
 | [**Tamanho dos arquivos no seletor**](plugins/file-size-on-picker) | Mostra o tamanho de cada arquivo ao escolher fotos e vídeos para enviar. | [contrabags](https://github.com/contrabag), [Palm](https://github.com/PalmDevs) | `1.0.5` |
