@@ -12,6 +12,10 @@ val messageLogger = plugin {
     start {
         hooks = LoggerHooks(dexFinder)
 
+        registerNativeMethod("palmdevs.message-logger.ready") {
+            hooks?.stylesText == true
+        }
+
         registerNativeMethod("palmdevs.message-logger.setDimmed") { args ->
             hooks?.setDimmed(args[0] as String, args[1] as Boolean)
             null

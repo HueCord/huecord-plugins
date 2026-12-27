@@ -2,9 +2,12 @@ import { Tokens } from '@huecord/discord/common/tokens'
 import { Stores } from '@huecord/discord/flux'
 import { processColor } from 'react-native'
 import { getLog, takeChanged } from './logger'
-import { setDimmed } from './native'
+import { canStyleText, setDimmed } from './native'
+import { Markers, text, withTags } from './tags'
 import type { DiscordModules } from '@huecord/discord/types'
-import type { MessageRecord } from './logger'
+import type { Log } from './history'
+import type { MessageRecord } from './messages'
+import type { ContentNode } from './tags'
 
 export interface GenerateArgs {
     message: MessageRecord
@@ -19,16 +22,8 @@ export interface MessageRow {
 interface RowMessage {
     id: string
     content?: ContentNode[]
-    edited?: string
-    editedColor?: number | null
     textColor?: number
     timestampColor?: number
-}
-
-interface ContentNode {
-    type?: string
-    content?: unknown
-    items?: ContentNode[][]
 }
 
 export interface RowManager {
@@ -37,15 +32,6 @@ export interface RowManager {
 
 const MessageRowType = 1
 const UpdateChangeType = 2
-
-const HistoryStart = ''
-const HistoryEnd = ''
-const EditedStart = ''
-const EditedSeparator = ''
-const EditedEnd = ''
-const MentionStart = ''
-const MentionSeparator = ''
-const MentionEnd = ''
 
 const MentionTypes = new Set(['mention', 'channelMention'])
 
@@ -62,46 +48,70 @@ export function styleRow(
     if (takeChanged(message.id)) row.changeType = UpdateChangeType
 
     const log = getLog(message.id)
-    const attachments = args.message.attachments.map(({ id }) => id)
+    if (log) styleMessage(message, log, args, generate)
+    dimAttachments(message.id, log, args)
+}
 
-    const deletedAttachments = new Set(
+function styleMessage(
+    message: RowMessage,
+    log: Log,
+    args: GenerateArgs,
+    generate: (args: GenerateArgs) => MessageRow,
+) {
+    const styled = canStyleText()
+    const flagged = log.deleted && log.highlighted
+
+    if (log.edits.length || flagged)
+        message.content = withTags(
+            message.content ?? [],
+            log,
+            edit =>
+                generate({
+                    ...args,
+                    message: withContent(args.message, edit.content),
+                }).message?.content ?? [text(edit.content)],
+            styled,
+        )
+
+    if (!flagged) return
+    const color = criticalColor()
+    message.textColor = color
+    message.timestampColor = color
+    if (message.content && styled)
+        message.content = colorMentions(message.content, color)
+}
+
+function dimAttachments(id: string, log: Log | undefined, args: GenerateArgs) {
+    const attachments = args.message.attachments.map(({ id }) => id)
+    const dimmed = new Set(
         !log?.highlighted
             ? []
             : log.deleted
               ? attachments
-              : log.removedAttachments,
+              : log.removedAttachments.map(({ id }) => id),
     )
-    setDimmed(deletedAttachments, true)
+    setDimmed(dimmed, true)
     setDimmed(
-        attachments.filter(id => !deletedAttachments.has(id)),
+        attachments.filter(id => !dimmed.has(id)),
         false,
     )
-    setDimmed([message.id], !!(log?.deleted && log.highlighted))
-
-    if (!log) return
-
-    if (log.edits.length)
-        message.content = [
-            ...history(log.edits, message, args, generate),
-            ...(message.content ?? []),
-        ]
-
-    if (log.deleted && log.highlighted) {
-        const color = criticalColor()
-        message.textColor = color
-        message.timestampColor = color
-        if (message.content)
-            message.content = colorMentions(message.content, color)
-    }
+    setDimmed([id], !!(log?.deleted && log.highlighted))
 }
+
+const withContent = (record: MessageRecord, content: string): MessageRecord =>
+    Object.assign(Object.create(Object.getPrototypeOf(record)), record, {
+        content,
+    })
 
 function colorMentions(nodes: ContentNode[], color: number): ContentNode[] {
     return nodes.flatMap(node => {
         if (node.type && MentionTypes.has(node.type))
             return [
-                text(`${MentionStart}${color}${MentionSeparator}`),
+                text(
+                    `${Markers.mentionStart}${color}${Markers.mentionSeparator}`,
+                ),
                 node,
-                text(MentionEnd),
+                text(Markers.mentionEnd),
             ]
 
         if (Array.isArray(node.content))
@@ -115,24 +125,6 @@ function colorMentions(nodes: ContentNode[], color: number): ContentNode[] {
         return [node]
     })
 }
-
-function history(
-    edits: MessageRecord[],
-    message: RowMessage,
-    args: GenerateArgs,
-    generate: (args: GenerateArgs) => MessageRow,
-) {
-    const label = `${EditedStart}${message.editedColor ?? ''}${EditedSeparator} (${message.edited || 'editado'})${EditedEnd}\n`
-
-    return edits.flatMap(record => [
-        text(HistoryStart),
-        ...(generate({ ...args, message: record }).message?.content ?? []),
-        text(HistoryEnd),
-        text(label),
-    ])
-}
-
-const text = (content: string) => ({ type: 'text', content })
 
 function criticalColor() {
     const theme = (Stores.ThemeStore as ThemeStore).theme

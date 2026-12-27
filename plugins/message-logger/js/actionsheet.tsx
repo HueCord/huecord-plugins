@@ -13,7 +13,7 @@ import {
     toggleHighlight,
 } from './logger'
 import type { FC, ReactElement, ReactNode } from 'react'
-import type { MessageRecord } from './logger'
+import type { MessageRecord } from './messages'
 
 const { ActionSheet, ActionSheetRow } = Design
 
@@ -262,7 +262,7 @@ function MessageActions({
 
     return (
         <ActionSheetRow.Group>
-            {(log.deleted || log.removedAttachments.size > 0) && (
+            {(log.deleted || log.removedAttachments.length > 0) && (
                 <ActionSheetRow
                     label="Alternar destaque de excluídas"
                     icon={

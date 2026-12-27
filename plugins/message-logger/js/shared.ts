@@ -3,6 +3,7 @@ export interface Settings {
     logEdits: boolean
     ignoreSelf: boolean
     ignoreBots: boolean
+    keepHistory: boolean
 }
 
 export const DefaultSettings: Settings = {
@@ -10,4 +11,5 @@ export const DefaultSettings: Settings = {
     logEdits: true,
     ignoreSelf: false,
     ignoreBots: false,
+    keepHistory: true,
 }
