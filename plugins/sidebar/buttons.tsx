@@ -54,7 +54,24 @@ function Badge({ use }: { use: () => number | null }) {
     )
 }
 
-function SidebarItem({ button }: { button: SidebarButton }) {
+function run(button: SidebarButton, action: () => void) {
+    try {
+        action()
+    } catch (error) {
+        ToastActionCreators.open('SIDEBAR_BUTTON_ERROR', {
+            text: `${button.label}: ${error instanceof Error ? error.message : String(error)}`,
+            variant: 'critical',
+        })
+    }
+}
+
+function SidebarItem({
+    button,
+    onManage,
+}: {
+    button: SidebarButton
+    onManage(): void
+}) {
     const icon = getAssetIdByName(button.icon) ?? getAssetIdByName('AppsIcon')
     return (
         <View>
@@ -63,23 +80,21 @@ function SidebarItem({ button }: { button: SidebarButton }) {
                 variant="secondary"
                 size="md"
                 icon={icon!}
-                onPress={() => {
-                    try {
-                        button.onPress()
-                    } catch (error) {
-                        ToastActionCreators.open('SIDEBAR_BUTTON_ERROR', {
-                            text: `${button.label}: ${error instanceof Error ? error.message : String(error)}`,
-                            variant: 'critical',
-                        })
-                    }
-                }}
+                onPress={() => run(button, button.onPress)}
+                onLongPress={() => run(button, onManage)}
             />
             {button.useBadge && <Badge use={button.useBadge} />}
         </View>
     )
 }
 
-function SidebarButtons({ registry }: { registry: Registry }) {
+function SidebarButtons({
+    registry,
+    onManage,
+}: {
+    registry: Registry
+    onManage(): void
+}) {
     const id = useButtonId()
     const buttons = useSyncExternalStore(registry.subscribe, registry.list)
 
@@ -100,7 +115,11 @@ function SidebarButtons({ registry }: { registry: Registry }) {
     return (
         <View style={styles.container} onLayout={onLayout}>
             {buttons.map(button => (
-                <SidebarItem key={button.id} button={button} />
+                <SidebarItem
+                    key={button.id}
+                    button={button}
+                    onManage={onManage}
+                />
             ))}
         </View>
     )
@@ -114,7 +133,7 @@ function useButtonId(): number {
     return id
 }
 
-export function createEntryPatcher(registry: Registry) {
+export function createEntryPatcher(registry: Registry, onManage: () => void) {
     const wrappers = new WeakMap<object, AnyComponent>()
     const wrapperTypes = new WeakSet<object>()
     let renderingWrapper = false
@@ -134,7 +153,10 @@ export function createEntryPatcher(registry: Registry) {
                     <>
                         <Original {...props} />
                         {showButtons ? (
-                            <SidebarButtons registry={registry} />
+                            <SidebarButtons
+                                registry={registry}
+                                onManage={onManage}
+                            />
                         ) : null}
                     </>
                 )

@@ -9,12 +9,13 @@ import {
     isGuildsBarListProps,
     resetLayoutBridge,
 } from './layout'
+import { openManageSheet } from './ManageSheet'
 import { openSettingsRoute } from './navigation'
 import SettingsComponent from './settings'
 import { followShortcuts } from './shortcuts'
+import type { Settings } from './ButtonList'
 import type { NavigationLike } from './navigation'
 import type { SidebarButton } from './registry'
-import type { Settings } from './settings'
 import type { ShortcutSource } from './shortcuts'
 
 export interface SidebarApi {
@@ -57,7 +58,9 @@ export default plugin<{ jsonStorage: Settings }>({
             }
         })
 
-        const patchEntry = createEntryPatcher(registry)
+        const patchEntry = createEntryPatcher(registry, () =>
+            openManageSheet(jsonStorage),
+        )
 
         cleanup(
             before(ReactJSXRuntime, 'jsx', patchEntry),
