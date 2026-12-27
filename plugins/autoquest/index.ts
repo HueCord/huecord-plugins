@@ -119,10 +119,16 @@ export default plugin<{ jsonStorage: Settings }>({
             clearTimeout(connecting)
             connecting = setTimeout(() => void controller.connected(), 0)
         }
+        const appState = (payload: object) => {
+            const { state } = payload as { state?: string }
+            if (state === 'active') void controller.resumed()
+        }
+        Dispatcher.subscribe('APP_STATE_UPDATE', appState)
         Dispatcher.subscribe('LOGOUT', loggedOut)
         Dispatcher.subscribe('CONNECTION_OPEN', connected)
         cleanup(() => {
             clearTimeout(connecting)
+            Dispatcher.unsubscribe('APP_STATE_UPDATE', appState)
             Dispatcher.unsubscribe('LOGOUT', loggedOut)
             Dispatcher.unsubscribe('CONNECTION_OPEN', connected)
         })

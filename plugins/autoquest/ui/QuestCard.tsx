@@ -44,6 +44,7 @@ interface Props {
     running: RunningQuest | null
     disabled: boolean
     claiming: boolean
+    waiting: string | null
     onStart(): void
     onCancel(): void
     onClaim(): void
@@ -54,6 +55,7 @@ export default function QuestCard({
     running,
     disabled,
     claiming,
+    waiting,
     onStart,
     onCancel,
     onClaim,
@@ -135,6 +137,12 @@ export default function QuestCard({
                         color="text-feedback-positive"
                     >
                         {running.note}
+                    </Text>
+                )}
+
+                {waiting && !finished && !running && (
+                    <Text variant="text-sm/medium" color="text-muted">
+                        {waiting}
                     </Text>
                 )}
 

@@ -893,3 +893,100 @@ describe('conexão e novas tentativas', () => {
         expect(lists(calls)).toBe(2)
     })
 })
+
+describe('modo automático volta sozinho', () => {
+    const quests = async () => list(raw('v', 'WATCH_VIDEO'))
+
+    test('sem internet ao aceitar, tenta de novo em poucos minutos', async () => {
+        let online = false
+        const { controller, advance } = setup({
+            settings: { auto: true },
+            api: {
+                fetchQuests: quests,
+                enroll: async () =>
+                    online
+                        ? { status: 200, body: {} }
+                        : { status: 0, body: { message: 'sem rede' } },
+            },
+        })
+        await controller.autoTick()
+        expect(controller.getState().lastResult?.completed).toBe(false)
+        online = true
+        advance(3 * 60_000)
+        await controller.autoTick()
+        expect(controller.getState().lastResult?.completed).toBe(true)
+    })
+
+    test('voltar ao app tenta na hora o que falhou por conexão', async () => {
+        let online = false
+        const { controller } = setup({
+            settings: { auto: true },
+            api: {
+                fetchQuests: quests,
+                enroll: async () => ({ status: online ? 200 : 0, body: {} }),
+            },
+        })
+        await controller.autoTick()
+        online = true
+        await controller.resumed()
+        expect(controller.getState().lastResult?.completed).toBe(true)
+    })
+
+    test('401 antes de conectar não trava depois que a conta conecta', async () => {
+        let ready = false
+        const { controller } = setup({
+            settings: { auto: true },
+            api: {
+                fetchQuests: async () =>
+                    ready ? quests() : { status: 401, body: {} },
+            },
+        })
+        await controller.refresh()
+        ready = true
+        await controller.connected()
+        await controller.autoTick()
+        expect(controller.getState().lastResult?.completed).toBe(true)
+    })
+
+    test('desligar e ligar de novo libera a missão que estava esperando', async () => {
+        let refuse = true
+        const { controller } = setup({
+            settings: { auto: true },
+            api: {
+                fetchQuests: quests,
+                videoProgress: async (_quest, value: number) =>
+                    refuse
+                        ? { status: 400, body: {} }
+                        : {
+                              status: 200,
+                              body: {
+                                  progress: { WATCH_VIDEO: { value } },
+                                  completed_at: value >= 30 ? 'x' : null,
+                              },
+                          },
+            },
+        })
+        await controller.autoTick()
+        refuse = false
+        await controller.resumed()
+        expect(controller.getState().lastResult?.completed).toBe(false)
+        controller.setAuto(false)
+        controller.setAuto(true)
+        await controller.autoTick()
+        expect(controller.getState().lastResult?.completed).toBe(true)
+    })
+
+    test('conta por que está esperando', async () => {
+        const { controller } = setup({
+            settings: { auto: true },
+            api: {
+                fetchQuests: quests,
+                enroll: async () => ({ status: 400, body: {} }),
+            },
+        })
+        await controller.autoTick()
+        expect(controller.getState().waiting).toMatchObject({
+            v: now + 24 * 60 * 60 * 1000,
+        })
+    })
+})

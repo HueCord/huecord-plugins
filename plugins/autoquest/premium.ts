@@ -1,4 +1,4 @@
-export const PremiumApiUrl = 'https://huecord.squareweb.app'
+export const PremiumApiUrl = 'https://huehue.app'
 export const PremiumPrice = 'R$ 15,00'
 const RequestTimeoutMs = 15_000
 

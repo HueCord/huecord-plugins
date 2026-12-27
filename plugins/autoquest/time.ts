@@ -10,6 +10,12 @@ export const shortDate = (ms: number) => {
     return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`
 }
 
+export function clockTime(ms: number, now: number) {
+    const date = new Date(ms)
+    const time = `às ${pad(date.getHours())}:${pad(date.getMinutes())}`
+    return daysLeft(ms, now) === 0 ? time : `em ${shortDate(ms)} ${time}`
+}
+
 export function daysLeft(until: number, now: number) {
     const startOfDay = (ms: number) => {
         const date = new Date(ms)

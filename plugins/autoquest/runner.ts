@@ -21,6 +21,7 @@ export interface RunResult {
     progress: number
     reason: string | null
     refused?: boolean
+    temporary?: boolean
 }
 
 const VideoStepMs = 10_000
@@ -74,6 +75,7 @@ const platformOf = (quest: Quest) =>
         .filter(Boolean)
         .join(' ou ') || 'console'
 
+const connectionFailed = ({ status }: Reply) => status === 0 || status >= 500
 const codeOf = (reply: Reply) => Number(reply.body?.code) || null
 const retryAfterMs = (reply: Reply) =>
     Math.max(0, Number(reply.body?.retry_after) || 0) * 1000
@@ -126,6 +128,7 @@ export async function runQuest(
     let reason: string | null = null
     let fatal = false
     let refused = false
+    let temporary = false
     let httpErrors = 0
     let rejections = 0
     let rateLimits = 0
@@ -158,10 +161,12 @@ export async function runQuest(
             await pause(jitter(8_000))
             return true
         }
-        if (++httpErrors >= MaxHttpErrors)
+        if (++httpErrors >= MaxHttpErrors) {
+            temporary = connectionFailed(reply)
             return fail(
                 `O Discord respondeu ${describe(reply)} ${httpErrors} vezes seguidas`,
             )
+        }
         await pause(jitter(5_000 * httpErrors))
         return true
     }
@@ -176,11 +181,8 @@ export async function runQuest(
                 !stopped()
             )
                 reply = await desktop.enroll(quest)
-            const temporary =
-                reply.status === 0 ||
-                reply.status === 429 ||
-                reply.status >= 500
-            if (!temporary || tries >= MaxEnrollTries || stopped()) return reply
+            const retryable = connectionFailed(reply) || reply.status === 429
+            if (!retryable || tries >= MaxEnrollTries || stopped()) return reply
             await pause(Math.max(retryAfterMs(reply), jitter(5_000 * tries)))
             if (stopped()) return reply
         }
@@ -205,6 +207,7 @@ export async function runQuest(
                     reply.status >= 400 &&
                     reply.status < 500 &&
                     reply.status !== 429,
+                temporary: connectionFailed(reply),
             }
         }
         if (stopped())
@@ -447,6 +450,7 @@ export async function runQuest(
         progress,
         reason: completed ? null : (reason ?? Reasons.unconfirmed),
         ...(refused ? { refused } : {}),
+        ...(temporary && !completed ? { temporary } : {}),
     }
 }
 

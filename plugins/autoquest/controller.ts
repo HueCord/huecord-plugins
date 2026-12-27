@@ -1,4 +1,4 @@
-import { FailureCooldownMs, pickNext } from './auto'
+import { FailureCooldownMs, isAutomatic, pickNext, retryDelay } from './auto'
 import { canAutoStart } from './block'
 import { isPremiumCacheValid } from './premium'
 import { listQuests } from './quests'
@@ -57,6 +57,8 @@ export interface State {
     lastResult: QuestResult | null
     premium: boolean
     claiming: string[]
+    waiting: Readonly<Record<string, number>>
+    pausedUntil: number
 }
 
 export type ClaimResult =
@@ -144,6 +146,8 @@ export const EmptyState: State = {
     lastResult: null,
     premium: false,
     claiming: [],
+    waiting: {},
+    pausedUntil: 0,
 }
 
 const realClock: Clock = {
@@ -166,6 +170,8 @@ export function createController(options: Options) {
     const clock = options.clock ?? realClock
     const listeners = new Set<() => void>()
     const cooling = new Map<string, number>()
+    const dropped = new Map<string, number>()
+    const refused = new Set<string>()
     const claimCooling = new Map<string, number>()
     const claimed = new Set<string>()
     const finished = new Set<string>()
@@ -180,7 +186,8 @@ export function createController(options: Options) {
     let lastStandingCheck = 0
     let halted = false
     let refusals = 0
-    let pausedUntil = 0
+    let haltRetryAt = 0
+    let refreshing: Promise<void> | null = null
     let claimsPausedUntil = 0
     let ticking = false
     let claiming: Promise<void> | null = null
@@ -190,6 +197,13 @@ export function createController(options: Options) {
     const set = (change: Partial<State>) => {
         state = { ...state, ...change }
         for (const listener of listeners) listener()
+    }
+
+    const showWaiting = () => set({ waiting: Object.fromEntries(cooling) })
+
+    function retryNow(ids: Iterable<string>) {
+        for (const id of [...ids]) cooling.delete(id)
+        showWaiting()
     }
 
     const experimental = () => options.settings().experimental === true
@@ -228,8 +242,12 @@ export function createController(options: Options) {
             autoUser: on ? owner : undefined,
         })
         refusals = 0
-        pausedUntil = 0
         claimsPausedUntil = 0
+        if (change.auto) {
+            dropped.clear()
+            retryNow([...cooling.keys()].filter(id => !refused.has(id)))
+        }
+        set({ pausedUntil: 0 })
     }
 
     function followAccount() {
@@ -238,12 +256,14 @@ export function createController(options: Options) {
         if (owner !== undefined && user !== owner) {
             abort?.abort()
             cooling.clear()
+            dropped.clear()
+            refused.clear()
             claimCooling.clear()
             claimed.clear()
             finished.clear()
             halted = false
             refusals = 0
-            pausedUntil = 0
+            haltRetryAt = 0
             claimsPausedUntil = 0
             lastStandingCheck = 0
             nextRefresh = 0
@@ -253,6 +273,8 @@ export function createController(options: Options) {
                 elsewhere: 0,
                 account: EmptyState.account,
                 premium: false,
+                waiting: {},
+                pausedUntil: 0,
             })
         }
         owner = user
@@ -271,14 +293,20 @@ export function createController(options: Options) {
                     : quest,
             )
 
-    async function refresh() {
+    function refresh() {
+        refreshing ??= loadQuests().finally(() => {
+            refreshing = null
+        })
+        return refreshing
+    }
+
+    async function loadQuests() {
         if (disposed) return
         followAccount()
         if (!owner) {
             set({ error: 'Entre na sua conta do Discord para ver as missões' })
             return
         }
-        if (state.loading) return
         const forUser = owner
         set({ loading: true, error: null })
         const reply = await options.api.fetchQuests()
@@ -391,6 +419,13 @@ export function createController(options: Options) {
         }
     }
 
+    const cooldownOf = (quest: Quest, result: RunResult) =>
+        result.temporary
+            ? retryDelay(dropped.get(quest.id) ?? 1)
+            : result.refused
+              ? RefusedCooldownMs
+              : FailureCooldownMs
+
     async function start(questId: string) {
         if (disposed) return
         followAccount()
@@ -435,6 +470,7 @@ export function createController(options: Options) {
                 completed: false,
                 progress: quest.progress,
                 reason: `Erro inesperado: ${error?.message ?? error}`,
+                temporary: true,
             }
             options.reportError(
                 `Falha ao fazer a missão ${quest.name}: ${error?.stack ?? error}`,
@@ -449,18 +485,18 @@ export function createController(options: Options) {
             if (result.reason === Reasons.auth) halted = true
             if (result.reason === Reasons.suspended)
                 set({ account: { ...state.account, suspended: true } })
-            if (!result.completed)
-                cooling.set(
-                    quest.id,
-                    clock.now() +
-                        (result.refused
-                            ? RefusedCooldownMs
-                            : FailureCooldownMs),
-                )
+            if (result.temporary)
+                dropped.set(quest.id, (dropped.get(quest.id) ?? 0) + 1)
+            else dropped.delete(quest.id)
+            if (result.refused) refused.add(quest.id)
+            else refused.delete(quest.id)
+            if (result.completed) cooling.delete(quest.id)
+            else cooling.set(quest.id, clock.now() + cooldownOf(quest, result))
+            showWaiting()
             if (!result.refused) refusals = 0
             else if (++refusals >= MaxRefusals) {
                 refusals = 0
-                pausedUntil = clock.now() + RefusalPauseMs
+                set({ pausedUntil: clock.now() + RefusalPauseMs })
                 options.notify(RefusalPauseText, false)
             }
         }
@@ -637,15 +673,14 @@ export function createController(options: Options) {
             !auto ||
             !state.premium ||
             state.running ||
-            now < pausedUntil
+            now < state.pausedUntil
         )
             return false
         const pc = experimental() && !!options.desktop
         const next = pickNext(
             state.quests.filter(
                 quest =>
-                    (quest.kind === 'video' ||
-                        (quest.kind === 'desktop' && pc)) &&
+                    isAutomatic(quest, pc) &&
                     quest.status !== 'completed' &&
                     canAutoStart(state.account, quest.enrolledAt !== null, now),
             ),
@@ -685,6 +720,12 @@ export function createController(options: Options) {
         await claimAll()
     }
 
+    async function resumed() {
+        if (disposed || !automated()) return
+        retryNow(dropped.keys())
+        await autoTick()
+    }
+
     const tickMs = options.autoTickMs ?? AutoTickMs
     const timer = tickMs > 0 ? setInterval(() => void autoTick(), tickMs) : null
 
@@ -702,10 +743,18 @@ export function createController(options: Options) {
         async connected() {
             if (disposed) return
             followAccount()
-            if (!owner || halted || loadedFor === owner) return
-            await checkPremium()
-            if (clock.now() >= nextRefresh) await refresh()
+            if (!owner) return
+            if (halted) {
+                if (clock.now() < haltRetryAt) return
+                haltRetryAt = clock.now() + FailedRefreshMs
+                await refresh()
+            } else if (loadedFor !== owner) {
+                await checkPremium()
+                if (loadedFor !== owner) await refresh()
+            }
+            if (automated()) await resumed()
         },
+        resumed,
         loggedOut() {
             turnAutoOff()
             followAccount()

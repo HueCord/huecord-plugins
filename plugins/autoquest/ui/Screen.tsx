@@ -8,6 +8,7 @@ import { accountWarning } from '../block'
 import { DefaultSettings, EmptyState } from '../controller'
 import { groupQuests } from '../groups'
 import { instance } from '../instance'
+import { autoStatus, waitingText } from '../status'
 import AccountBanner from './AccountBanner'
 import { claimQuest } from './claim'
 import { confirmExperimental } from './experimental'
@@ -68,11 +69,13 @@ function QuestGroup({
     state,
     controller,
     blocked,
+    automatic,
 }: {
     group: Group
     state: State
     controller: Controller
     blocked: boolean
+    automatic: boolean
 }) {
     const styles = useStyles()
     const [open, setOpen] = useState(!CollapsedByDefault.has(group.key))
@@ -102,6 +105,14 @@ function QuestGroup({
                                 : null
                         }
                         disabled={!!state.running || blocked}
+                        waiting={
+                            automatic
+                                ? waitingText(
+                                      state.waiting[quest.id],
+                                      Date.now(),
+                                  )
+                                : null
+                        }
                         claiming={state.claiming.includes(quest.id)}
                         onStart={() => void controller.start(quest.id)}
                         onCancel={() => controller.cancel()}
@@ -166,6 +177,7 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
     const now = Date.now()
     const warning = accountWarning(state.account, now)
     const blocked = warning?.level === 'critical'
+    const automatic = settings.auto && state.premium && !blocked
     const groups = groupQuests(state.quests, state.running?.quest.id ?? null)
 
     return (
@@ -204,6 +216,12 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
                             }}
                         />
                     </TableRowGroup>
+
+                    {automatic && (
+                        <Text variant="text-sm/medium" color="text-muted">
+                            {autoStatus(state, settings.experimental, now)}
+                        </Text>
+                    )}
 
                     <TableRowGroup title="Missões de PC e console">
                         <TableSwitchRow
@@ -300,6 +318,7 @@ export default function Screen({ api: { jsonStorage: storage } }: Props) {
                             state={state}
                             controller={controller}
                             blocked={blocked}
+                            automatic={automatic}
                         />
                     ))}
 
