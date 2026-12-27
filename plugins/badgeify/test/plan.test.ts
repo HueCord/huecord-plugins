@@ -2,9 +2,12 @@ import { describe, expect, test } from 'bun:test'
 import {
     amountForNow,
     daysFor,
+    HourGoals,
     HourMs,
+    MaxHours,
     missingFor,
     nextSlotAt,
+    parseGoal,
     splitHours,
 } from '../plan'
 
@@ -79,4 +82,16 @@ test('divide as horas em sessões de até 2 horas', () => {
 test('estima os dias', () => {
     expect(daysFor({ games: 100, hours: 0 })).toBe(1)
     expect(daysFor({ games: 0, hours: 5000 })).toBe(209)
+})
+
+test('aceita uma meta digitada entre o que já tem e o máximo', () => {
+    expect(parseGoal('120', 20, MaxHours)).toBe(120)
+    expect(parseGoal('1.500 h', 20, MaxHours)).toBe(1500)
+    for (const text of ['', 'abc', '20', '5001'])
+        expect(parseGoal(text, 20, MaxHours)).toBe(0)
+})
+
+test('as metas de horas sobem sem repetir e cabem no máximo', () => {
+    expect([...new Set(HourGoals)].sort((a, b) => a - b)).toEqual(HourGoals)
+    expect(HourGoals.at(-1)).toBe(MaxHours)
 })

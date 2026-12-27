@@ -10,7 +10,11 @@ export interface Amount {
 }
 
 export const GameGoals = [2, 5, 10, 15, 20, 30, 40, 60, 80, 100]
-export const HourGoals = [1, 5, 20, 75, 150, 300, 500, 1000, 2000, 5000]
+export const HourGoals = [
+    1, 3, 5, 10, 20, 35, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, 1500,
+    2000, 3000, 4000, 5000,
+]
+export const MaxHours = 5000
 
 export const DailyHours = 24
 export const VarietyMs = 60_000
@@ -20,6 +24,11 @@ const HoursPerSession = 2
 export const MaxWaitMs = HoursPerSession * HourMs
 const PendingMs = 3 * DayMs
 const Tolerance = 1e-6
+
+export function parseGoal(text: string, current: number, max: number) {
+    const goal = Number(text.replace(/\D/g, ''))
+    return goal > current && goal <= max ? goal : 0
+}
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
 

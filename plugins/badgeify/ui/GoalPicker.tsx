@@ -1,9 +1,11 @@
 import { getAssetIdByName } from '@huecord/assets'
 import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
+import { useState } from 'react'
 import { Image, Pressable, View } from 'react-native'
+import { parseGoal } from '../plan'
 
-const { Card, Stack, Text } = Design
+const { Card, Stack, Text, TextInput } = Design
 
 const useStyles = Design.createStyles({
     header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -34,6 +36,7 @@ export default function GoalPicker({
     current,
     value,
     disabled,
+    custom,
     onChange,
 }: {
     icon: string
@@ -44,9 +47,15 @@ export default function GoalPicker({
     current: number
     value: number
     disabled: boolean
+    custom?: { label: string; max: number }
     onChange(goal: number): void
 }) {
     const styles = useStyles()
+    const [typed, setTyped] = useState('')
+    const invalid =
+        custom !== undefined &&
+        typed !== '' &&
+        !parseGoal(typed, current, custom.max)
 
     return (
         <Card>
@@ -76,7 +85,10 @@ export default function GoalPicker({
                                     disabled: disabled || reached,
                                 }}
                                 disabled={disabled || reached}
-                                onPress={() => onChange(selected ? 0 : goal)}
+                                onPress={() => {
+                                    setTyped('')
+                                    onChange(selected ? 0 : goal)
+                                }}
                                 style={[
                                     styles.chip,
                                     selected && styles.selected,
@@ -93,6 +105,27 @@ export default function GoalPicker({
                         )
                     })}
                 </View>
+                {custom && (
+                    <TextInput
+                        size="md"
+                        label={custom.label}
+                        placeholder="Ex.: 120"
+                        value={typed}
+                        maxLength={String(custom.max).length}
+                        isDisabled={disabled}
+                        status={invalid ? 'error' : 'default'}
+                        errorMessage={
+                            invalid
+                                ? `Digite um número maior que ${Math.floor(current).toLocaleString('pt-BR')} e até ${custom.max.toLocaleString('pt-BR')}.`
+                                : undefined
+                        }
+                        onChange={text => {
+                            const digits = text.replace(/\D/g, '')
+                            setTyped(digits)
+                            onChange(parseGoal(digits, current, custom.max))
+                        }}
+                    />
+                )}
             </Stack>
         </Card>
     )

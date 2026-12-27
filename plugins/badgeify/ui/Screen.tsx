@@ -3,7 +3,7 @@ import { Design } from '@huecord/discord/design'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { ScrollView } from 'react-native'
 import { instance } from '../instance'
-import { DailyHours, daysFor, GameGoals, HourGoals } from '../plan'
+import { DailyHours, daysFor, GameGoals, HourGoals, MaxHours } from '../plan'
 import { amountText, daysText, gamesText, hoursText, queueText } from '../text'
 import { confirmStart, RiskText } from './confirm'
 import GoalPicker from './GoalPicker'
@@ -92,6 +92,7 @@ function Badges({
                         : 'Quantas horas você jogou.'
                 }
                 unit="h"
+                custom={{ label: 'Outra meta, em horas', max: MaxHours }}
                 goals={HourGoals}
                 current={current.hours}
                 value={goal.hours}
