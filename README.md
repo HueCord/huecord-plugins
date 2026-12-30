@@ -62,6 +62,16 @@
       Troca o seu status personalizado entre várias frases de tempos em tempos.
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🪄 <a href="plugins/server-inspire">Servidor Inspirado</a></h3>
+      Monta o seu servidor novo com os cargos, canais, permissões e emojis de outro servidor.
+    </td>
+    <td width="50%" valign="top">
+      <h3>⏱️ <a href="plugins/auto-message">Mensagem automática</a></h3>
+      Envia uma mensagem ou um comando de barra sozinho, de tempos em tempos, no canal que você escolher.
+    </td>
+  </tr>
 </table>
 
 <img src="assets/divider.svg" width="100%" alt="">
