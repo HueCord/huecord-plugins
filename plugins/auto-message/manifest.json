@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "huecord.auto-message",
+  "name": "Mensagem automática",
+  "description": "Envia uma mensagem ou um comando de barra sozinho, de tempos em tempos, nos canais que você escolher.",
+  "i18n": {
+    "en": {
+      "name": "Auto Message",
+      "description": "Sends a message or a slash command on its own, from time to time, in the channels you choose."
+    }
+  },
+  "author": "HueCord",
+  "icon": "TimerIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    },
+    "huecord.sidebar": {
+      "version": ">=1 <2"
+    },
+    "dev.tralwdwd.action-sheet-patcher": {
+      "version": ">=1.0.0"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}
