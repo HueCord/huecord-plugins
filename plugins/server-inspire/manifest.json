@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "huecord.server-inspire",
+  "name": "Servidor Inspirado",
+  "description": "Monta o seu servidor novo inspirado em outro: copia cargos, categorias, canais, permissões, emojis, sons e configurações.",
+  "i18n": {
+    "en": {
+      "name": "Server Inspire",
+      "description": "Sets up your new server inspired by another one: copies roles, categories, channels, permissions, emojis, sounds and settings."
+    }
+  },
+  "author": "HueCord",
+  "icon": "MagicWandIcon",
+  "version": "1.0.0",
+  "dependencies": {
+    "huecord.api": {
+      "version": ">=1 <2"
+    },
+    "discord": {
+      "version": ">=350.2"
+    },
+    "huecord.sidebar": {
+      "version": ">=1 <2"
+    }
+  },
+  "dist": {
+    "script": "index.js"
+  }
+}
