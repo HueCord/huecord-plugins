@@ -1,4 +1,5 @@
 import { Dispatcher } from '@huecord/discord/common/flux'
+import { getStore } from '@huecord/discord/flux'
 import { lookupModule } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { getErrorStack } from '@huecord/utils/error'
@@ -18,6 +19,10 @@ interface SidebarApi {
         onPress(): void
     }): () => void
     openSettings(pluginId: string): void
+}
+
+interface ConnectionStore {
+    isConnected(): boolean
 }
 
 const SocketId = 'huecord.rich-presence'
@@ -87,14 +92,19 @@ export default plugin<{ jsonStorage: Settings }>({
 
         setPresence(presence)
         Dispatcher.subscribe('CONNECTION_OPEN', apply)
-        apply()
 
-        cleanup(jsonStorage.subscribe(schedule), () => {
-            clearTimeout(timer)
-            Dispatcher.unsubscribe('CONNECTION_OPEN', apply)
-            setPresence(undefined)
-            presence.stop()
-        })
+        cleanup(
+            getStore<ConnectionStore>('GatewayConnectionStore', store => {
+                if (store.isConnected()) apply()
+            }),
+            jsonStorage.subscribe(schedule),
+            () => {
+                clearTimeout(timer)
+                Dispatcher.unsubscribe('CONNECTION_OPEN', apply)
+                setPresence(undefined)
+                presence.stop()
+            },
+        )
     },
     SettingsComponent,
 })

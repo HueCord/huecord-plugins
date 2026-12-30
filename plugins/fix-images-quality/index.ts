@@ -27,26 +27,33 @@ export default plugin<{ jsonStorage: Settings }>({
     },
     start({ cleanup, jsonStorage, plugin }) {
         let connection: string | undefined
+        let watchingConnection = false
 
-        try {
-            cleanup(
-                NetInfo.addEventListener(state => {
-                    connection = state.type
-                }),
-            )
-            void NetInfo.fetch()
-                .then(state => {
-                    connection = state.type
-                })
-                .catch(() => undefined)
-        } catch (error) {
-            plugin.reportError(
-                `Não foi possível ler o tipo de conexão: ${getErrorStack(error)}`,
-            )
+        const watchConnection = () => {
+            if (watchingConnection) return
+            watchingConnection = true
+
+            try {
+                cleanup(
+                    NetInfo.addEventListener(state => {
+                        connection = state.type
+                    }),
+                )
+                void NetInfo.fetch()
+                    .then(state => {
+                        connection = state.type
+                    })
+                    .catch(() => undefined)
+            } catch (error) {
+                plugin.reportError(
+                    `Não foi possível ler o tipo de conexão: ${getErrorStack(error)}`,
+                )
+            }
         }
 
         const upgrade = (url: string) => {
             const settings = { ...DefaultSettings, ...jsonStorage.cache }
+            if (settings.wifiOnly) watchConnection()
             if (!canUseOriginal(settings, connection)) return url
             return toOriginalQuality(url, settings)
         }

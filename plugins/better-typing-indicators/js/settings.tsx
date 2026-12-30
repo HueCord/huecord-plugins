@@ -2,7 +2,7 @@ import Page from '@huecord/components/Page'
 import TableRowAssetIcon from '@huecord/components/TableRowAssetIcon'
 import { Design } from '@huecord/discord/design'
 import { ScrollView, StyleSheet, View } from 'react-native'
-import { ChannelListAppearance, DataSource } from './shared'
+import { ChannelListAppearance, DataSource, withDefaults } from './shared'
 import type { PluginSettingsComponent } from '@huecord/plugins/types'
 import type { ComponentProps } from 'react'
 import type { Settings } from './shared'
@@ -46,7 +46,7 @@ export default function SettingsComponent({
 }
 
 function AvatarSourceSetting({ storage }: { storage: Storage }) {
-    const { avatar } = storage.use(x => 'avatar' in x)!
+    const { avatar } = withDefaults(storage.use(x => 'avatar' in x))
 
     return (
         <TableRadioGroup<DataSource | false>
@@ -65,7 +65,7 @@ function AvatarSourceSetting({ storage }: { storage: Storage }) {
 }
 
 function NameSourceSetting({ storage }: { storage: Storage }) {
-    const { name } = storage.use(x => 'name' in x)!
+    const { name } = withDefaults(storage.use(x => 'name' in x))
 
     return (
         <TableRadioGroup<DataSource | false>
@@ -88,7 +88,9 @@ function NameSourceSetting({ storage }: { storage: Storage }) {
 }
 
 function ChannelListAppearanceSettings({ storage }: { storage: Storage }) {
-    const { appearance, maxAvatars } = storage.use(x => 'channel' in x)!.channel
+    const { appearance, maxAvatars } = withDefaults(
+        storage.use(x => 'channel' in x),
+    ).channel
 
     const has = (flag: number) => (appearance & flag) !== 0
     const toggle = (flag: number, enabled: boolean) =>

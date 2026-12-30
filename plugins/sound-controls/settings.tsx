@@ -32,7 +32,7 @@ export default function SettingsComponent({ api: { jsonStorage } }: Props) {
                                 label={label}
                                 value={
                                     !(
-                                        settings.muted[
+                                        settings.muted?.[
                                             group as keyof typeof SoundGroups
                                         ] ?? false
                                     )

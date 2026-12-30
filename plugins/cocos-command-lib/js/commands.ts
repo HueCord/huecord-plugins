@@ -1,6 +1,7 @@
 import { getModules } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { instead } from '@huecord/patcher'
+import { getErrorStack } from '@huecord/utils/error'
 import { messageUtil } from './modules'
 import { ApplicationCommandInputType, ApplicationCommandType } from './types'
 import type { ApplicationCommand } from './types'
@@ -13,31 +14,36 @@ export function getCommands() {
 }
 
 export function patchCommands() {
-    getModules(withProps('getBuiltInCommands'), commandsModule => {
-        const unpatchGetBuiltInCommands = instead(
-            commandsModule,
-            'getBuiltInCommands',
-            (args, orig) => {
-                const res = orig.apply(commandsModule, args)
-                const commandType = args[0]
+    const unsubscribe = getModules(
+        withProps('getBuiltInCommands'),
+        commandsModule => {
+            const unpatchGetBuiltInCommands = instead(
+                commandsModule,
+                'getBuiltInCommands',
+                (args, orig) => {
+                    const res = orig.apply(commandsModule, args)
+                    const commandType = args[0]
 
-                return res.concat(
-                    commands
-                        .filter(c => {
-                            if (Array.isArray(commandType)) {
-                                return commandType.includes(c.type)
-                            }
-                            return c.type === commandType
-                        })
-                        .filter(c => {
-                            return !c.shouldHide?.()
-                        }),
-                )
-            },
-        )
+                    return res.concat(
+                        commands
+                            .filter(c => {
+                                if (Array.isArray(commandType)) {
+                                    return commandType.includes(c.type)
+                                }
+                                return c.type === commandType
+                            })
+                            .filter(c => {
+                                return !c.shouldHide?.()
+                            }),
+                    )
+                },
+            )
 
-        patches.add(unpatchGetBuiltInCommands)
-    })
+            patches.add(unpatchGetBuiltInCommands)
+        },
+    )
+
+    patches.add(unsubscribe)
 }
 
 export function unpatchCommands() {
@@ -88,11 +94,19 @@ export function registerCommand(command: ApplicationCommand): () => void {
                 }
 
             instead(command, 'execute', (args, orig) => {
-                Promise.resolve(orig.apply(command, args)).then(ret => {
+                const run = async () => {
+                    const ret = await orig.apply(command, args)
                     if (ret && typeof ret === 'object') {
                         messageUtil.sendMessage(args[1].channel.id, ret)
                     }
-                })
+                }
+
+                run().catch(error =>
+                    nativeLoggingHook(
+                        `O comando ${command.name} falhou: ${getErrorStack(error)}`,
+                        2,
+                    ),
+                )
             })
 
             commands.push(command)

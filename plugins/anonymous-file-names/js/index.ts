@@ -1,6 +1,7 @@
 import { getModules } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { before } from '@huecord/patcher'
+import { normalizeLength, randomName } from './name'
 import SettingsComponent from './settings'
 
 export interface Settings {
@@ -11,15 +12,6 @@ export interface Settings {
 export const DEFAULT_LEN = 10
 export const DEFAULT_CHARSET =
     '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
-
-export const MAX_LEN = 1024
-
-function randStr(charset: string, len: number) {
-    const bytes = crypto.getRandomValues(new Uint8Array(len))
-    let s = ''
-    for (let i = 0; i < len; i++) s += charset[bytes[i] % charset.length]
-    return s
-}
 
 const renamed = new WeakSet<object>()
 
@@ -32,7 +24,7 @@ function rename(file: any, charset: string, len: number) {
     const dot = name.lastIndexOf('.')
     const ext = dot !== -1 ? name.slice(dot) : ''
 
-    const newName = randStr(charset, len) + ext
+    const newName = randomName(charset, len) + ext
     if (f.filename) f.filename = newName
     if (f.name) f.name = newName
 }
@@ -44,8 +36,8 @@ export default plugin<{ jsonStorage: Settings }>({
     },
     start({ cleanup, jsonStorage: storage }) {
         const getLen = () => {
-            const n = Number(storage.cache?.length)
-            if (n > 0) return n
+            const length = normalizeLength(storage.cache?.length)
+            if (length) return length
             storage.set({ length: DEFAULT_LEN })
             return DEFAULT_LEN
         }

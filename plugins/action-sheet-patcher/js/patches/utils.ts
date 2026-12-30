@@ -34,7 +34,7 @@ const FINDERS: ActionGroupFinder[] = [
                     !!(
                         node as React.ReactElement<PropsWithChildren>
                     )?.props?.children?.find?.(
-                        child => child.props?.children?.[0]?.props?.label,
+                        child => child?.props?.children?.[0]?.props?.label,
                     ),
             ) as React.ReactElement<PropsWithChildren> | undefined
         )?.props.children,
@@ -44,6 +44,6 @@ export function findActionGroups(tree: React.ReactElement) {
     for (const finder of FINDERS) {
         const result = finder(tree)
 
-        if (result != null) return result
+        if (Array.isArray(result)) return result
     }
 }

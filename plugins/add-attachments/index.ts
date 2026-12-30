@@ -425,6 +425,7 @@ export default plugin({
             for (const url of pending.keys()) restore(url)
         })
         const syncSafe = () => {
+            if (!editStore || !selectedChannelStore) return
             try {
                 syncAllEditingChannels()
             } catch (error) {

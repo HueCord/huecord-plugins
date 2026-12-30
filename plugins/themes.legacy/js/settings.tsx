@@ -11,8 +11,6 @@ import type { Storage } from '.'
 
 const { Button, IconButton, Stack, TableRow, TableRowGroup, TextInput } = Design
 
-const TrashIcon = getAssetIdByName('TrashIcon')!
-
 function showErrorToast(e: unknown) {
     ToastActionCreators.open('HUECORD_LEGACY_THEMES_ERROR', {
         text: e instanceof Error ? e.message : String(e),
@@ -30,6 +28,7 @@ export default function LegacyThemesSettings({
     const fonts = Object.entries(data?.fonts ?? {})
     const [url, setUrl] = useState('')
     const [busy, setBusy] = useState(false)
+    const TrashIcon = getAssetIdByName('TrashIcon')!
 
     const run = (task: (url: string) => Promise<void>) => {
         setBusy(true)

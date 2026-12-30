@@ -2,6 +2,7 @@ package me.palmdevs.huecord.messagelinkpreview
 
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -18,6 +19,8 @@ private const val CHAT_LIST_VIEW_MANAGER = "com.discord.chat.presentation.list.C
 private const val EMBED_ID_PREFIX = "palmdevs.message-link-preview:"
 
 private const val GAP_DP = 12
+
+private const val LOG_TAG = "MessageLinkPreview"
 
 internal class PreviewHooks(dexFinder: DexFinder) {
     private class Bound(val messageId: String, val eventHandler: Any?, val componentProvider: Any?)
@@ -81,8 +84,8 @@ internal class PreviewHooks(dexFinder: DexFinder) {
         val updates = previews.put(json)
         if (updates.isEmpty()) return
 
-        mainHandler.post {
-            val rendered = bound.mapNotNull { (view, target) ->
+        postSafely {
+            val rendered = bound.entries.map { it.key to it.value }.mapNotNull { (view, target) ->
                 if (target.messageId in updates) {
                     render(view, target)
                     view
@@ -99,15 +102,15 @@ internal class PreviewHooks(dexFinder: DexFinder) {
         if (interactive == enabled) return
         interactive = enabled
 
-        mainHandler.post {
-            for ((view, target) in bound) render(view, target)
+        postSafely {
+            for ((view, target) in bound.entries.map { it.key to it.value }) render(view, target)
         }
     }
 
     fun clear() {
         previews.clear()
 
-        mainHandler.post {
+        postSafely {
             for (container in containers.values) container.visibility = View.GONE
         }
     }
@@ -116,12 +119,18 @@ internal class PreviewHooks(dexFinder: DexFinder) {
         for (unhook in unhooks) unhook.unhook()
         previews.clear()
 
-        mainHandler.post {
+        postSafely {
             for (container in containers.values) (container.parent as ViewGroup?)?.removeView(container)
             for (view in bound.keys) setDescriptionWidth(view, ViewGroup.LayoutParams.MATCH_PARENT)
             containers.clear()
             shownViews.clear()
             bound.clear()
+        }
+    }
+
+    private fun postSafely(block: () -> Unit) {
+        mainHandler.post {
+            runCatching(block).onFailure { Log.e(LOG_TAG, "Failed to update the previews", it) }
         }
     }
 

@@ -26,6 +26,7 @@ export function createSaver({
     let timer: ReturnType<typeof setTimeout> | undefined
     let dirty = false
     let loaded = false
+    let disposed = false
 
     async function flush() {
         clearTimeout(timer)
@@ -36,6 +37,7 @@ export function createSaver({
     }
 
     function schedule() {
+        if (disposed) return
         dirty = true
         timer ??= setTimeout(() => void flush(), delayMs)
     }
@@ -46,13 +48,14 @@ export function createSaver({
         async load() {
             try {
                 const saved = await file.get()
-                if (enabled()) restore(saved)
+                if (!disposed && enabled()) restore(saved)
             } finally {
                 loaded = true
                 if (dirty) schedule()
             }
         },
         dispose() {
+            disposed = true
             clearTimeout(timer)
             timer = undefined
         },

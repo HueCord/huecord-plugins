@@ -1,6 +1,6 @@
 import * as chroma from 'chroma-js'
 import { trackConsumer, untrackConsumer } from './consumers'
-import * as discord from './discord'
+import { discord } from './discord'
 import * as filters from './filters'
 import * as finders from './finders'
 import * as shapes from './shapes'

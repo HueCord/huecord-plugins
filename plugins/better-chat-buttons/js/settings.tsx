@@ -2,9 +2,10 @@ import { getAssetIdByName } from '@huecord/assets'
 import Page from '@huecord/components/Page'
 import { Design } from '@huecord/discord/design'
 import { ScrollView } from 'react-native'
+import { withDefaults } from './shared'
 import type { PluginSettingsComponent } from '@huecord/plugins/types'
 import type { ComponentProps } from 'react'
-import type { Settings } from '.'
+import type { Settings } from './shared'
 
 const {
     Stack,
@@ -28,7 +29,7 @@ export function SettingsComponent({ api }: Props) {
                         variant="text-md/semibold"
                         style={{ textAlign: 'center' }}
                     >
-                        ❗ Changes are only applied when you restart the app
+                        ❗ As mudanças só valem depois de reiniciar o app
                     </Text>
                     <HideActionButtonsSetting api={api} />
                     <ActionButtonsCollapseBehaviorSetting api={api} />
@@ -52,9 +53,9 @@ function HideActionButtonsSetting({ api }: Props) {
                     [name: string, icon: string, key: keyof Settings['hide']]
                 >
             ).map(([label, icon, key]) => {
-                const setting = api.jsonStorage.use(
-                    x => x.hide && key in x.hide,
-                )!
+                const setting = withDefaults(
+                    api.jsonStorage.use(x => x.hide && key in x.hide),
+                )
 
                 return (
                     <TableSwitchRow
@@ -81,7 +82,9 @@ function HideActionButtonsSetting({ api }: Props) {
 function ActionButtonsCollapseBehaviorSetting({ api }: Props) {
     const {
         collapse: { actions: setting },
-    } = api.jsonStorage.use(x => x.collapse && 'actions' in x.collapse)!
+    } = withDefaults(
+        api.jsonStorage.use(x => x.collapse && 'actions' in x.collapse),
+    )
 
     return (
         <TableRadioGroup
@@ -108,7 +111,9 @@ function ActionButtonsCollapseBehaviorSetting({ api }: Props) {
 function SendButtonCollapseBehaviorSetting({ api }: Props) {
     const {
         collapse: { send: setting },
-    } = api.jsonStorage.use(x => x.collapse && 'send' in x.collapse)!
+    } = withDefaults(
+        api.jsonStorage.use(x => x.collapse && 'send' in x.collapse),
+    )
 
     return (
         <TableRadioGroup

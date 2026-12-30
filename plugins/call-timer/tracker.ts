@@ -1,4 +1,4 @@
-import { Stores } from '@huecord/discord/flux'
+import { getStore } from '@huecord/discord/flux'
 import { createCallClock, formatElapsed } from './clock'
 
 interface RTCConnectionStore {
@@ -14,17 +14,12 @@ const clock = createCallClock()
 const listeners = new Set<() => void>()
 let ticker: ReturnType<typeof setInterval> | undefined
 let watched: Partial<RTCConnectionStore> | undefined
-
-const rtc = () =>
-    Stores.RTCConnectionStore as unknown as
-        | Partial<RTCConnectionStore>
-        | undefined
+let stopWaiting: (() => void) | undefined
 
 export function sample() {
-    const store = rtc()
-    const duration = Number(store?.getDuration?.() ?? 0)
+    const duration = Number(watched?.getDuration?.() ?? 0)
     clock.observe({
-        channelId: store?.getChannelId?.() ?? null,
+        channelId: watched?.getChannelId?.() ?? null,
         durationMs: Number.isFinite(duration) ? duration : 0,
         now: Date.now(),
     })
@@ -54,14 +49,19 @@ export function elapsedText(): string | null {
 }
 
 export function watch() {
-    const store = rtc()
-    if (!store?.addChangeListener) return
-    watched = store
-    store.addChangeListener(sample)
-    sample()
+    stopWaiting = getStore<Partial<RTCConnectionStore>>(
+        'RTCConnectionStore',
+        store => {
+            watched = store
+            watched.addChangeListener?.(sample)
+            sample()
+        },
+    )
 }
 
 export function unwatch() {
+    stopWaiting?.()
+    stopWaiting = undefined
     watched?.removeChangeListener?.(sample)
     watched = undefined
     if (ticker !== undefined) clearInterval(ticker)

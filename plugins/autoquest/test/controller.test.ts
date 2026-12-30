@@ -38,11 +38,13 @@ function setup({
     settings = {},
     premium = true,
     loggedOut = false,
+    isPremium,
 }: {
     api?: Partial<Record<keyof QuestApi, (...args: any[]) => Promise<Reply>>>
     settings?: Partial<Settings>
     premium?: boolean
     loggedOut?: boolean
+    isPremium?: (userId: string) => Promise<boolean>
 } = {}) {
     let clock = now
     const notes: [string, boolean][] = []
@@ -105,9 +107,9 @@ function setup({
         desktop,
         settings: () => ({ ...DefaultSettings, ...settings }),
         saveSettings: change => Object.assign(settings, change),
-        isPremium: async () => {
+        isPremium: async userId => {
             premiumChecks.count++
-            return premium
+            return isPremium ? isPremium(userId) : premium
         },
         userId: () => account.user,
         notify: (text, ok) => notes.push([text, ok]),
@@ -127,6 +129,29 @@ function setup({
     }
     return { controller, notes, calls, account, premiumChecks, advance }
 }
+
+describe('Premium ao trocar de conta', () => {
+    for (const fails of [false, true])
+        test(`a resposta atrasada da conta anterior não vale para a nova (${fails ? 'falha' : 'sucesso'})`, async () => {
+            const first = Promise.withResolvers<boolean>()
+            const settings: Partial<Settings> = {}
+            const { controller, account } = setup({
+                settings,
+                isPremium: userId =>
+                    userId === '1' ? first.promise : Promise.resolve(fails),
+            })
+            const pending = controller.checkPremium()
+            account.user = '2'
+            await controller.connected()
+            expect(controller.getState().premium).toBe(fails)
+
+            if (fails) first.reject(new Error('sem conexão'))
+            else first.resolve(true)
+            await pending
+            expect(controller.getState().premium).toBe(fails)
+            expect(settings.premiumCache?.userId).toBe('2')
+        })
+})
 
 describe('controller', () => {
     test('sem conta logada não manda nada para o Discord', async () => {

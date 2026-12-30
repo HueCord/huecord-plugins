@@ -351,6 +351,7 @@ async function deleteByHistory(
     { userId, target, filter }: DeleteOptions,
 ): Promise<JobEnd> {
     let before = filter.before !== null ? snowflakeAt(filter.before + 1) : null
+    let transient = 0
     for (;;) {
         const result = await request(job, env, () =>
             api.get(`/channels/${target.channelId}/messages`, {
@@ -360,6 +361,12 @@ async function deleteByHistory(
         )
         if ('abort' in result) return result.abort
         const { status, body } = result.reply
+        if (status === 0 || status >= 500) {
+            if (++transient > SearchTransientRetries) return 'error'
+            await wait(job, env, SearchRetryMs)
+            continue
+        }
+        transient = 0
         if (status !== 200 || !Array.isArray(body))
             return job.scanned ? 'error' : 'unreadable'
         if (!body.length) return null

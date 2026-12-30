@@ -4,6 +4,7 @@ import { withDependencies, withName } from '@huecord/modules/finders/filters'
 import type { AssetId } from '@huecord/assets/types'
 import type { DiscordModules } from '@huecord/discord/types'
 import type { JsonStorage } from '@huecord/json-storage'
+import type { DeepPartial } from '@huecord/utils/types'
 import type { ImageSourcePropType } from 'react-native'
 
 export enum DataSource {
@@ -36,6 +37,12 @@ export const DefaultSettings: Settings = {
         maxAvatars: 3,
     },
 }
+
+export const withDefaults = (settings?: DeepPartial<Settings>): Settings => ({
+    ...DefaultSettings,
+    ...settings,
+    channel: { ...DefaultSettings.channel, ...settings?.channel },
+})
 
 export let storage: JsonStorage<Settings>
 

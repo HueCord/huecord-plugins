@@ -1,5 +1,5 @@
 import { Dispatcher } from '@huecord/discord/common/flux'
-import { Stores } from '@huecord/discord/flux'
+import { getStore, Stores } from '@huecord/discord/flux'
 import { lookupModule } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { useSyncExternalStore } from 'react'
@@ -51,8 +51,9 @@ function nativeHttp() {
     return http
 }
 
-const currentUser = () =>
-    (Stores.UserStore as unknown as UserStore | undefined)?.getCurrentUser()
+let users: UserStore | undefined
+
+const currentUser = () => users?.getCurrentUser()
 
 export default plugin<{ jsonStorage: Settings }>({
     jsonStorage: {
@@ -107,6 +108,11 @@ export default plugin<{ jsonStorage: Settings }>({
         })
 
         instance.controller = controller
+        cleanup(
+            getStore<UserStore>('UserStore', store => {
+                users = store
+            }),
+        )
         void controller.checkPremium()
         void controller.refresh()
 
@@ -164,6 +170,7 @@ export default plugin<{ jsonStorage: Settings }>({
         instance.captcha = undefined
         premiumContext.client = undefined
         premiumContext.currentUser = undefined
+        users = undefined
     },
     SettingsComponent: Screen,
 })

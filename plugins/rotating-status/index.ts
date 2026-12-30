@@ -1,4 +1,4 @@
-import { Stores } from '@huecord/discord/flux'
+import { getStore } from '@huecord/discord/flux'
 import { getModuleWithImportedPath } from '@huecord/discord/utils/modules/finders'
 import { getErrorStack } from '@huecord/utils/error'
 import {
@@ -38,11 +38,6 @@ interface SidebarApi {
     openSettings(pluginId: string): void
 }
 
-const isConnected = () =>
-    (
-        Stores.GatewayConnectionStore as unknown as ConnectionStore | undefined
-    )?.isConnected() === true
-
 const CheckEveryMs = 30_000
 const EditGraceMs = 20_000
 
@@ -65,6 +60,7 @@ export default plugin<{ jsonStorage: Settings }>({
         )
 
         let actions: UserSettingsActionCreators | undefined
+        let connection: ConnectionStore | undefined
         let quietUntil = 0
 
         const rotate = () => {
@@ -74,7 +70,7 @@ export default plugin<{ jsonStorage: Settings }>({
 
             if (
                 !actions ||
-                !isConnected() ||
+                !connection?.isConnected() ||
                 now < quietUntil ||
                 settings.paused ||
                 !phrases.length ||
@@ -113,6 +109,9 @@ export default plugin<{ jsonStorage: Settings }>({
             () => clearInterval(timer),
             jsonStorage.subscribe(() => {
                 quietUntil = Date.now() + EditGraceMs
+            }),
+            getStore<ConnectionStore>('GatewayConnectionStore', store => {
+                connection = store
             }),
             getModuleWithImportedPath<UserSettingsActionCreatorsModule>(
                 'modules/user_settings/UserSettingsProtoActionCreators.tsx',

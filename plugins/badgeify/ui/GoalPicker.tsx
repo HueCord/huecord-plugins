@@ -4,28 +4,31 @@ import { Design } from '@huecord/discord/design'
 import { useState } from 'react'
 import { Image, Pressable, View } from 'react-native'
 import { parseGoal } from '../plan'
+import { lazyStyles } from '../styles'
 
 const { Card, Stack, Text, TextInput } = Design
 
-const useStyles = Design.createStyles({
-    header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    texts: { flex: 1 },
-    icon: {
-        width: 24,
-        height: 24,
-        tintColor: Tokens.default.colors.TEXT_BRAND,
-    },
-    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    chip: {
-        paddingHorizontal: 14,
-        paddingVertical: 8,
-        borderRadius: 16,
-        backgroundColor: Tokens.default.colors.BACKGROUND_MOD_SUBTLE,
-    },
-    selected: { backgroundColor: Tokens.default.colors.BACKGROUND_BRAND },
-    selectedText: { color: '#FFFFFF' },
-    reached: { opacity: 0.4 },
-})
+const useStyles = lazyStyles(() =>
+    Design.createStyles({
+        header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+        texts: { flex: 1 },
+        icon: {
+            width: 24,
+            height: 24,
+            tintColor: Tokens.default.colors.TEXT_BRAND,
+        },
+        chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+        chip: {
+            paddingHorizontal: 14,
+            paddingVertical: 8,
+            borderRadius: 16,
+            backgroundColor: Tokens.default.colors.BACKGROUND_MOD_SUBTLE,
+        },
+        selected: { backgroundColor: Tokens.default.colors.BACKGROUND_BRAND },
+        selectedText: { color: '#FFFFFF' },
+        reached: { opacity: 0.4 },
+    }),
+)
 
 export default function GoalPicker({
     icon,

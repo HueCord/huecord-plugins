@@ -242,6 +242,32 @@ describe('deleteMessages', () => {
         ).toBe(true)
     })
 
+    test('uma falha passageira no histórico não encerra a limpeza', async () => {
+        const run = async (failures: number) => {
+            const discord = fakeDiscord([msg(1), msg(2)], { search: false })
+            const { get } = discord.api
+            let left = failures
+            discord.api.get = async (path, query) =>
+                !path.endsWith('/search') && left-- > 0
+                    ? reply(left % 2 ? 0 : 502)
+                    : get(path, query)
+            const job = createJob('msgs')
+            const end = await deleteMessages(
+                job,
+                discord.api,
+                {
+                    userId: 'me',
+                    target: { channelId: 'c1', guildId: null },
+                    filter: emptyFilter(),
+                },
+                env().env,
+            )
+            return { end, ok: job.ok }
+        }
+        expect(await run(2)).toEqual({ end: null, ok: 2 })
+        expect(await run(50)).toEqual({ end: 'error', ok: 0 })
+    })
+
     test('servidor inteiro sem pesquisa avisa em vez de varrer', async () => {
         const discord = fakeDiscord([msg(1)], { search: false })
         const end = await deleteMessages(

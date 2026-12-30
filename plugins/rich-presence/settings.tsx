@@ -14,6 +14,7 @@ import {
     showsTime,
 } from './activity'
 import { previewUrl } from './assets'
+import { lazyStyles } from './styles'
 import { visibilityProblems } from './visibility'
 import type { PluginSettingsComponent } from '@huecord/plugins/types'
 import type { ComponentProps } from 'react'
@@ -67,16 +68,18 @@ const Timers: [Timer, string][] = [
     ['none', 'Parado em 0:00'],
 ]
 
-const useStyles = Design.createStyles({
-    preview: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-    image: {
-        width: 64,
-        height: 64,
-        borderRadius: 12,
-        backgroundColor: Tokens.default.colors.BACKGROUND_MOD_SUBTLE,
-    },
-    texts: { flex: 1, gap: 2 },
-})
+const useStyles = lazyStyles(() =>
+    Design.createStyles({
+        preview: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+        image: {
+            width: 64,
+            height: 64,
+            borderRadius: 12,
+            backgroundColor: Tokens.default.colors.BACKGROUND_MOD_SUBTLE,
+        },
+        texts: { flex: 1, gap: 2 },
+    }),
+)
 
 function Preview({
     settings,

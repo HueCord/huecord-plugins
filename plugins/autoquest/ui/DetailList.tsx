@@ -2,35 +2,38 @@ import { getAssetIdByName } from '@huecord/assets'
 import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
 import { Image, View } from 'react-native'
+import { lazyStyles } from '../styles'
 import type { QuestDetail } from '../details'
 
 const { Text } = Design
 
-const useStyles = Design.createStyles({
-    panel: {
-        borderRadius: 12,
-        overflow: 'hidden',
-        backgroundColor: Tokens.default.colors.BACKGROUND_MOD_SUBTLE,
-    },
-    row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 10,
-        paddingHorizontal: 12,
-        paddingVertical: 9,
-    },
-    divider: {
-        borderTopWidth: 1,
-        borderTopColor: Tokens.default.colors.BORDER_SUBTLE,
-    },
-    icon: {
-        width: 18,
-        height: 18,
-        tintColor: Tokens.default.colors.ICON_SUBTLE,
-    },
-    label: { width: 88 },
-    value: { flex: 1, textAlign: 'right' },
-})
+const useStyles = lazyStyles(() =>
+    Design.createStyles({
+        panel: {
+            borderRadius: 12,
+            overflow: 'hidden',
+            backgroundColor: Tokens.default.colors.BACKGROUND_MOD_SUBTLE,
+        },
+        row: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            paddingHorizontal: 12,
+            paddingVertical: 9,
+        },
+        divider: {
+            borderTopWidth: 1,
+            borderTopColor: Tokens.default.colors.BORDER_SUBTLE,
+        },
+        icon: {
+            width: 18,
+            height: 18,
+            tintColor: Tokens.default.colors.ICON_SUBTLE,
+        },
+        label: { width: 88 },
+        value: { flex: 1, textAlign: 'right' },
+    }),
+)
 
 export default function DetailList({ details }: { details: QuestDetail[] }) {
     const styles = useStyles()

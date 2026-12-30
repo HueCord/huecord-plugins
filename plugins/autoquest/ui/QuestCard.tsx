@@ -4,6 +4,7 @@ import { Design } from '@huecord/discord/design'
 import { useState } from 'react'
 import { Image, View } from 'react-native'
 import { questDetails } from '../details'
+import { lazyStyles } from '../styles'
 import { shortDate } from '../time'
 import DetailList from './DetailList'
 import LiveProgress from './LiveProgress'
@@ -14,20 +15,22 @@ const { Button, Card, Stack, Text } = Design
 
 const BannerHeight = 112
 
-const useStyles = Design.createStyles({
-    card: { padding: 0, overflow: 'hidden' },
-    banner: { height: BannerHeight, width: '100%' },
-    bannerFallback: { height: BannerHeight / 2, width: '100%' },
-    body: { padding: 14, gap: 10 },
-    header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    icon: {
-        width: 36,
-        height: 36,
-        borderRadius: 8,
-        backgroundColor: Tokens.default.colors.BACKGROUND_MOD_NORMAL,
-    },
-    titles: { flex: 1, gap: 2 },
-})
+const useStyles = lazyStyles(() =>
+    Design.createStyles({
+        card: { padding: 0, overflow: 'hidden' },
+        banner: { height: BannerHeight, width: '100%' },
+        bannerFallback: { height: BannerHeight / 2, width: '100%' },
+        body: { padding: 14, gap: 10 },
+        header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+        icon: {
+            width: 36,
+            height: 36,
+            borderRadius: 8,
+            backgroundColor: Tokens.default.colors.BACKGROUND_MOD_NORMAL,
+        },
+        titles: { flex: 1, gap: 2 },
+    }),
+)
 
 const BothConsolesHint =
     'Precisa jogar de verdade no Xbox ou no PlayStation, com a conta do console conectada ao Discord.'

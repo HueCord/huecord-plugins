@@ -3,7 +3,8 @@ import Page from '@huecord/components/Page'
 import { Design } from '@huecord/discord/design'
 import { useState } from 'react'
 import { ScrollView } from 'react-native'
-import { DEFAULT_CHARSET, DEFAULT_LEN, MAX_LEN } from '.'
+import { DEFAULT_CHARSET, DEFAULT_LEN } from '.'
+import { MAX_LEN } from './name'
 import type { PluginSettingsComponent } from '@huecord/plugins/types'
 import type { ComponentProps } from 'react'
 import type { Settings } from '.'
@@ -31,9 +32,9 @@ export default function SettingsComponent({
                     onChange={value => {
                         const n = Number(value)
 
-                        if (Number.isNaN(n) || n < 1 || n > MAX_LEN) {
+                        if (!Number.isInteger(n) || n < 1 || n > MAX_LEN) {
                             setLengthError(
-                                `O tamanho deve ser um número entre 1 e ${MAX_LEN}`,
+                                `O tamanho deve ser um número inteiro entre 1 e ${MAX_LEN}`,
                             )
                             return
                         }

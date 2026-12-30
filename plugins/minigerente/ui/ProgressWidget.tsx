@@ -4,6 +4,7 @@ import { Design } from '@huecord/discord/design'
 import { useEffect, useReducer, useRef } from 'react'
 import { Animated, Image, Pressable, StyleSheet, View } from 'react-native'
 import { instance } from '../instance'
+import { lazyStyles } from '../styles'
 import { percentOf, progressText } from '../text'
 import ProgressBar from './ProgressBar'
 import type { Task } from '../tasks'
@@ -14,42 +15,44 @@ const HeaderHeight = 64
 const EnterMs = 220
 const Slide = -16
 
-const useStyles = Design.createStyles({
-    layer: {
-        position: 'absolute',
-        left: 12,
-        right: 12,
-        alignItems: 'center',
-    },
-    card: {
-        width: '100%',
-        maxWidth: 420,
-        gap: 10,
-        paddingHorizontal: 14,
-        paddingVertical: 12,
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: Tokens.default.colors.BORDER_SUBTLE,
-        backgroundColor: Tokens.default.colors.BACKGROUND_SURFACE_HIGH,
-        elevation: 8,
-    },
-    row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    texts: { flex: 1 },
-    icon: {
-        width: 18,
-        height: 18,
-        tintColor: Tokens.default.colors.ICON_SUBTLE,
-    },
-    button: {
-        width: 32,
-        height: 32,
-        borderRadius: 16,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: Tokens.default.colors.BACKGROUND_MOD_SUBTLE,
-    },
-    disabled: { opacity: 0.4 },
-})
+const useStyles = lazyStyles(() =>
+    Design.createStyles({
+        layer: {
+            position: 'absolute',
+            left: 12,
+            right: 12,
+            alignItems: 'center',
+        },
+        card: {
+            width: '100%',
+            maxWidth: 420,
+            gap: 10,
+            paddingHorizontal: 14,
+            paddingVertical: 12,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: Tokens.default.colors.BORDER_SUBTLE,
+            backgroundColor: Tokens.default.colors.BACKGROUND_SURFACE_HIGH,
+            elevation: 8,
+        },
+        row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+        texts: { flex: 1 },
+        icon: {
+            width: 18,
+            height: 18,
+            tintColor: Tokens.default.colors.ICON_SUBTLE,
+        },
+        button: {
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: Tokens.default.colors.BACKGROUND_MOD_SUBTLE,
+        },
+        disabled: { opacity: 0.4 },
+    }),
+)
 
 function RoundButton({
     icon,

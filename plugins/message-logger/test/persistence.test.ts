@@ -48,3 +48,15 @@ test('desligado, não lê e limpa o arquivo', async () => {
     await saver.flush()
     expect(writes).toEqual([{ version: 1, logs: {} }])
 })
+
+test('desligado antes de terminar de ler, não restaura nem grava depois', async () => {
+    const { saver, writes, restored } = setup()
+    const loading = saver.load()
+    saver.schedule()
+    saver.dispose()
+    await loading
+    saver.schedule()
+    await Bun.sleep(20)
+    expect(restored).toEqual([])
+    expect(writes).toEqual([])
+})

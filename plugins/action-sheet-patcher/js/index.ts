@@ -1,8 +1,8 @@
 import patcher, { patchActionSheet } from './patches'
 
 export default plugin({
-    start({ unscoped, cleanup }) {
-        patchActionSheet(cleanup)
+    start({ unscoped, cleanup, plugin }) {
+        patchActionSheet(cleanup, error => plugin.reportError(error))
 
         unscoped.ActionSheetPatcher = patcher
     },

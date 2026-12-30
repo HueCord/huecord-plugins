@@ -599,12 +599,13 @@ export function createController(options: Options) {
         premiumRetry = undefined
         try {
             const premium = await options.isPremium(userId)
-            if (disposed) return
+            if (disposed || options.userId() !== userId) return
             options.saveSettings({
                 premiumCache: { userId, premium, checkedAt: clock.now() },
             })
             set({ premium })
         } catch {
+            if (disposed || options.userId() !== userId) return
             premiumRetry = { userId, at: clock.now() + PremiumRetryMs }
             set({
                 premium: isPremiumCacheValid(cache, userId, clock.now())

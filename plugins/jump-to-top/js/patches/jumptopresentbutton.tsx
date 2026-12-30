@@ -25,8 +25,6 @@ type IconButtonElement =
     React.ReactElement<DiscordModules.Components.IconButtonProps>
 
 const patch = (JTPButton: any, cleanup: PluginCleanupApi) => {
-    const { ChannelStore } = Stores
-
     cleanup(
         instead(JTPButton, 'default', ([props], original) => {
             const ret = original(
@@ -40,7 +38,7 @@ const patch = (JTPButton: any, cleanup: PluginCleanupApi) => {
             if (!isJumpToPresentButton(JumpToPresentIconButton)) return ret
 
             const isNotCurrentChannel =
-                ChannelStore.getChannel(props.channelId)?.type ===
+                Stores.ChannelStore.getChannel(props.channelId)?.type ===
                 ChannelType.GUILD_VOICE
 
             ret.props.children = (
@@ -59,6 +57,6 @@ const patch = (JTPButton: any, cleanup: PluginCleanupApi) => {
     )
 }
 
-function isJumpToPresentButton(button: IconButtonElement) {
-    return button.props?.icon === Icons.ArrowLargeDownIcon
+function isJumpToPresentButton(button?: IconButtonElement | null) {
+    return button?.props?.icon === Icons.ArrowLargeDownIcon
 }

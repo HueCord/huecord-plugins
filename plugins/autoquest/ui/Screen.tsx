@@ -9,6 +9,7 @@ import { DefaultSettings, EmptyState } from '../controller'
 import { groupQuests } from '../groups'
 import { instance } from '../instance'
 import { autoStatus, waitingText } from '../status'
+import { lazyStyles } from '../styles'
 import AccountBanner from './AccountBanner'
 import { claimQuest } from './claim'
 import { confirmExperimental } from './experimental'
@@ -49,13 +50,15 @@ export const premiumContext: {
     currentUser?: () => { id: string; username: string } | undefined
 } = {}
 
-const useStyles = Design.createStyles({
-    sectionHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-    },
-})
+const useStyles = lazyStyles(() =>
+    Design.createStyles({
+        sectionHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+        },
+    }),
+)
 
 function useControllerState(controller: Controller | undefined) {
     return useSyncExternalStore(

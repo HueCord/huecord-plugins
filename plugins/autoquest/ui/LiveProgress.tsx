@@ -2,6 +2,7 @@ import { Design } from '@huecord/discord/design'
 import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { estimateProgress, percentText, remainingText } from '../estimate'
+import { lazyStyles } from '../styles'
 import ProgressBar from './ProgressBar'
 import type { RunningQuest } from '../controller'
 import type { Quest } from '../quests'
@@ -10,9 +11,11 @@ const { Stack, Text } = Design
 
 const TickMs = 1000
 
-const useStyles = Design.createStyles({
-    row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-})
+const useStyles = lazyStyles(() =>
+    Design.createStyles({
+        row: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+    }),
+)
 
 function useNow(active: boolean) {
     const [now, setNow] = useState(Date.now)

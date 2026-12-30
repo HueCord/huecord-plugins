@@ -13,6 +13,7 @@ import {
     reportButtonHeight,
 } from './layout'
 import { useRowKind } from './row'
+import { lazyStyles } from './styles'
 import type { LayoutChangeEvent } from 'react-native'
 import type { AnyComponent, AnyProps } from './guards'
 import type { Registry, SidebarButton } from './registry'
@@ -23,23 +24,25 @@ const EntryComponentName = 'GuildsBarAnimatedItemWrapper'
 const ContainerMarginTop = 6
 const ContainerMarginBottom = 2
 
-const useStyles = Design.createStyles({
-    badge: {
-        position: 'absolute',
-        top: -4,
-        right: -6,
-        minWidth: 18,
-        height: 18,
-        paddingHorizontal: 4,
-        borderRadius: 9,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: Tokens.default.colors.STATUS_DANGER,
-        borderWidth: 2,
-        borderColor: Tokens.default.colors.BACKGROUND_BASE_LOWEST,
-    },
-    badgeText: { color: '#FFFFFF' },
-})
+const useStyles = lazyStyles(() =>
+    Design.createStyles({
+        badge: {
+            position: 'absolute',
+            top: -4,
+            right: -6,
+            minWidth: 18,
+            height: 18,
+            paddingHorizontal: 4,
+            borderRadius: 9,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: Tokens.default.colors.STATUS_DANGER,
+            borderWidth: 2,
+            borderColor: Tokens.default.colors.BACKGROUND_BASE_LOWEST,
+        },
+        badgeText: { color: '#FFFFFF' },
+    }),
+)
 
 function Badge({ use }: { use: () => number | null }) {
     const styles = useStyles()

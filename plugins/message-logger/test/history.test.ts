@@ -286,6 +286,25 @@ describe('opções e limites', () => {
         expect(logs[id(MaxLogs + 11)]).toBeDefined()
     })
 
+    test('ignora registros estragados do arquivo salvo e continua funcionando', () => {
+        const from = setup()
+        from.history.remember(raw(1, 'antes'))
+        from.history.update(raw(1, 'depois'))
+        const good = from.history.save().logs[id(1)]
+        const { history } = setup()
+        history.restore({
+            version: 1,
+            logs: {
+                [id(1)]: good,
+                [id(2)]: null,
+                [id(3)]: 'texto',
+                [id(4)]: { ...good, edits: undefined },
+            },
+        } as never)
+        expect(Object.keys(history.save().logs)).toEqual([id(1)])
+        expect(history.inChannel('canal')).toEqual([id(1)])
+    })
+
     test('ignora um arquivo salvo que não reconhece', () => {
         const { history } = setup()
         history.restore(undefined)

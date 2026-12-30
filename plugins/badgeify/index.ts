@@ -1,6 +1,6 @@
 import { ToastActionCreators } from '@huecord/discord/actions'
 import { Dispatcher } from '@huecord/discord/common/flux'
-import { Stores } from '@huecord/discord/flux'
+import { getStore, Stores } from '@huecord/discord/flux'
 import { lookupModule } from '@huecord/modules/finders'
 import { withProps } from '@huecord/modules/finders/filters'
 import { createController, DefaultSettings } from './controller'
@@ -47,6 +47,13 @@ export default plugin<{ jsonStorage: Settings }>({
     },
     start(api) {
         const { cleanup, jsonStorage, plugin } = api
+        let users: UserStore | undefined
+        cleanup(
+            getStore<UserStore>('UserStore', store => {
+                users = store
+            }),
+        )
+
         const directFetch: typeof fetch = (input, init) => fetch(input, init)
 
         const controller = createController({
@@ -63,10 +70,7 @@ export default plugin<{ jsonStorage: Settings }>({
             catalog: createCatalog(directFetch),
             settings: () => ({ ...DefaultSettings, ...jsonStorage.cache }),
             save: settings => void jsonStorage.set(settings, true),
-            userId: () =>
-                (
-                    Stores.UserStore as unknown as UserStore | undefined
-                )?.getCurrentUser()?.id,
+            userId: () => users?.getCurrentUser()?.id,
             uuid: createUuid(Math.random),
             now: Date.now,
             sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),

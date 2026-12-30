@@ -1,20 +1,23 @@
 import { Tokens } from '@huecord/discord/common/tokens'
 import { Design } from '@huecord/discord/design'
 import { View } from 'react-native'
+import { lazyStyles } from '../styles'
 
-const useStyles = Design.createStyles({
-    track: {
-        height: 8,
-        borderRadius: 4,
-        overflow: 'hidden',
-        backgroundColor: Tokens.default.colors.BACKGROUND_MOD_NORMAL,
-    },
-    fill: {
-        height: '100%',
-        borderRadius: 4,
-        backgroundColor: Tokens.default.colors.BACKGROUND_BRAND,
-    },
-})
+const useStyles = lazyStyles(() =>
+    Design.createStyles({
+        track: {
+            height: 8,
+            borderRadius: 4,
+            overflow: 'hidden',
+            backgroundColor: Tokens.default.colors.BACKGROUND_MOD_NORMAL,
+        },
+        fill: {
+            height: '100%',
+            borderRadius: 4,
+            backgroundColor: Tokens.default.colors.BACKGROUND_BRAND,
+        },
+    }),
+)
 
 export default function ProgressBar({
     value,

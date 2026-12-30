@@ -3,41 +3,17 @@ import { createFilterGenerator } from '@huecord/modules/finders/filters'
 import { after, before } from '@huecord/patcher'
 import { findInReactFiber, useReRender } from '@huecord/utils/react'
 import { SettingsComponent } from './settings'
+import { DefaultSettings, withDefaults } from './shared'
 import type {
     Filter,
     FilterGenerator,
     FilterScopes,
 } from '@huecord/modules/finders/filters'
 import type { FC, MemoExoticComponent, ReactElement, RefObject } from 'react'
-
-export interface Settings {
-    hide: {
-        app: boolean
-        thread: boolean
-        gift: boolean
-        voice: boolean
-    }
-    collapse: {
-        actions: boolean
-        send: boolean
-    }
-}
+import type { Settings } from './shared'
 
 let reRenderActions: ReturnType<typeof useReRender> | undefined
 let reRenderHooked = false
-
-const DefaultSettings: Settings = {
-    collapse: {
-        actions: true,
-        send: false,
-    },
-    hide: {
-        gift: true,
-        app: true,
-        thread: true,
-        voice: true,
-    },
-}
 
 export default plugin<{ jsonStorage: Settings }>({
     jsonStorage: {
@@ -45,10 +21,16 @@ export default plugin<{ jsonStorage: Settings }>({
         default: DefaultSettings,
     },
     async start({ cleanup, jsonStorage: storage }) {
-        let settings = DefaultSettings
-        let patchedOnDismissActions: ActionsRef['onDismissActions']
+        const getSettings = () => withDefaults(storage.cache)
+        const patchedOnDismissActions = new WeakSet<
+            ActionsRef['onDismissActions']
+        >()
+        let stopped = false
 
         cleanup(
+            () => {
+                stopped = true
+            },
             storage.subscribe(_ => {
                 reRenderActions?.()
             }),
@@ -83,15 +65,18 @@ export default plugin<{ jsonStorage: Settings }>({
                                 },
                             } = node
 
+                            if (!item) return tree
+
+                            const { collapse, hide } = getSettings()
+
                             if (item.sendVoiceMessageEnabled)
-                                item.sendVoiceMessageEnabled =
-                                    !settings.hide.voice
+                                item.sendVoiceMessageEnabled = !hide.voice
 
                             const { sendEnabled } = item
 
                             reRenderActions?.()
 
-                            if (settings.collapse.send) {
+                            if (collapse.send) {
                                 if (!sendEnabled) return null
                             }
 
@@ -110,7 +95,8 @@ export default plugin<{ jsonStorage: Settings }>({
                         before(ChatInputRightActions, 'type', args => {
                             const [props] = args
 
-                            props.shouldShowGiftButton = !settings.hide.gift
+                            props.shouldShowGiftButton =
+                                !getSettings().hide.gift
 
                             return args
                         }),
@@ -125,22 +111,21 @@ export default plugin<{ jsonStorage: Settings }>({
                                     const { onDismissActions } = current
 
                                     if (
-                                        onDismissActions ===
-                                        patchedOnDismissActions
+                                        patchedOnDismissActions.has(
+                                            onDismissActions,
+                                        )
                                     )
                                         return
 
-                                    patchedOnDismissActions =
-                                        current.onDismissActions = () =>
-                                            (settings.collapse.actions
-                                                ? onDismissActions
-                                                : current.onShowActions
-                                            ).call(current)
+                                    const patched = () =>
+                                        (stopped ||
+                                        getSettings().collapse.actions
+                                            ? onDismissActions
+                                            : current.onShowActions
+                                        ).call(current)
 
-                                    cleanup(() => {
-                                        current.onDismissActions =
-                                            onDismissActions
-                                    })
+                                    patchedOnDismissActions.add(patched)
+                                    current.onDismissActions = patched
                                 })
                             }
 
@@ -158,7 +143,7 @@ export default plugin<{ jsonStorage: Settings }>({
             ),
         )
 
-        settings = await storage.get()
+        await storage.get()
         reRenderActions?.()
     },
     stop() {

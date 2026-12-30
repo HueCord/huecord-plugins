@@ -4,14 +4,9 @@ import { getModules } from '@huecord/modules/finders'
 import { withName } from '@huecord/modules/finders/filters'
 import { instead } from '@huecord/patcher'
 import SettingsComponent from './settings'
+import { DefaultSettings } from './shared'
 import type { DiscordModules } from '@huecord/discord/types'
-
-export interface Settings {
-    blocked: boolean
-    ignored: boolean
-    replies: boolean
-    typing: boolean
-}
+import type { Settings } from './shared'
 
 interface BasicUser {
     id: string
@@ -49,14 +44,14 @@ interface ChatManager {
 export default plugin<{ jsonStorage: Settings }>({
     jsonStorage: {
         load: true,
-        default: {
-            blocked: true,
-            ignored: true,
-            replies: false,
-            typing: true,
-        },
+        default: DefaultSettings,
     },
     start({ cleanup, jsonStorage: storage, plugin }) {
+        const getSettings = (): Settings => ({
+            ...DefaultSettings,
+            ...storage.cache,
+        })
+
         const canHide = (userId?: string) => {
             if (!userId) return false
 
@@ -66,7 +61,7 @@ export default plugin<{ jsonStorage: Settings }>({
                     isBlocked(userId: string): boolean
                 }>
 
-            const { blocked, ignored } = storage.cache!
+            const { blocked, ignored } = getSettings()
 
             return (
                 (blocked && RelationshipStore.isBlocked(userId)) ||
@@ -75,20 +70,12 @@ export default plugin<{ jsonStorage: Settings }>({
         }
 
         function patchChatManager(ChatManager: ChatManager) {
-            const MessageStore =
-                Stores.MessageStore as DiscordModules.Flux.Store<{
-                    getMessage(
-                        channelId: string,
-                        messageId: string,
-                    ): MessageStoreMessage | undefined
-                }>
-
             instead(ChatManager.prototype, 'createRow', function (args, orig) {
                 const [{ type, message, content }] = args
 
                 switch (type) {
                     case 1: {
-                        if (!message || !storage.cache?.replies) break
+                        if (!message || !getSettings().replies) break
                         const { channelId, id, referencedMessage } = message
 
                         if (
@@ -98,6 +85,14 @@ export default plugin<{ jsonStorage: Settings }>({
                             return
 
                         if (referencedMessage?.state === 1) {
+                            const MessageStore =
+                                Stores.MessageStore as DiscordModules.Flux.Store<{
+                                    getMessage(
+                                        channelId: string,
+                                        messageId: string,
+                                    ): MessageStoreMessage | undefined
+                                }>
+
                             const referenceData = MessageStore.getMessage(
                                 channelId,
                                 id,
@@ -121,7 +116,7 @@ export default plugin<{ jsonStorage: Settings }>({
                     }
                     case 2:
                     case 6: {
-                        if (canHide(content![0]?.message?.authorId)) return
+                        if (canHide(content?.[0]?.message?.authorId)) return
                     }
                 }
 
@@ -134,7 +129,7 @@ export default plugin<{ jsonStorage: Settings }>({
             onFluxEventDispatched<{ userId?: string }>(
                 'TYPING_START',
                 payload =>
-                    storage.cache!.typing !== false && canHide(payload.userId)
+                    getSettings().typing && canHide(payload.userId)
                         ? undefined
                         : payload,
             ),

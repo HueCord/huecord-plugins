@@ -27,6 +27,7 @@ import {
     getUsers,
     openUserProfile,
     storage,
+    withDefaults,
 } from './shared'
 import type { DiscordModules } from '@huecord/discord/types'
 import type { ComponentProps, FC, ReactElement, ReactNode } from 'react'
@@ -96,7 +97,7 @@ export interface TypingTextProps {
 }
 
 export function TypingText({ text, channel, typingUserIds }: TypingTextProps) {
-    const settings = storage.use()!
+    const settings = withDefaults(storage.use())
     const { children, style, ...textProps } = text.props
 
     const users = useMemo(() => getUsers(typingUserIds), [typingUserIds])
@@ -295,7 +296,7 @@ export function useChannelTypingIndicator(
     channel: BasicChannel,
     muted?: boolean,
 ) {
-    const settings = storage.use()!
+    const settings = withDefaults(storage.use())
     const { appearance, maxAvatars } = settings.channel
 
     const typingUserIds = useTypingUserIds(channel.id)

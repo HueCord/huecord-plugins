@@ -174,17 +174,17 @@ function patchSendAndEditMessages({
                 ) => Promise<any>
             }>('sendMessage'),
             MessageActionCreators => {
-                const PermissionStore =
+                const getPermissionStore = () =>
                     Stores.PermissionStore as DiscordModules.Flux.Store<{
                         can: (perm: bigint, channel: BasicChannel) => boolean
                     }>
 
-                const ChannelStore =
+                const getChannelStore = () =>
                     Stores.ChannelStore as DiscordModules.Flux.Store<{
                         getChannel: (id: string) => BasicChannel | undefined
                     }>
 
-                const StickersStore =
+                const getStickersStore = () =>
                     Stores.StickersStore as DiscordModules.Flux.Store<{
                         getStickerById(id: string): BasicSticker | undefined
                     }>
@@ -194,12 +194,12 @@ function patchSendAndEditMessages({
                     data: BasicMessageData,
                 ) {
                     const settings = await storage.get()
-                    const channel = ChannelStore.getChannel(channelId)
+                    const channel = getChannelStore().getChannel(channelId)
 
                     const canEmbedLinks =
                         channel &&
                         (channel.isPrivate() ||
-                            PermissionStore.can(EMBED_LINKS, channel))
+                            getPermissionStore().can(EMBED_LINKS, channel))
 
                     let bypassed = false
 
@@ -297,7 +297,8 @@ function patchSendAndEditMessages({
                                 return await original.apply(this, args)
 
                             const [channelId, stickerIds, _, extra] = args
-                            const channel = ChannelStore.getChannel(channelId)
+                            const channel =
+                                getChannelStore().getChannel(channelId)
 
                             if (!channel) return
 
@@ -308,19 +309,19 @@ function patchSendAndEditMessages({
                                     ProductCatalog.STICKERS_EVERYWHERE,
                                 ) &&
                                 (isPrivateChannel ||
-                                    PermissionStore.can(
+                                    getPermissionStore().can(
                                         USE_EXTERNAL_STICKERS,
                                         channel,
                                     ))
 
                             const canEmbedLinks =
                                 isPrivateChannel ||
-                                PermissionStore.can(EMBED_LINKS, channel)
+                                getPermissionStore().can(EMBED_LINKS, channel)
 
                             const stickers = stickerIds
                                 .map(id => {
                                     const sticker =
-                                        StickersStore.getStickerById(id)
+                                        getStickersStore().getStickerById(id)
 
                                     if (
                                         !sticker ||

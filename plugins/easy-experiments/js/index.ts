@@ -14,16 +14,19 @@ export default plugin<{ jsonStorage: PluginSettings }>({
     jsonStorage: { load: true, default: DefaultSettings },
 
     async start({ cleanup, jsonStorage, decorate }) {
-        const settings = { ...DefaultSettings, ...jsonStorage.cache }
+        decorate(target => {
+            target.api.unscoped.experiments = experimentLib
+        })
+
+        const settings = {
+            ...DefaultSettings,
+            ...(jsonStorage.cache ?? (await jsonStorage.get())),
+        }
 
         if (settings.accountSwitcher)
             patchAccounts(settings.accountSwitcherNotifs)
         applyExperiments(settings)
         cleanup(jsonStorage.subscribe(applyExperiments))
-
-        decorate(target => {
-            target.api.unscoped.experiments = experimentLib
-        })
     },
 
     async stop() {

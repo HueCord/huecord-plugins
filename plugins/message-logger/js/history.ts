@@ -57,6 +57,15 @@ interface Options {
     onMark?(id: string): void
 }
 
+const isLog = (value: unknown): value is Log => {
+    const log = value as Partial<Log> | null | undefined
+    return (
+        typeof log?.at === 'number' &&
+        typeof log.channelId === 'string' &&
+        Array.isArray(log.edits)
+    )
+}
+
 type Known = Pick<MessageRecord, 'id' | 'channel_id'> & {
     author?: { id: string; bot?: boolean }
     flags?: number
@@ -400,6 +409,7 @@ export function createHistory({
         restore(saved: Partial<SavedHistory> | undefined) {
             if (saved?.version !== 1 || !saved.logs) return
             for (const [id, log] of Object.entries(saved.logs)) {
+                if (!isLog(log)) continue
                 const current = logs.get(id)
                 if (!current) logs.set(id, log)
                 else

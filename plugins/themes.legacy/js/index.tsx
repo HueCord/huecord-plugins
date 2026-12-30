@@ -47,9 +47,9 @@ export default plugin<{ jsonStorage: Storage }>({
         })
 
         const { themes: savedThemes, fonts } = await storage.get()
-        for (const [url, theme] of Object.entries(savedThemes))
+        for (const [url, theme] of Object.entries(savedThemes ?? {}))
             registerSaved(url, () => registerLegacyTheme(url, theme))
-        for (const [url, { pack, files }] of Object.entries(fonts))
+        for (const [url, { pack, files }] of Object.entries(fonts ?? {}))
             registerSaved(url, () => registerLegacyFontPack(url, pack, files))
     },
     SettingsComponent: ({ api }) => <Settings.default api={api} />,
@@ -136,7 +136,7 @@ export async function removeLegacyImport(
     if (!storage) throw new Error(`${manifest.name} não está em execução`)
 
     const current = await storage.get()
-    const { [url]: _, ...rest } = current[kind]
+    const { [url]: _, ...rest } = current[kind] ?? {}
     await storage.set({ ...current, [kind]: rest }, true)
 
     if (kind === 'fonts') await rm(fontPackDirOf(url))

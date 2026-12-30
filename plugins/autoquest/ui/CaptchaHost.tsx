@@ -20,6 +20,7 @@ import {
 import { reportOpening } from '../captcha'
 import { findHcaptcha } from '../hcaptcha'
 import { instance } from '../instance'
+import { lazyStyles } from '../styles'
 import type { ReactElement, ReactNode } from 'react'
 import type { Captcha, Challenge } from '../captcha'
 import type { InlineHcaptcha, PageProps } from '../hcaptcha'
@@ -29,37 +30,39 @@ const { Text } = Design
 const noop = () => () => {}
 const nothing = () => null
 
-const useStyles = Design.createStyles({
-    layer: {
-        ...StyleSheet.absoluteFillObject,
-        backgroundColor: Tokens.default.colors.BACKGROUND_BASE_LOW,
-        elevation: 24,
-        zIndex: 24,
-    },
-    hidden: { opacity: 0 },
-    header: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingHorizontal: 16,
-        paddingVertical: 12,
-    },
-    title: { flex: 1 },
-    close: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: Tokens.default.colors.BACKGROUND_MOD_SUBTLE,
-    },
-    icon: {
-        width: 20,
-        height: 20,
-        tintColor: Tokens.default.colors.ICON_SUBTLE,
-    },
-    page: { flex: 1 },
-})
+const useStyles = lazyStyles(() =>
+    Design.createStyles({
+        layer: {
+            ...StyleSheet.absoluteFillObject,
+            backgroundColor: Tokens.default.colors.BACKGROUND_BASE_LOW,
+            elevation: 24,
+            zIndex: 24,
+        },
+        hidden: { opacity: 0 },
+        header: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            paddingHorizontal: 16,
+            paddingVertical: 12,
+        },
+        title: { flex: 1 },
+        close: {
+            width: 40,
+            height: 40,
+            borderRadius: 20,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: Tokens.default.colors.BACKGROUND_MOD_SUBTLE,
+        },
+        icon: {
+            width: 20,
+            height: 20,
+            tintColor: Tokens.default.colors.ICON_SUBTLE,
+        },
+        page: { flex: 1 },
+    }),
+)
 
 class Guard extends Component<{ onError(): void; children: ReactNode }> {
     override state = { failed: false }

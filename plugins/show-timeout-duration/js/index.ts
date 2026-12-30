@@ -41,9 +41,16 @@ function sendColors() {
 
 export default plugin({
     start({ cleanup, plugin }) {
-        sendColors()
-        Stores.ThemeStore.addChangeListener(sendColors)
-        cleanup(() => Stores.ThemeStore.removeChangeListener(sendColors))
+        let watchingTheme = false
+        const watchTheme = () => {
+            if (watchingTheme) return
+            watchingTheme = true
+
+            const { ThemeStore } = Stores
+            ThemeStore.addChangeListener(sendColors)
+            cleanup(() => ThemeStore.removeChangeListener(sendColors))
+            sendColors()
+        }
 
         const timedOut = new Set<string>()
 
@@ -75,6 +82,7 @@ export default plugin({
                             )
 
                             if (until > Date.now()) {
+                                watchTheme()
                                 timedOut.add(message.id)
                                 putTimeoutEnds({ [message.id]: until })
                             } else if (timedOut.delete(message.id)) {
