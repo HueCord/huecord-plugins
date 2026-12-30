@@ -346,7 +346,7 @@
       },
       "library": true,
       "channels": {
-        "latest": "2.0.4"
+        "latest": "2.0.5"
       },
       "versions": {
         "2.0.0": {
@@ -413,6 +413,19 @@
               "version": "*"
             }
           }
+        },
+        "2.0.5": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.command-lib@2.0.5.zip",
+          "sha256": "885df398df26853de1001a32d668a074312ad1a7429a70a5821b1ea1825fd5a9",
+          "size": 3057,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
@@ -428,7 +441,7 @@
         }
       },
       "channels": {
-        "latest": "1.1.4"
+        "latest": "1.1.5"
       },
       "versions": {
         "1.1.0": {
@@ -495,6 +508,19 @@
               "version": "*"
             }
           }
+        },
+        "1.1.5": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.easy-experiments@1.1.5.zip",
+          "sha256": "5814a8dfb17f96aad906de6e3155c03206c5b7dd0a430de67e69075deb07ef1c",
+          "size": 1933,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
@@ -514,7 +540,7 @@
       },
       "library": true,
       "channels": {
-        "latest": "1.0.4"
+        "latest": "1.0.5"
       },
       "versions": {
         "1.0.0": {
@@ -573,6 +599,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.painter-lib@1.0.4.zip",
           "sha256": "401a3cade670cd72280271bc81276d66f695458bae7304e7f4413d515487073d",
           "size": 22339,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.5": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.cocobo1.painter-lib@1.0.5.zip",
+          "sha256": "02e010ac2a9cd7fdb139f2b2a959f164bb87f6fe2e50ba26f49b9fa83e44cb7e",
+          "size": 22324,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -784,7 +823,7 @@
       },
       "library": true,
       "channels": {
-        "latest": "1.0.5"
+        "latest": "1.0.6"
       },
       "versions": {
         "1.0.0": {
@@ -864,6 +903,19 @@
               "version": "*"
             }
           }
+        },
+        "1.0.6": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.tralwdwd.action-sheet-patcher@1.0.6.zip",
+          "sha256": "4b11b36b431b13a5063f3753c08293bac045961cc40ca7117a7cd90e6bbf7671",
+          "size": 1528,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
@@ -879,7 +931,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.4"
+        "latest": "1.0.5"
       },
       "versions": {
         "1.0.0": {
@@ -949,6 +1001,22 @@
         "1.0.4": {
           "url": "https://huecord.github.io/huecord-plugins/pool/dev.tralwdwdd.jump-to-top@1.0.4.zip",
           "sha256": "a6227f2866603f0aa79b79d42975faaf4faf445d37c3ec1b217531a608290fff",
+          "size": 1741,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "dev.tralwdwd.action-sheet-patcher": {
+              "version": ">=1.0.0"
+            }
+          }
+        },
+        "1.0.5": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/dev.tralwdwdd.jump-to-top@1.0.5.zip",
+          "sha256": "b8872db8e43edfdc9cea3ec4f24488697d1d14d992d389ef650a053aa2fab7d0",
           "size": 1741,
           "dependencies": {
             "huecord.api": {
@@ -1142,7 +1210,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.4"
+        "latest": "1.0.5"
       },
       "versions": {
         "1.0.0": {
@@ -1201,6 +1269,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/hakuxyz.clear-urls@1.0.4.zip",
           "sha256": "df0e668e0da05bad49f142cc5a5c8cbfb2e5ce9ad0e6763273e8b6c03f6fc80d",
           "size": 1807,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.5": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/hakuxyz.clear-urls@1.0.5.zip",
+          "sha256": "12c8c0097b2881d40c3b756ad7b56246d01d8a722a789cf21a2b71c57a156f80",
+          "size": 1836,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -1342,6 +1423,42 @@
         }
       }
     },
+    "huecord.auto-message": {
+      "name": "Mensagem automática",
+      "description": "Envia uma mensagem ou um comando de barra sozinho, de tempos em tempos, nos canais que você escolher.",
+      "author": "HueCord",
+      "icon": "TimerIcon",
+      "i18n": {
+        "en": {
+          "name": "Auto Message",
+          "description": "Sends a message or a slash command on its own, from time to time, in the channels you choose."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.auto-message@1.0.0.zip",
+          "sha256": "be3252171f3fd4046f16c6ffe4a0305f6a522280cd74e4b0ab88e75b44dbd855",
+          "size": 7639,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "dev.tralwdwd.action-sheet-patcher": {
+              "version": ">=1.0.0"
+            }
+          }
+        }
+      }
+    },
     "huecord.autoquest": {
       "name": "AutoQuest",
       "description": "Faz as missões do Discord por você e coleta os prêmios. Missões de vídeo por padrão e, como opção experimental, de PC e console. Com o Premium, faz e coleta sozinho.",
@@ -1354,7 +1471,7 @@
         }
       },
       "channels": {
-        "latest": "2.8.1"
+        "latest": "2.8.2"
       },
       "versions": {
         "1.0.0": {
@@ -1612,6 +1729,23 @@
             },
             "huecord.settings.plugins": {}
           }
+        },
+        "2.8.2": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.autoquest@2.8.2.zip",
+          "sha256": "e52a8da9c90a4a67581fa9adb812cfc863988c43d47974276f2f3e995a6cd91f",
+          "size": 20487,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {}
+          }
         }
       }
     },
@@ -1627,7 +1761,7 @@
         }
       },
       "channels": {
-        "latest": "1.2.0"
+        "latest": "1.2.1"
       },
       "versions": {
         "1.0.0": {
@@ -1677,6 +1811,22 @@
               "version": ">=1 <2"
             }
           }
+        },
+        "1.2.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.badgeify@1.2.1.zip",
+          "sha256": "4c237f58a3fadebba995d8e22c050a697f7b050ee944961c279200e21c5b438d",
+          "size": 7876,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            }
+          }
         }
       }
     },
@@ -1692,13 +1842,26 @@
         }
       },
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.0.1"
       },
       "versions": {
         "1.0.0": {
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.call-timer@1.0.0.zip",
           "sha256": "a6423e81c656f339ad2e59b166cc20c65fde34e6e46e852143d2644ba89d5af9",
           "size": 1750,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        },
+        "1.0.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.call-timer@1.0.1.zip",
+          "sha256": "2446e4784cc2c0a997d49ea45187ee250e35d379da444ab77652735eac637b1a",
+          "size": 1743,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -1920,13 +2083,26 @@
         }
       },
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.0.1"
       },
       "versions": {
         "1.0.0": {
           "url": "https://huecord.github.io/huecord-plugins/pool/huecord.fix-images-quality@1.0.0.zip",
           "sha256": "9c1a68f11bc9c2fb713dc75507a8a57236d2d65e905938ec1bfceba3f7574d77",
           "size": 1874,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
+        },
+        "1.0.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.fix-images-quality@1.0.1.zip",
+          "sha256": "d0324910be5266523be67bdaaeb5145550c99c2da26ac7c5ae1eac36dd1fbd19",
+          "size": 1898,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -2145,7 +2321,7 @@
         }
       },
       "channels": {
-        "latest": "2.1.1"
+        "latest": "2.1.2"
       },
       "versions": {
         "1.0.0": {
@@ -2303,6 +2479,26 @@
               "version": ">=1.0.0"
             }
           }
+        },
+        "2.1.2": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.minigerente@2.1.2.zip",
+          "sha256": "69acaf2942361afa2456c9ec0357147c00090c9abe765d6633575db972adbce8",
+          "size": 12986,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.plugins": {},
+            "dev.tralwdwd.action-sheet-patcher": {
+              "version": ">=1.0.0"
+            }
+          }
         }
       }
     },
@@ -2374,7 +2570,7 @@
         }
       },
       "channels": {
-        "latest": "1.2.2"
+        "latest": "1.2.3"
       },
       "versions": {
         "1.0.0": {
@@ -2476,6 +2672,22 @@
               "version": ">=1 <2"
             }
           }
+        },
+        "1.2.3": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.rich-presence@1.2.3.zip",
+          "sha256": "ba046f33870b69a9a4cac16c2e386eab54ec617018433d7d8f2d536b5bcd0da7",
+          "size": 6609,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            }
+          }
         }
       }
     },
@@ -2521,7 +2733,7 @@
         }
       },
       "channels": {
-        "latest": "1.1.0"
+        "latest": "1.1.1"
       },
       "versions": {
         "1.0.0": {
@@ -2578,6 +2790,22 @@
               "version": ">=1 <2"
             }
           }
+        },
+        "1.1.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.rotating-status@1.1.1.zip",
+          "sha256": "65902a15f3944536927fa71b33a0e70e7fdff32d581fffc4daf5fb1580e27ef2",
+          "size": 2461,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
+            }
+          }
         }
       }
     },
@@ -2606,6 +2834,39 @@
             },
             "discord": {
               "version": ">=350.2"
+            }
+          }
+        }
+      }
+    },
+    "huecord.server-inspire": {
+      "name": "Servidor Inspirado",
+      "description": "Monta o seu servidor novo inspirado em outro: copia cargos, categorias, canais, permissões, emojis, sons e configurações.",
+      "author": "HueCord",
+      "icon": "MagicWandIcon",
+      "i18n": {
+        "en": {
+          "name": "Server Inspire",
+          "description": "Sets up your new server inspired by another one: copies roles, categories, channels, permissions, emojis, sounds and settings."
+        }
+      },
+      "channels": {
+        "latest": "1.0.0"
+      },
+      "versions": {
+        "1.0.0": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.server-inspire@1.0.0.zip",
+          "sha256": "193c909ecdc5e5d1a1694519a866eae46e01adf5b355dec1688f76f5ec7b7e47",
+          "size": 10948,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            },
+            "huecord.sidebar": {
+              "version": ">=1 <2"
             }
           }
         }
@@ -2737,7 +2998,7 @@
         }
       },
       "channels": {
-        "latest": "1.4.0"
+        "latest": "1.4.1"
       },
       "versions": {
         "1.0.0": {
@@ -2856,6 +3117,19 @@
               "version": "*"
             }
           }
+        },
+        "1.4.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.sidebar@1.4.1.zip",
+          "sha256": "6233fbb72453ab2a3647eb1dbfc92be967f9589ed6ab86e467b179a96693bb04",
+          "size": 4369,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
@@ -2937,7 +3211,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.4"
+        "latest": "1.0.5"
       },
       "versions": {
         "1.0.0": {
@@ -3024,6 +3298,23 @@
             },
             "huecord.settings.themes": {}
           }
+        },
+        "1.0.5": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/huecord.themes.legacy@1.0.5.zip",
+          "sha256": "b0ceeca9a6a7450644ff9969ea6055d464befdfc8b0788bbf7165cd2075b1ad3",
+          "size": 3019,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            },
+            "huecord.api.themes": {
+              "version": ">=1 <2"
+            },
+            "huecord.settings.themes": {}
+          }
         }
       }
     },
@@ -3073,7 +3364,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.4"
+        "latest": "1.0.5"
       },
       "versions": {
         "1.0.0": {
@@ -3132,6 +3423,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/k1ngop.anonymous-file-names@1.0.4.zip",
           "sha256": "6e0e8d423f466fe78554843a9c61d902e973defe2bf10882c5483b1d39a4519c",
           "size": 1928,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.5": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/k1ngop.anonymous-file-names@1.0.5.zip",
+          "sha256": "2a2afa951f97c2796d639363ab9c6023c027c0ed662ebaefc823b5ba3423c55e",
+          "size": 1956,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -3516,7 +3820,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.4"
+        "latest": "1.0.5"
       },
       "versions": {
         "1.0.0": {
@@ -3583,6 +3887,19 @@
               "version": ">=350.2"
             }
           }
+        },
+        "1.0.5": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.better-chat-buttons@1.0.5.zip",
+          "sha256": "eaa1c577c4ae5efecfad23820cf5527226aa4a54ebe1a60cd453ab27d9996ff2",
+          "size": 2241,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=350.2"
+            }
+          }
         }
       }
     },
@@ -3598,7 +3915,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.0": {
@@ -3644,6 +3961,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.better-typing-indicators@1.0.3.zip",
           "sha256": "0f9f96f07e63d5f54c1b3ae25490f0c48967d8101f06a330af9ad7a378e2524b",
           "size": 14988,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
+        },
+        "1.0.4": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.better-typing-indicators@1.0.4.zip",
+          "sha256": "f98e87409a2672387b822d442a45d267b74146c8b5979f35a2c44b0e74dfd838",
+          "size": 15021,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -3742,7 +4072,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.4"
+        "latest": "1.0.5"
       },
       "versions": {
         "1.0.0": {
@@ -3801,6 +4131,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.fake-nitro@1.0.4.zip",
           "sha256": "cab49d23507e6cc0fd6461db241d73ffaca3c8857d7cbd38108fe1251b212575",
           "size": 5842,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.5": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.fake-nitro@1.0.5.zip",
+          "sha256": "b10b0681737323f6e02f7bb3ef7630884066fee5d6788fb34b1080f71e9194b5",
+          "size": 5851,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -3889,7 +4232,7 @@
         }
       },
       "channels": {
-        "latest": "1.1.4"
+        "latest": "1.1.5"
       },
       "versions": {
         "1.1.0": {
@@ -3948,6 +4291,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.hide-blocked-messages@1.1.4.zip",
           "sha256": "0ab98296e9a8a76863fc3b813c281cb04bb3b6d72a45f1f3da2986c957f6e5d8",
           "size": 1723,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.1.5": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.hide-blocked-messages@1.1.5.zip",
+          "sha256": "e1fc73d45b751011df0413ff90c20465000edaee7ada66877a55227082abfbd6",
+          "size": 1734,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -4191,7 +4547,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.4"
+        "latest": "1.0.5"
       },
       "versions": {
         "1.0.0": {
@@ -4258,6 +4614,19 @@
               "version": ">=352.2"
             }
           }
+        },
+        "1.0.5": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.message-link-preview@1.0.5.zip",
+          "sha256": "88a904a945c38323b761b0a8ab3ba3355a0ce88a2a67bf7d2a6b5bc6628f0a6c",
+          "size": 34617,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
         }
       }
     },
@@ -4273,7 +4642,7 @@
         }
       },
       "channels": {
-        "latest": "1.1.0"
+        "latest": "1.1.1"
       },
       "versions": {
         "1.0.0": {
@@ -4345,6 +4714,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.message-logger@1.1.0.zip",
           "sha256": "5361b1ed591632d6803a64f6c53ebb86d40e33fffbc8093bcfb268bb056b18e0",
           "size": 29668,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
+        },
+        "1.1.1": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.message-logger@1.1.1.zip",
+          "sha256": "21df41681f5aea2311f42fb41f3e33728ed17ff94067ca8dddc974b89b52fc27",
+          "size": 29721,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -4506,7 +4888,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.0": {
@@ -4552,6 +4934,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.show-timeout-duration@1.0.3.zip",
           "sha256": "d064e188c10567b6423400c709a45758abda491d0adb9c3680edc2ab86c09a3f",
           "size": 21130,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
+        },
+        "1.0.4": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/palmdevs.show-timeout-duration@1.0.4.zip",
+          "sha256": "550f16fbf37806a75165f58a8501bc1d04142b7d74311ab30ca0948571e1f832",
+          "size": 21158,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
@@ -4959,7 +5354,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.5"
+        "latest": "1.0.6"
       },
       "versions": {
         "1.0.1": {
@@ -5026,6 +5421,19 @@
               "version": "*"
             }
           }
+        },
+        "1.0.6": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/wolfie.add-attachments@1.0.6.zip",
+          "sha256": "404cf9c94c5c45270195253f1b1708dea1e60663dd447a4f423a61e7fbd86bab",
+          "size": 4680,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
         }
       }
     },
@@ -5041,7 +5449,7 @@
         }
       },
       "channels": {
-        "latest": "1.0.3"
+        "latest": "1.0.4"
       },
       "versions": {
         "1.0.0": {
@@ -5087,6 +5495,19 @@
           "url": "https://huecord.github.io/huecord-plugins/pool/wolfie.sound-controls@1.0.3.zip",
           "sha256": "c1f9d1a8fa35ed54e6d888287484057b7124ce7ec0b5a6b9c18fa80f0769f5a5",
           "size": 2672,
+          "dependencies": {
+            "huecord.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": "*"
+            }
+          }
+        },
+        "1.0.4": {
+          "url": "https://huecord.github.io/huecord-plugins/pool/wolfie.sound-controls@1.0.4.zip",
+          "sha256": "99ac135176717679a76fc29c9cc6fc8b3112b5b7ef7f297f2ba4fa26246df043",
+          "size": 2673,
           "dependencies": {
             "huecord.api": {
               "version": ">=1 <2"
